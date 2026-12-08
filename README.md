@@ -22,6 +22,11 @@ Live: https://redpen-mauve.vercel.app
 - **Client-reply loop**: paste the client's answer and settled points move to Confirmed, quoting the reply.
 - **Human in charge**: change or remove any label, and edit any brief field.
 - **WhatsApp import**: upload an exported chat (.txt), pick who the client is, and only their messages are reviewed.
+- **Screenshot reading**: upload a chat or email screenshot; Gemini vision transcribes it and you check the text before review.
+- **Client answer link**: send the questions as a link. The client taps answers and sends a link back; opening it fills the brief. No database: the answers travel inside the link.
+- **Brief history**: every round (request, reply, client answers, your edits) is saved as a version showing exactly what changed. Recent reviews stay in your browser's drawer.
+- **My rules**: add your own checklist items and vague words (e.g. a wedding photographer's "shoot hours" or "cinematic").
+- **PDF brief**: download a clean, printable brief to attach to a quote.
 - **Hinglish**: understands phrases like *jaldi*, *kal tak*, *budget kam hai* and *simple sa*.
 - **Test results page**: live accuracy numbers on a hand-labelled test set, including 8 held-out requests the rules were never tuned on.
 - **How it works page**: every step, which one uses AI, and honest limitations.
@@ -46,7 +51,7 @@ paste → privacy mask → project type → checklist + features + vague words +
 | WhatsApp chat parser | `redpen/whatsapp.py` |
 | Test set and live scoring | `redpen/testset.json`, `redpen/evaluate.py` |
 
-API: `POST /api/review`, `POST /api/reply`, `POST /api/whatsapp`, `GET /api/results`, `GET /api/health`.
+API: `POST /api/review`, `POST /api/reply`, `POST /api/whatsapp`, `POST /api/screenshot`, `GET /api/results`, `GET /api/health`.
 
 ## Run locally
 
@@ -79,15 +84,15 @@ The test set includes 12 real project requests shared by four freelancers during
 
 | Set | Checks right | Quotes exact | False alarms on clear requests |
 |---|---|---|---|
-| Held out (8 requests, never used to tune the rules) | 50 / 65 (77%) | 39 / 39 | 0 |
-| Built with (16 requests, incl. 12 from interviews) | 136 / 136 | 96 / 96 | 0 |
+| Held out (20 requests, never used to tune the rules) | 125 / 160 (78%) | 105 / 105 | 0 on 3 |
+| Built with (16 requests, incl. 12 from interviews) | 136 / 136 | 96 / 96 | 0 on 2 |
 
 The held-out misses are real: for example “trendy” and “nothing fancy” are not flagged, and “will pay 500” is not read as a budget.
 
 ## Privacy and responsible design
 
 - Phone numbers and email addresses are replaced before any AI sees the text.
-- Nothing is stored: no database, no accounts.
+- Nothing is stored on a server: no database, no accounts. Saved reviews and your rules live only in your own browser.
 - The AI can only propose. Code decides, and nothing is labelled without a verified quote.
 - Labels use words and icons, not colour alone. Everything works by keyboard.
 
