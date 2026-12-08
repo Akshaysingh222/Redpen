@@ -1,0 +1,123 @@
+"""Tests for the RedPen engine. Run with:  python -m pytest -q"""
+
+import pytest
+
+from redpen.engine import analyse, analyse_reply
+from redpen.privacy import mask
+from redpen.textmatch import find_span
+
+# Requests shared by freelancers during our research (names removed)
+RESEARCH = [
+    "Hi bro, I need a clean website for my real estate business. Just 4-5 pages like home, about, listings, contact. Need it fast, let me know the price.",
+    "Hello, we are launching a new clothing brand next month and want an online store like Zara. How much will it cost and how many days?",
+    "Hey got your number from a friend. Can you redesign our old company website? It looks very outdated right now.",
+    "Need a logo for my cafe. Should look aesthetic and minimalist. Can you send some options by tomorrow?",
+    "Hey I have 10 raw videos from my trip, need them edited for YouTube shorts. Make them viral style with captions.",
+    "Bro need a poster for an event this weekend. Text and details I will send later, just start working on the design.",
+    "Hi, looking for a developer to build an app similar to Uber but for local bike rentals. What is your best price?",
+    "We need a custom CRM software for our sales team of 15 people. Should be easy to use and work on mobile also.",
+    "Hey, my current developer left the project halfway. Need someone to fix some bugs and finish the app ASAP.",
+    "Hi, we need someone to handle our Instagram page and grow our followers. Monthly package rate?",
+    "Looking for a writer for 10 tech articles. Need good English and zero AI content. Let me know if available.",
+    "Hey can you write the text for my landing page? It's an AI tool for students. Need it in 2 days.",
+]
+BAKERY = ("Hi! We need a modern website for our bakery with online ordering and UPI payments, plus a gallery. "
+          "Keep it simple. My cousin will send the photos. Need it live ASAP, before Christmas if possible.")
+
+
+def by_id(result, item_id):
+    return next(i for i in result["items"] if i["id"] == item_id)
+
+
+def labels(result, status=None, kind=None):
+    return {i["label"] for i in result["items"]
+            if (status is None or i["status"] == status) and (kind is None or i["kind"] == kind)}
+
+
+@pytest.mark.parametrize("text", RESEARCH + [BAKERY])
+def test_every_quote_is_in_the_request(text):
+    """Core rule: nothing is labelled without the client's exact words."""
+    r = analyse(text, use_ai=False)
+    for item in r["items"]:
+        for q in item["quotes"]:
+            assert r["text"][q["start"]:q["end"]] == q["text"]
+        if item["kind"] in ("feature", "vague", "conflict", "project"):
+            assert item["quotes"], item["label"]
+        if item["status"] == "missing":
+            assert item["quotes"] == []
+    assert "".join(s["text"] for s in r["segments"]) == r["text"]
+
+
+def test_bakery_review():
+    r = analyse(BAKERY, use_ai=False)
+    assert r["project_type"]["key"] == "website"
+    assert {"Online ordering", "Payments", "Gallery"} <= labels(r, "confirmed", "feature")
+    assert by_id(r, "field-deadline")["status"] == "unclear"  # "ASAP, before Christmas if possible"
+    assert by_id(r, "field-pages")["status"] == "missing"
+    assert by_id(r, "field-content_owner")["status"] == "confirmed"
+    assert any(i["kind"] == "conflict" for i in r["items"])  # simple vs UPI payments
+    vague = {q["text"].lower() for i in r["items"] if i["kind"] == "vague" for q in i["quotes"]}
+    assert {"modern", "simple"} <= vague
+
+
+def test_page_range_is_unclear_not_confirmed():
+    r = analyse(RESEARCH[0], use_ai=False)
+    pages = by_id(r, "field-pages")
+    assert pages["status"] == "unclear" and pages["quotes"][0]["text"] == "4-5 pages"
+    assert by_id(r, "field-budget")["status"] == "unclear"
+
+
+def test_firm_deadlines():
+    assert by_id(analyse(RESEARCH[3], use_ai=False), "field-deadline")["status"] == "confirmed"   # by tomorrow
+    assert by_id(analyse(RESEARCH[11], use_ai=False), "field-deadline")["status"] == "confirmed"  # in 2 days
+    assert by_id(analyse(RESEARCH[1], use_ai=False), "field-deadline")["status"] == "unclear"     # next month
+
+
+def test_content_later_conflict():
+    r = analyse(RESEARCH[5], use_ai=False)
+    assert any(i["kind"] == "conflict" and "content" in i["label"] for i in r["items"])
+
+
+def test_project_types():
+    kinds = [analyse(t, use_ai=False)["project_type"]["key"] for t in RESEARCH]
+    assert kinds[3] == "design" and kinds[4] == "video" and kinds[6] == "app" and kinds[10] == "content"
+
+
+def test_ai_proposals_with_invented_quotes_are_dropped():
+    def fake_ai(_text):
+        return {
+            "items": [
+                {"status": "confirmed", "label": "Five pages", "quote": "we need five pages"},     # invented
+                {"status": "unclear", "label": "Sales team size", "quote": "sales team of 15 people",
+                 "question": "Will all 15 use it at once?"},                                       # real
+            ],
+            "missing": [{"label": "Data migration", "question": "Do you have existing customer data to import?"}],
+        }, None
+
+    r = analyse(RESEARCH[7], ai_fn=fake_ai)
+    assert r["ai"] == {"used": True, "kept": 2, "dropped": 1, "error": None}
+    assert "Five pages" not in labels(r)
+    assert "Sales team size" in labels(r, "unclear")
+
+
+def test_ai_failure_falls_back_to_rules():
+    r = analyse(BAKERY, ai_fn=lambda _t: (None, "AI unavailable (TimeoutError)"))
+    assert r["ai"]["used"] is False and r["items"]
+
+
+def test_reply_settles_open_fields():
+    r = analyse_reply("We need 5 pages. Deadline is 20th December. I'll send the text and photos. We already have a domain.", "website")
+    settled = {f["field"]: f["status"] for f in r["fields"]}
+    assert settled["pages"] == settled["deadline"] == settled["content_owner"] == settled["domain_hosting"] == "confirmed"
+    assert all(q["source"] == "reply" for f in r["fields"] for q in f["quotes"])
+
+
+def test_contact_details_are_masked():
+    text, counts = mask("Call +91 98765 43210 or mail ravi.k@gmail.com. Budget ₹15,000 for 5 pages.")
+    assert "98765" not in text and "ravi.k" not in text and "₹15,000" in text
+    assert counts == {"emails": 1, "phones": 1}
+
+
+def test_find_span_tolerates_case_and_spacing():
+    assert find_span("Need it  ASAP, please", "need it asap") == (0, 13)
+    assert find_span("Need it ASAP", "need it tomorrow") is None
