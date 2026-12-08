@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, Field
 
@@ -45,11 +45,6 @@ class ChatIn(BaseModel):
     text: str = Field(min_length=10, max_length=300_000)
 
 
-class ImageIn(BaseModel):
-    data: str = Field(min_length=100, max_length=6_000_000)  # base64
-    mime: str = Field(pattern=r"^image/(jpeg|png|webp)$")
-
-
 def _custom(c: Custom | None) -> dict | None:
     return c.model_dump() if c else None
 
@@ -80,15 +75,6 @@ def reply(body: ReplyIn) -> dict:
 def whatsapp_chat(body: ChatIn) -> dict:
     """Split an exported WhatsApp chat into each person's messages."""
     return whatsapp.parse(body.text)
-
-
-@app.post("/api/screenshot")
-def screenshot(body: ImageIn) -> dict:
-    """Transcribe a chat screenshot (AI vision). The user checks the text before review."""
-    chat, error = llm.read_image(body.data, body.mime)
-    if chat is None:
-        raise HTTPException(status_code=503, detail=error)
-    return chat
 
 
 @app.get("/api/results")

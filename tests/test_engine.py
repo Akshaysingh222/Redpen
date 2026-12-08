@@ -167,7 +167,7 @@ def test_testset_quotes_exact_and_no_false_alarms():
         assert s["false_alarms"] == 0                   # clear requests stay clean
 
 
-# --- Your own rules and screenshot shape ------------------------------------
+# --- Your own rules ------------------------------------
 
 def test_custom_checklist_and_words():
     custom = {"fields": [{"label": "Shoot hours", "question": "How many hours?", "keywords": ["hours", "full day"]}],
@@ -178,9 +178,3 @@ def test_custom_checklist_and_words():
     reply = analyse_reply("We need 6 hours.", "general", custom)
     assert any(f["id"] == "custom-0" and f["status"] == "confirmed" for f in reply["fields"])
 
-
-def test_screenshot_messages_become_a_chat():
-    from redpen.llm import to_chat
-    chat = to_chat([{"sender": "Ravi", "text": "Need a logo"}, {"sender": "me", "text": "Sure"}, {"text": ""}, "junk"])
-    assert chat["messages"] == {"Ravi": ["Need a logo"], "me": ["Sure"]}
-    assert chat["senders"][0]["name"] == "Ravi"

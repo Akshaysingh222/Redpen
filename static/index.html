@@ -318,11 +318,6 @@ body.client nav.tabs,body.client .tag{display:none}
                 Import a WhatsApp chat (.txt)
               </label>
               <input type="file" id="chatFile" accept=".txt,text/plain" class="sr">
-              <label class="filebtn" for="shotFile">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5B3FA6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="12" cy="12" r="3.5"/></svg>
-                Read a screenshot
-              </label>
-              <input type="file" id="shotFile" accept="image/png,image/jpeg,image/webp" class="sr">
             </div>
             <div class="status" id="status" role="status" aria-live="polite"></div>
             <div id="senderBox" hidden>
@@ -467,9 +462,9 @@ body.client nav.tabs,body.client .tag{display:none}
     <article class="sheet">
       <div class="sheet-head"><span>How RedPen works</span></div>
       <h1>The AI can suggest. Only code can mark.</h1>
-      <p class="sub">AI only suggests and reads screenshots. Code checks its answers word for word.</p>
+      <p class="sub">The AI can only suggest. Code checks every suggestion word for word.</p>
       <ol class="pipe">
-        <li><span class="k ai">0</span><div><h3>Get the text in <em>USES AI FOR SCREENSHOTS</em></h3><p>Paste it, import an exported WhatsApp chat (read by code), or upload a screenshot (read by AI vision). You pick whose messages are the client's and check the text before anything is marked.</p></div></li>
+        <li><span class="k">0</span><div><h3>Get the text in</h3><p>Paste it, or import an exported WhatsApp chat (read by code) and pick whose messages are the client's.</p></div></li>
         <li><span class="k">1</span><div><h3>Hide contact details</h3><p>Phone numbers and email addresses are replaced in code before anything else happens, so no AI service ever sees them.</p></div></li>
         <li><span class="k">2</span><div><h3>Work out the project type</h3><p>Website, app, graphic design, video or writing. Each type has its own fixed checklist of decisions a brief needs, such as pages, platform, format, word count, deadline, budget and who provides content.</p></div></li>
         <li><span class="k">3</span><div><h3>Rule checks</h3><p>Code looks for each decision, every named feature, vague words (<i>modern</i>, <i>simple</i>, <i>viral</i>, <i>like Zara</i>, plus Hinglish like <i>jaldi</i> and <i>budget kam hai</i>) and contradictions (<i>simple</i> next to <i>UPI payments</i>; <i>send details later</i> next to <i>just start</i>). Ranges such as “4-5 pages” and conditions such as “if possible” are marked Unclear, never Confirmed.</p></div></li>
@@ -485,7 +480,6 @@ body.client nav.tabs,body.client .tag{display:none}
         <li>A quote proves the client wrote those words, not that the label is right. That's why every label can be changed.</li>
         <li>Rules only cover the vague words and features we've listed. On new requests they miss some (see test results).</li>
         <li>WhatsApp import reads exported .txt chats only, not screenshots or voice notes.</li>
-        <li>Screenshot reading (AI vision) can misread text, so you check the text before RedPen marks it up.</li>
         <li>Saved reviews and your own rules stay in this browser only. Nothing is stored on a server.</li>
         <li>Answer links carry the questions and answers inside the link itself, so anyone with the link can read them.</li>
       </ul>
@@ -604,8 +598,7 @@ async function post(url, body) {
   return r.json();
 }
 
-/* WhatsApp import and screenshots: both end in "whose messages are the client's?" */
-let chatFrom = "chat";
+/* WhatsApp import: "whose messages are the client's?" */
 function showSenders(where) {
   if (!chat.senders.length) { $("status").innerHTML = '<span class="err">No messages found.</span>'; return; }
   if (chat.senders.length === 1) { pickSender(chat.senders[0].name); return; }
@@ -617,31 +610,15 @@ function pickSender(name) {
   let text = chat.messages[name].join("\n");
   if (text.length > 6000) text = text.slice(-6000);  // keep the most recent part
   $("req").value = text; $("senderBox").hidden = true;
-  $("status").textContent = chatFrom === "shot"
-    ? `I read ${chat.messages[name].length} message(s) from ${name}. Check the text above matches the screenshot, then tap “Mark it up”.`
-    : `Loaded ${chat.messages[name].length} messages from ${name}. Tap “Mark it up”.`;
+  $("status").textContent = `Loaded ${chat.messages[name].length} messages from ${name}. Tap “Mark it up”.`;
 }
 $("chatFile").addEventListener("change", async () => {
   const f = $("chatFile").files[0]; $("chatFile").value = "";
   if (!f) return;
   if (f.size > 300000) { $("status").innerHTML = '<span class="err">That chat is too big. Export a shorter chat (without media).</span>'; return; }
-  $("status").textContent = "reading the chat…"; chatFrom = "chat";
+  $("status").textContent = "Reading the chat…";
   try { chat = await post("/api/whatsapp", {text: await f.text()}); showSenders("in this chat"); }
   catch (e) { $("status").innerHTML = '<span class="err">' + esc(e.message) + "</span>"; }
-});
-$("shotFile").addEventListener("change", async () => {
-  const f = $("shotFile").files[0]; $("shotFile").value = "";
-  if (!f) return;
-  if (!aiOn) { $("status").innerHTML = '<span class="err">Reading screenshots needs the AI, which is off on this server.</span>'; return; }
-  $("status").textContent = "reading the screenshot… (about 10 seconds)"; chatFrom = "shot";
-  try {
-    const bmp = await createImageBitmap(f), sc = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
-    const c = document.createElement("canvas"); c.width = Math.round(bmp.width * sc); c.height = Math.round(bmp.height * sc);
-    c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
-    const r = await fetch("/api/screenshot", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({data:c.toDataURL("image/jpeg", .85).split(",")[1], mime:"image/jpeg"})});
-    if (!r.ok) { let m = "Couldn't read that screenshot."; try { m = (await r.json()).detail || m; } catch {} throw new Error(m); }
-    chat = await r.json(); showSenders("in this screenshot");
-  } catch (e) { $("status").innerHTML = '<span class="err">' + esc(e.message) + "</span>"; }
 });
 $("senders").addEventListener("click", e => {
   const b = e.target.closest("button[data-s]"); if (b) pickSender(chat.senders[+b.dataset.s].name);

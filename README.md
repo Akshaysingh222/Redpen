@@ -22,7 +22,6 @@ Live: https://redpen-mauve.vercel.app
 - **Client-reply loop**: paste the client's answer and settled points move to Confirmed, quoting the reply.
 - **Human in charge**: change or remove any label, and edit any brief field.
 - **WhatsApp import**: upload an exported chat (.txt), pick who the client is, and only their messages are reviewed.
-- **Screenshot reading**: upload a chat or email screenshot; Gemini vision transcribes it and you check the text before review.
 - **Client answer link**: send the questions as a link. The client taps answers and sends a link back; opening it fills the brief. No database: the answers travel inside the link.
 - **Brief history**: every round (request, reply, client answers, your edits) is saved as a version showing exactly what changed. Recent reviews stay in your browser's drawer.
 - **My rules**: add your own checklist items and vague words (e.g. a wedding photographer's "shoot hours" or "cinematic").
@@ -51,7 +50,7 @@ paste → privacy mask → project type → checklist + features + vague words +
 | WhatsApp chat parser | `redpen/whatsapp.py` |
 | Test set and live scoring | `redpen/testset.json`, `redpen/evaluate.py` |
 
-API: `POST /api/review`, `POST /api/reply`, `POST /api/whatsapp`, `POST /api/screenshot`, `GET /api/results`, `GET /api/health`.
+API: `POST /api/review`, `POST /api/reply`, `POST /api/whatsapp`, `GET /api/results`, `GET /api/health`.
 
 ## Run locally
 
