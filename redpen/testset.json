@@ -1,5 +1,5 @@
 {
- "about": "Hand-labelled test set. 'Built with' cases were used while writing the rules: R1-R12 are real requests shared by four freelancers during our research (names and contact details removed), T1-T2 and C1-C2 were written by the team (C1-C2 are clear 'control' requests that should raise no flags). 'Held out' cases H1-H8 were written and labelled before the engine was run on them, and the rules were not changed afterwards, so they show how RedPen does on requests it has never seen.",
+ "about": "Hand-labelled test set. 'Built with' cases were used while writing the rules: R1-R12 are real requests shared by four freelancers during our research (names and contact details removed), T1-T2 and C1-C2 were written by the team (C1-C2 are clear 'control' requests that should raise no flags). 'Held out' cases H1-H20 were written and labelled before the engine was run on them, and the rules were not changed afterwards, so they show how RedPen does on requests it has never seen.",
  "cases": [
   {
    "id": "R1",
@@ -479,6 +479,234 @@
    "features": [
     "Landing page"
    ],
+   "set": "held_out"
+  },
+  {
+   "id": "H9",
+   "source": "Held out",
+   "text": "Hi, I need a wedding invitation design, both a printed card and a WhatsApp version. Colours should match our theme, maroon and gold. Need first draft by 5th January.",
+   "type": "design",
+   "fields": {
+    "deadline": "confirmed",
+    "format_size": "confirmed",
+    "brand_assets": "confirmed",
+    "budget": "missing",
+    "options_count": "missing"
+   },
+   "vague": [],
+   "conflicts": 0,
+   "features": [],
+   "set": "held_out"
+  },
+  {
+   "id": "H10",
+   "source": "Held out",
+   "text": "We need someone to edit our podcast episodes, around 40 minutes each, 4 episodes a month, posted on YouTube and Spotify. Clean audio, basic cuts. What would you charge?",
+   "type": "video",
+   "fields": {
+    "video_length": "confirmed",
+    "video_count": "confirmed",
+    "video_platform": "confirmed",
+    "budget": "unclear",
+    "deadline": "missing"
+   },
+   "vague": [
+    "basic"
+   ],
+   "conflicts": 0,
+   "features": [],
+   "set": "held_out"
+  },
+  {
+   "id": "H11",
+   "source": "Held out",
+   "text": "Can you build a dashboard for our school to track student attendance? Teachers should log in from phones. Admin panel for the principal. Budget is ₹60,000 and we want it before the new session in April.",
+   "type": "app",
+   "fields": {
+    "admin_panel": "confirmed",
+    "platform": "unclear",
+    "budget": "confirmed",
+    "deadline": "unclear"
+   },
+   "vague": [],
+   "conflicts": 0,
+   "features": [
+    "User accounts",
+    "Admin panel"
+   ],
+   "set": "held_out"
+  },
+  {
+   "id": "H12",
+   "source": "Held out",
+   "text": "Need a landing page copy for my skincare brand. Tone: friendly but premium. Target audience is women 25-40. 600 words. Deadline Monday.",
+   "type": "content",
+   "fields": {
+    "audience": "confirmed",
+    "length": "confirmed",
+    "tone": "confirmed",
+    "deadline": "confirmed",
+    "budget": "missing"
+   },
+   "vague": [
+    "premium"
+   ],
+   "conflicts": 0,
+   "features": [],
+   "set": "held_out"
+  },
+  {
+   "id": "H13",
+   "source": "Held out",
+   "text": "Hello, I want an e-commerce site for handmade candles, around 20 products, with Razorpay. Simple design like Apple's website. Can you do it in 3 days? Budget 10k.",
+   "type": "website",
+   "fields": {
+    "deadline": "confirmed",
+    "budget": "confirmed",
+    "pages": "missing"
+   },
+   "vague": [
+    "simple",
+    "like Apple"
+   ],
+   "conflicts": 2,
+   "features": [
+    "Online store",
+    "Payments"
+   ],
+   "set": "held_out"
+  },
+  {
+   "id": "H14",
+   "source": "Held out (Hinglish)",
+   "text": "Mujhe Instagram ke liye 10 posts chahiye mere cafe ke liye, captions bhi likhne hain. Budget 3000 rupees. Is hafte chahiye.",
+   "type": "content",
+   "fields": {
+    "length": "confirmed",
+    "budget": "confirmed",
+    "deadline": "confirmed",
+    "audience": "missing",
+    "tone": "missing"
+   },
+   "vague": [],
+   "conflicts": 0,
+   "features": [
+    "Captions"
+   ],
+   "set": "held_out"
+  },
+  {
+   "id": "H15",
+   "source": "Held out",
+   "text": "Need a mobile game prototype, something like Candy Crush, for a college fest demo on 18th January. Android only.",
+   "type": "app",
+   "fields": {
+    "platform": "confirmed",
+    "deadline": "confirmed",
+    "budget": "missing",
+    "admin_panel": "missing"
+   },
+   "vague": [
+    "like Candy Crush"
+   ],
+   "conflicts": 0,
+   "features": [],
+   "set": "held_out"
+  },
+  {
+   "id": "H16",
+   "source": "Held out (clear request)",
+   "clean": true,
+   "text": "Please edit 2 YouTube videos, each 10 minutes long, from footage I will share on Drive. Add subtitles and our logo intro. Budget ₹6,000, deadline 22nd December, one round of changes.",
+   "type": "video",
+   "fields": {
+    "video_count": "confirmed",
+    "video_length": "confirmed",
+    "video_platform": "confirmed",
+    "content_owner": "confirmed",
+    "budget": "confirmed",
+    "deadline": "confirmed",
+    "revisions": "confirmed"
+   },
+   "vague": [],
+   "conflicts": 0,
+   "features": [
+    "Captions"
+   ],
+   "set": "held_out"
+  },
+  {
+   "id": "H17",
+   "source": "Held out",
+   "text": "Our NGO needs a simple website with a donate button and a volunteer sign up form. We don't have a domain yet. No fixed deadline but sooner is better.",
+   "type": "website",
+   "fields": {
+    "domain_hosting": "confirmed",
+    "deadline": "unclear",
+    "budget": "missing",
+    "pages": "missing"
+   },
+   "vague": [
+    "simple"
+   ],
+   "conflicts": 0,
+   "features": [
+    "Payments"
+   ],
+   "set": "held_out"
+  },
+  {
+   "id": "H18",
+   "source": "Held out (Hinglish)",
+   "text": "Bhai logo bana do mere YouTube channel ke liye, gaming wala. 2-3 options dikha dena. Kitna lagega?",
+   "type": "design",
+   "fields": {
+    "options_count": "unclear",
+    "budget": "unclear",
+    "deadline": "missing",
+    "format_size": "missing"
+   },
+   "vague": [],
+   "conflicts": 0,
+   "features": [
+    "Logo"
+   ],
+   "set": "held_out"
+  },
+  {
+   "id": "H19",
+   "source": "Held out",
+   "text": "We need a 10-page company profile brochure in PDF, our content is ready, designs should follow our brand guidelines. Deadline is 2 weeks from today.",
+   "type": "design",
+   "fields": {
+    "content_owner": "confirmed",
+    "brand_assets": "confirmed",
+    "deadline": "confirmed",
+    "format_size": "confirmed",
+    "budget": "missing"
+   },
+   "vague": [],
+   "conflicts": 0,
+   "features": [],
+   "set": "held_out"
+  },
+  {
+   "id": "H20",
+   "source": "Held out (clear request)",
+   "clean": true,
+   "text": "Write 4 blog posts of 800 words each for parents of school kids, on study habits. Friendly tone, include SEO keywords we send. ₹2,000 per post, due by 15th January.",
+   "type": "content",
+   "fields": {
+    "length": "confirmed",
+    "audience": "confirmed",
+    "tone": "confirmed",
+    "seo": "confirmed",
+    "budget": "confirmed",
+    "deadline": "confirmed"
+   },
+   "vague": [],
+   "conflicts": 0,
+   "features": [],
    "set": "held_out"
   }
  ]
