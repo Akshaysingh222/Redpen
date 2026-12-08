@@ -415,7 +415,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const WHAT = {confirmed:"✓ confirmed", unclear:"? unclear", missing:"✗ missing", conflict:"⚡ clash"};
 const SRC = {rules:"spotted by rules", ai:"suggested by AI · quote checked", reply:"settled by their reply", user:"changed by you"};
-let data = null, items = [], edits = {}, skipQ = new Set(), tone = "whatsapp", nums = {}, sampleIdx = -1, chat = null, results = null;
+let data = null, items = [], edits = {}, skipQ = new Set(), tone = "whatsapp", nums = {}, sampleIdx = -1, chat = null, results = null, aiOn = false, runId = 0, aiPending = false;
 
 /* ---------- routing ---------- */
 function route() {
@@ -428,6 +428,7 @@ function route() {
 window.addEventListener("hashchange", route);
 
 fetch("/api/health").then(r => r.json()).then(h => {
+  aiOn = !!h.ai;
   $("aiTag").innerHTML = h.ai ? 'AI <i>on</i> · every quote checked' : 'AI <i class="off">off</i> · rules only';
   $("howModels").textContent = h.ai ? "on: " + h.models.join(", then ") : "off on this server, so rules only";
 }).catch(() => { $("aiTag").textContent = "offline"; });
@@ -478,8 +479,10 @@ async function run() {
   const text = $("req").value.trim();
   if (text.length < 3) { $("status").innerHTML = '<span class="err">Paste the client\'s message first.</span>'; return; }
   $("go").disabled = true; $("status").textContent = "uncapping the red pen…";
+  const myRun = ++runId;
   try {
-    data = await post("/api/review", {text});
+    data = await post("/api/review", {text, use_ai:false});   // rules answer instantly
+    aiPending = aiOn;
     items = data.items.map(i => ({...i, removed:false}));
     edits = {}; skipQ = new Set();
     $("before").style.display = "none"; $("after").style.display = "block"; $("outputs").hidden = false;
@@ -487,8 +490,23 @@ async function run() {
     renderAll(true);
     $("status").textContent = ""; $("senderBox").hidden = true;
     $("sheet").scrollIntoView({behavior:"smooth", block:"start"});
+    if (aiOn) addAi(text, myRun);
   } catch (e) { $("status").innerHTML = '<span class="err">' + esc(e.message) + "</span>"; }
   finally { $("go").disabled = false; }
+}
+
+/* The AI takes several seconds, so its suggestions are added after the rules' mark-up is already on screen. */
+async function addAi(text, myRun) {
+  try {
+    const r = await post("/api/review", {text});
+    if (myRun !== runId) return;               // a newer review started meanwhile
+    const have = new Set(items.map(i => i.id));
+    const added = r.items.filter(i => i.source === "ai" && !have.has(i.id)).map(i => ({...i, removed:false}));
+    items.push(...added);
+    data.ai = r.ai; data.segments = r.segments;
+  } catch { if (myRun !== runId) return; data.ai = {used:false, error:"failed"}; }
+  aiPending = false;
+  renderAll(false);
 }
 
 const live = () => items.filter(i => !i.removed);
@@ -563,7 +581,8 @@ function renderLetter(animate) {
   const miss = live().filter(i => i.status === "missing" && !edited(i));
   $("missingLine").innerHTML = miss.length ? `<b>^</b> never mentioned: ${miss.map(i => `${esc(i.label.toLowerCase())}?<sup class="n">${nums[i.id]}</sup>`).join("  ")}` : "";
   const a = data.ai, h = data.hidden, n = h.emails + h.phones, bits = [];
-  if (a.used) bits.push(`AI kept ${a.kept}, dropped ${a.dropped} (quote not in the message)`);
+  if (aiPending) bits.push("AI is reading it for more…");
+  else if (a.used) bits.push(`AI kept ${a.kept}, dropped ${a.dropped} (quote not in the message)`);
   else if (a.error && a.error !== "no key") bits.push("AI unavailable, so rules only");
   if (n) bits.push(`${n} contact detail${n > 1 ? "s" : ""} hidden`);
   $("meta").textContent = bits.join(" · ");
