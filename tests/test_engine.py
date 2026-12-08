@@ -165,3 +165,22 @@ def test_testset_quotes_exact_and_no_false_alarms():
         s = r[part]
         assert s["quotes_exact"] == s["quotes_total"]   # never quotes words the client didn't write
         assert s["false_alarms"] == 0                   # clear requests stay clean
+
+
+# --- Your own rules and screenshot shape ------------------------------------
+
+def test_custom_checklist_and_words():
+    custom = {"fields": [{"label": "Shoot hours", "question": "How many hours?", "keywords": ["hours", "full day"]}],
+              "vague": [{"word": "candid", "question": "How many candid vs posed shots?"}]}
+    r = analyse("Wedding shoot, candid style, full day coverage.", use_ai=False, custom=custom)
+    assert by_id(r, "custom-0")["status"] == "confirmed"
+    assert by_id(r, "cvague-0")["quotes"][0]["text"] == "candid"
+    reply = analyse_reply("We need 6 hours.", "general", custom)
+    assert any(f["id"] == "custom-0" and f["status"] == "confirmed" for f in reply["fields"])
+
+
+def test_screenshot_messages_become_a_chat():
+    from redpen.llm import to_chat
+    chat = to_chat([{"sender": "Ravi", "text": "Need a logo"}, {"sender": "me", "text": "Sure"}, {"text": ""}, "junk"])
+    assert chat["messages"] == {"Ravi": ["Need a logo"], "me": ["Sure"]}
+    assert chat["senders"][0]["name"] == "Ravi"
