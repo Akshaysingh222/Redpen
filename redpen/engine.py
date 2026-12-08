@@ -268,7 +268,37 @@ def segments(text: str, items: list[dict]) -> list[dict]:
 # public API
 # --------------------------------------------------------------------------
 
-def analyse(raw: str, use_ai: bool = True, ai_fn: Callable[[str], tuple[dict | None, str | None]] | None = None) -> dict:
+def _custom_items(text: str, custom: dict | None, source: str = "request") -> tuple[list[dict], list[dict]]:
+    """The freelancer's own checklist items and vague words."""
+    fields, vague = [], []
+    custom = custom or {}
+    for n, f in enumerate(custom.get("fields", [])[:15]):
+        pats = [re.compile(r"\b" + re.escape(k.strip()) + r"\b", re.I) for k in f.get("keywords", [])[:10] if k.strip()]
+        spans = _matches(pats, text)
+        fields.append({
+            "id": f"custom-{n}", "kind": "field", "field": f"custom_{n}",
+            "status": "confirmed" if spans else "missing", "label": str(f.get("label", ""))[:40] or "My checklist item",
+            "quotes": [_quote(text, a, b, source) for a, b in spans], "note": "Your own checklist item.",
+            "question": None if spans else (str(f.get("question", ""))[:200] or None),
+            "options": [], "priority": 2, "source": "rules" if source == "request" else source,
+        })
+    for n, v in enumerate(custom.get("vague", [])[:30]):
+        word = str(v.get("word", "")).strip()[:40]
+        if not word:
+            continue
+        spans = [(m.start(), m.end()) for m in re.finditer(r"\b" + re.escape(word) + r"\b", text, re.I)]
+        if spans:
+            vague.append({
+                "id": f"cvague-{n}", "kind": "vague", "field": None, "status": "unclear",
+                "label": f"“{word}” (your word list)", "quotes": [_quote(text, *s) for s in spans], "note": "",
+                "question": str(v.get("question", ""))[:200] or f"What exactly do you mean by “{word}”?",
+                "options": [], "priority": 2, "source": "rules",
+            })
+    return fields, vague
+
+
+def analyse(raw: str, use_ai: bool = True, ai_fn: Callable[[str], tuple[dict | None, str | None]] | None = None,
+            custom: dict | None = None) -> dict:
     text, hidden = mask(raw.strip()[:MAX_CHARS])
     ptype, type_span = detect_type(text)
     spec = rules.PROJECT_TYPES.get(ptype)
@@ -296,10 +326,13 @@ def analyse(raw: str, use_ai: bool = True, ai_fn: Callable[[str], tuple[dict | N
             })
         else:
             items.append(check_field(key, text))
+    c_fields, c_vague = _custom_items(text, custom)
+    items.extend(c_fields)
     items.extend(features)
 
     taken = [(q["start"], q["end"]) for it in items if it["kind"] == "field" for q in it["quotes"]]
     items.extend(find_vague(text, taken))
+    items.extend(v for v in c_vague if not any(_overlaps((q["start"], q["end"]), t) for q in v["quotes"] for t in taken))
     items.extend(find_conflicts(text))
 
     ai = {"used": False, "kept": 0, "dropped": 0, "error": None, "model": None}
@@ -326,10 +359,11 @@ def analyse(raw: str, use_ai: bool = True, ai_fn: Callable[[str], tuple[dict | N
     }
 
 
-def analyse_reply(raw: str, project_type: str) -> dict:
+def analyse_reply(raw: str, project_type: str, custom: dict | None = None) -> dict:
     """Read the client's answer and report which checklist fields it settles."""
     text, hidden = mask(raw.strip()[:MAX_CHARS])
     spec = rules.PROJECT_TYPES.get(project_type)
     keys = [k for k in (spec["fields"] if spec else rules.GENERAL_FIELDS) if k != "features"]
     updates = [f for f in (check_field(k, text, source="reply") for k in keys) if f["status"] != "missing"]
+    updates += [f for f in _custom_items(text, custom, source="reply")[0] if f["status"] != "missing"]
     return {"text": text, "hidden": hidden, "fields": updates, "features": find_features(text, source="reply")}
