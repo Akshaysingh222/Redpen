@@ -184,3 +184,23 @@ def test_custom_checklist_and_words():
     reply = analyse_reply("We need 6 hours.", "general", custom)
     assert any(f["id"] == "custom-0" and f["status"] == "confirmed" for f in reply["fields"])
 
+
+
+def test_llm_asks_for_low_thinking_and_retries_without_it(monkeypatch):
+    import io, json, urllib.error
+    from redpen import llm
+    bodies = []
+
+    def fake_post(model, key, body, timeout):
+        bodies.append(json.loads(json.dumps(body)))
+        if "thinkingConfig" in body["generationConfig"]:
+            raise urllib.error.HTTPError("u", 400, "bad", {}, io.BytesIO(b""))
+        return {"candidates": [{"content": {"parts": [{"text": "thinking...", "thought": True},
+                                                      {"text": '{"items": [], "missing": []}'}]}}]}
+
+    monkeypatch.setattr(llm, "_post", fake_post)
+    monkeypatch.setenv("GEMINI_API_KEY", "k")
+    data, err = llm.extract("Need a logo")
+    assert err is None and data["items"] == []
+    assert bodies[0]["generationConfig"]["thinkingConfig"] == {"thinkingLevel": "low"}
+    assert "thinkingConfig" not in bodies[1]["generationConfig"]

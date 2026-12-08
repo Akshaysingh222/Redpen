@@ -53,11 +53,7 @@ def is_configured() -> bool:
     return bool(os.environ.get("GEMINI_API_KEY"))
 
 
-def _call(model: str, key: str, text: str, timeout: float) -> dict:
-    body = {
-        "contents": [{"role": "user", "parts": [{"text": PROMPT.replace("{text}", text)}]}],
-        "generationConfig": {"responseMimeType": "application/json", "temperature": 0.1},
-    }
+def _post(model: str, key: str, body: dict, timeout: float) -> dict:
     req = urllib.request.Request(
         API_URL.format(model=model),
         data=json.dumps(body).encode("utf-8"),
@@ -65,8 +61,26 @@ def _call(model: str, key: str, text: str, timeout: float) -> dict:
         method="POST",
     )
     with urllib.request.urlopen(req, timeout=timeout) as resp:
-        payload = json.loads(resp.read().decode("utf-8"))
-    return parse(payload["candidates"][0]["content"]["parts"][0]["text"])
+        return json.loads(resp.read().decode("utf-8"))
+
+
+def _call(model: str, key: str, text: str, timeout: float) -> dict:
+    """Ask for low thinking: RedPen's task is simple and speed matters.
+    If a model rejects that setting (HTTP 400), retry once without it."""
+    config = {"responseMimeType": "application/json", "temperature": 0.1,
+              "thinkingConfig": {"thinkingLevel": "low"}}
+    body = {"contents": [{"role": "user", "parts": [{"text": PROMPT.replace("{text}", text)}]}],
+            "generationConfig": config}
+    try:
+        payload = _post(model, key, body, timeout)
+    except urllib.error.HTTPError as e:
+        if e.code != 400:
+            raise
+        config.pop("thinkingConfig")
+        payload = _post(model, key, body, timeout)
+    parts = payload["candidates"][0]["content"]["parts"]
+    raw = next(p["text"] for p in parts if "text" in p and not p.get("thought"))
+    return parse(raw)
 
 
 def extract(text: str, timeout: float = 15.0) -> tuple[dict | None, str | None]:
