@@ -6,367 +6,609 @@
 <title>RedPen: mark up a client request</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Libre+Baskerville:ital,wght@0,700;1,400&family=Lato:wght@400;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Kalam:wght@400;700&family=Libre+Baskerville:wght@700&family=Lato:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
-:root{--ink:#1C1A17;--muted:#5E5850;--paper:#FFFFFF;--tint:#F1EFEA;--line:#DDD8CF;--red:#D6342C;--green:#2E7D4F;--amber:#F2B33D;--amber-ink:#8A5A00;
-  --head:"Bookman Old Style","Libre Baskerville",Georgia,serif;--mono:"Courier Prime","Courier New",monospace;--body:Lato,Calibri,"Segoe UI",system-ui,sans-serif}
+/* IDEA: a teacher's desk. The client's message is a sheet of ruled paper marked
+   up in red pen; the brief is an index card, the questions a yellow notepad,
+   the client's reply an envelope. Pages are sticky-note tabs on the desk. */
+:root{
+  --desk:#1E2A31;--desk2:#26363F;--paper:#FFFEF9;--rule:#C9DCEB;--margin:#E8A3A0;
+  --ink:#1C1A17;--muted:#6B655C;--red:#D6342C;--redpen:#C8241C;--green:#2E7D4F;--amber:#F2B33D;
+  --pad:#FFF2A8;--kraft:#F4E9D8;--chalk:#F3C6C2;
+  --hand:"Kalam","Segoe Print","Comic Sans MS",cursive;--type:"Courier Prime","Courier New",monospace;
+  --head:"Bookman Old Style","Libre Baskerville",Georgia,serif;--ui:Lato,Calibri,system-ui,sans-serif;
+  --line:34px;
+}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 var(--body)}
-@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
-button,select,textarea,input{font:inherit;color:inherit}
+[hidden]{display:none!important}
+html{background:var(--desk)}
+html{scroll-behavior:smooth;scroll-padding-top:20px}
+body{margin:0;background:radial-gradient(1200px 700px at 30% 0%,var(--desk2),var(--desk)) no-repeat,var(--desk);color:var(--ink);font:16px/1.5 var(--ui);min-height:100vh;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+button,input,textarea,select{font:inherit;color:inherit}
 button{cursor:pointer}
-:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
-.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
-header.top{background:var(--ink);color:#fff}
-header.top .wrap{display:flex;align-items:baseline;gap:18px;flex-wrap:wrap;padding-top:18px;padding-bottom:18px}
-.logo{font:700 34px/1 var(--head);letter-spacing:-.5px}.logo .r{color:var(--red)}
-.tag{color:#CFCAC2;font-weight:700}
-.ai-badge{margin-left:auto;font-size:13px;font-weight:700;color:#CFCAC2;border:1px solid #4a453e;border-radius:999px;padding:4px 10px}
-.ai-badge b{color:#fff}
+:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.desk{max-width:1280px;margin:0 auto;padding:20px max(3vw,14px) 60px}
+.view[hidden]{display:none}
 
-/* input */
-.intro{padding:28px 0 8px}
-.intro h1{font:700 clamp(26px,3.4vw,38px)/1.1 var(--head);margin:0 0 6px}
-.intro p{margin:0;color:var(--muted);font-weight:700}
-.paste{margin:18px 0 10px;background:var(--tint);border-radius:12px;padding:16px}
-.paste label{font-weight:900;display:block;margin-bottom:8px}
-textarea{width:100%;border:2px solid var(--line);border-radius:10px;padding:14px;background:#fff;font:17px/1.6 var(--mono);resize:vertical}
-textarea:focus{border-color:var(--ink);outline:none}
-#req{min-height:140px}
-.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
-.btn{border:0;border-radius:10px;padding:12px 20px;font-weight:900;min-height:44px}
-.btn-red{background:var(--red);color:#fff}.btn-red:hover{background:#b92a23}
-.btn-ink{background:var(--ink);color:#fff}
-.btn-line{background:#fff;border:2px solid var(--ink)}
-.btn:disabled{opacity:.55;cursor:wait}
-.chip{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;font-weight:700;font-size:14px;min-height:40px}
-.chip:hover{border-color:var(--ink)}
-.small{font-size:13px;color:var(--muted)}
-.err{color:var(--red);font-weight:700}
+/* ---------- top of the desk ---------- */
+.top{display:flex;align-items:center;gap:14px 18px;flex-wrap:wrap;margin-bottom:26px}
+.logo{font:700 40px/1 var(--head);color:#fff;letter-spacing:-.5px;text-decoration:none}.logo b{color:var(--red)}
+.scrawl{font:400 22px/1.1 var(--hand);color:var(--chalk);transform:rotate(-2deg)}
+nav.tabs{display:flex;gap:10px;margin-left:auto;flex-wrap:wrap}
+nav.tabs a{display:block;text-decoration:none;color:var(--ink);font:700 18px/1 var(--hand);padding:12px 14px 10px;background:var(--pad);box-shadow:0 4px 10px #0005;transform:rotate(var(--r));transition:transform .15s}
+nav.tabs a:nth-child(2){background:#CDEBD8}nav.tabs a:nth-child(3){background:#F9D3CF}
+nav.tabs a[aria-current=page]{transform:rotate(0) translateY(-3px);box-shadow:0 0 0 3px var(--paper),0 8px 16px #0006}
+.tag{background:var(--paper);color:var(--ink);font:700 13px/1 var(--ui);padding:8px 12px 8px 22px;border-radius:3px;position:relative;transform:rotate(1.5deg);box-shadow:0 4px 10px #0004;white-space:nowrap}
+.tag::before{content:"";position:absolute;left:8px;top:50%;width:6px;height:6px;margin-top:-3px;border-radius:50%;background:var(--desk)}
+.tag i{font-style:normal;color:var(--green)}.tag i.off{color:var(--muted)}
 
-/* summary */
-#results{display:none;padding-bottom:40px}
-.summary{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,2fr);gap:16px;align-items:stretch;margin:22px 0 16px}
-.meter{background:var(--ink);color:#fff;border-radius:12px;padding:16px 18px}
-.meter .big{font:700 40px/1 var(--head)}
-.meter .bar{height:10px;background:#3b3731;border-radius:99px;margin:10px 0 8px;overflow:hidden}
-.meter .bar i{display:block;height:100%;background:var(--amber);border-radius:99px;transition:width .4s}
-.meter .sub{color:#CFCAC2;font-weight:700;font-size:14px}
-.counts{display:flex;flex-wrap:wrap;gap:10px;align-content:flex-start}
-.count{background:var(--tint);border-radius:12px;padding:12px 14px;flex:1 1 130px}
-.count b{display:block;font:700 26px/1.1 var(--head)}
-.count span{font-weight:700;font-size:14px}
-.c-ok b{color:var(--green)}.c-un b{color:var(--amber-ink)}.c-mi b{color:var(--red)}.c-cf b{color:var(--red)}
-.meta{grid-column:1/-1;display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--muted);font-weight:700}
+/* ---------- ruled paper (shared) ---------- */
+.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,360px);gap:28px;align-items:start}
+@media(max-width:980px){.layout{grid-template-columns:minmax(0,1fr)}}
+.sheet{position:relative;background:var(--paper);border-radius:2px;box-shadow:0 18px 40px #0007,0 4px 10px #0004;transform:rotate(-.35deg);
+  background-image:linear-gradient(90deg,transparent 62px,var(--margin) 62px,var(--margin) 64px,transparent 64px),repeating-linear-gradient(180deg,transparent 0,transparent calc(var(--line) - 1px),var(--rule) calc(var(--line) - 1px),var(--rule) var(--line));
+  background-position:0 0,0 18px;padding:18px 28px 40px 84px;min-height:440px}
+.sheet::before{content:"";position:absolute;left:24px;top:60px;bottom:60px;width:14px;background:radial-gradient(circle at 7px 7px,var(--desk) 6px,transparent 7px) 0 0/14px 120px repeat-y;opacity:.9}
+.sheet-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;min-height:var(--line);font:700 13px/var(--line) var(--type);color:var(--muted);text-transform:uppercase;letter-spacing:1px}
+.sheet h1{font:700 clamp(24px,3vw,34px)/1.15 var(--head);margin:8px 0 2px;max-width:22ch}
+.sheet .sub{font:400 21px/var(--line) var(--hand);color:var(--redpen);margin:0 0 var(--line)}
+@media(max-width:620px){.sheet{padding:14px 16px 30px 46px;transform:none;background-image:linear-gradient(90deg,transparent 34px,var(--margin) 34px,var(--margin) 36px,transparent 36px),repeating-linear-gradient(180deg,transparent 0,transparent calc(var(--line) - 1px),var(--rule) calc(var(--line) - 1px),var(--rule) var(--line))}
+  .sheet::before{left:10px;width:12px}}
 
-/* layout */
-.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:22px;align-items:start}
-@media(max-width:900px){.cols,.summary{grid-template-columns:minmax(0,1fr)}}
-.card{background:var(--tint);border-radius:12px;padding:18px}
-h2{font:700 21px/1.2 var(--head);margin:0 0 12px}
-.markup{font:18px/2 var(--mono);white-space:pre-wrap;word-wrap:break-word;background:#fff;border-radius:10px;padding:16px}
-.m{cursor:pointer;border-radius:2px}
-.m.confirmed{text-decoration:underline;text-decoration-color:var(--green);text-decoration-thickness:3px;text-underline-offset:5px}
-.m.unclear{background:var(--amber)}
-.m.conflict{background:var(--amber);text-decoration:underline wavy var(--red);text-decoration-thickness:2px;text-underline-offset:5px}
-.m.flash{outline:3px solid var(--red)}
-.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;font-weight:700;margin-top:10px}
-.legend .k{display:inline-block;width:26px;height:12px;vertical-align:middle;margin-right:4px;border-radius:2px}
-.missing-note{margin-top:14px;font:italic 18px/1.5 var(--head);color:var(--red);transform:rotate(-1deg)}
-.hidden-note{margin-top:8px;font-size:13px;color:var(--muted);font-weight:700}
+/* input state */
+#req{display:block;width:100%;border:0;background:transparent;resize:vertical;font:700 19px/var(--line) var(--type);color:var(--ink);min-height:calc(var(--line) * 6);padding:0;outline:none}
+#req::placeholder{color:#A49C90;font-weight:400}
+.actions{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-top:var(--line)}
+.pen{display:inline-flex;align-items:center;gap:10px;border:0;background:var(--red);color:#fff;font:900 17px/1 var(--ui);padding:13px 22px 13px 16px;border-radius:40px 6px 6px 40px;box-shadow:0 6px 0 #8f1d17,0 10px 20px #d6342c55;transition:transform .12s,box-shadow .12s;min-height:48px}
+.pen:hover{transform:translateY(-1px)}.pen:active{transform:translateY(4px);box-shadow:0 2px 0 #8f1d17}
+.pen svg{width:22px;height:22px}.pen:disabled{opacity:.6;cursor:wait}
+.filebtn{display:inline-flex;align-items:center;gap:8px;font:700 15px/1 var(--ui);border:2px dashed #B7AE9F;border-radius:8px;padding:12px 14px;min-height:46px;background:#fff;cursor:pointer}
+.filebtn:hover{border-color:var(--ink)}
+.hint{font:400 18px/1.25 var(--hand);color:var(--muted)}
+.status{font:400 18px/1.3 var(--hand);color:var(--redpen);min-height:var(--line)}
+.senders{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.senders button{border:2px solid var(--ink);background:#fff;border-radius:999px;font:700 14px/1 var(--ui);padding:10px 14px;min-height:42px}
+.senders button:hover{background:var(--ink);color:#fff}
 
-/* tabs */
-.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
-.tab{border:0;background:#fff;border-radius:8px;padding:10px 14px;font-weight:900;min-height:44px}
-.tab[aria-selected=true]{background:var(--ink);color:#fff}
-.panel[hidden]{display:none}
+/* marked-up letter */
+#letter{font:700 19px/var(--line) var(--type);white-space:pre-wrap;word-wrap:break-word;margin:0}
+.m{position:relative;cursor:pointer;padding:3px 2px;margin:0 -2px;border-radius:2px}
+.m.confirmed{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 10' preserveAspectRatio='none'%3E%3Cpath d='M2 7 Q 40 3 80 6 T 160 5 T 198 6' fill='none' stroke='%232E7D4F' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E") left bottom/100% 8px no-repeat}
+.m.unclear{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 50' preserveAspectRatio='none'%3E%3Cpath d='M18 30 C 4 16 50 3 104 4 C 168 5 200 16 194 30 C 188 44 132 48 88 46 C 40 44 2 36 10 22 C 14 15 26 11 40 9' fill='none' stroke='%23C8241C' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E") center/calc(100% + 12px) calc(100% + 8px) no-repeat,linear-gradient(transparent 18%,#F2B33D88 18%,#F2B33D88 86%,transparent 86%)}
+.m.conflict{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 8'%3E%3Cpath d='M0 4 Q 3 0 6 4 T 12 4 T 18 4 T 24 4' fill='none' stroke='%23C8241C' stroke-width='2.2'/%3E%3C/svg%3E") left bottom/18px 7px repeat-x,linear-gradient(transparent 18%,#F2B33D88 18%,#F2B33D88 82%,transparent 82%)}
+.m.draw{animation:draw .55s ease-out both;animation-delay:calc(var(--i) * 70ms)}
+@keyframes draw{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+.m.flash,.m:hover{filter:drop-shadow(0 0 4px #C8241C99)}
+sup.n{font:700 14px/1 var(--hand);color:var(--redpen);margin-left:1px;cursor:pointer;vertical-align:super}
+.missing-line{font:400 21px/var(--line) var(--hand);color:var(--redpen);margin-top:var(--line);transform:rotate(-.6deg)}
+.missing-line b{font-size:26px}
+.redo{margin-top:var(--line);display:flex;gap:6px 14px;flex-wrap:wrap;align-items:center}
+.linkbtn{background:none;border:0;padding:6px 0;font:400 19px/1.2 var(--hand);color:var(--muted);text-decoration:underline;min-height:44px}
 
-/* items */
-.group{margin-bottom:16px}
-.group h3{font-size:15px;margin:0 0 8px;font-weight:900;display:flex;align-items:center;gap:8px}
-.dot{width:12px;height:12px;border-radius:50%;display:inline-block}
-.item{background:#fff;border-radius:10px;padding:12px 14px;margin-bottom:8px;border:2px solid transparent}
-.item.flash{border-color:var(--red)}
-.item .top{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}
-.item .lbl{font-weight:900}
-.st{font-size:12px;font-weight:900;text-transform:uppercase;letter-spacing:.5px;margin-right:6px}
-.st.confirmed{color:var(--green)}.st.unclear{color:var(--amber-ink)}.st.missing{color:var(--red)}
-.q{font:15px/1.5 var(--mono);background:var(--tint);padding:2px 6px;border-radius:4px;display:inline-block;margin:6px 6px 0 0;cursor:pointer}
-.q.reply{background:#E3F1E8}
-.note{font-size:14px;color:var(--muted);margin-top:6px}
-.ask{font-size:15px;margin-top:6px;font-weight:700}
-.src{font-size:11px;font-weight:900;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:1px 7px;white-space:nowrap}
-select{border:1.5px solid var(--line);border-radius:8px;padding:6px 8px;background:#fff;font-size:14px;min-height:36px}
+/* grade stamp */
+.grade{float:right;margin:-26px -8px 10px 18px;text-align:center;transform:rotate(8deg);shape-outside:circle(50%)}
+.grade[hidden]{display:none}
+.grade .ring{width:104px;height:92px;display:grid;place-items:center;font:700 58px/1 var(--hand);color:var(--redpen);
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 100'%3E%3Cpath d='M24 18 C 50 2 102 6 112 40 C 120 72 86 96 54 94 C 22 92 4 70 8 46 C 11 30 22 18 40 12' fill='none' stroke='%23C8241C' stroke-width='3.2' stroke-linecap='round'/%3E%3C/svg%3E") center/100% 100% no-repeat}
+.grade .ring.ok{color:var(--green);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 100'%3E%3Cpath d='M24 18 C 50 2 102 6 112 40 C 120 72 86 96 54 94 C 22 92 4 70 8 46 C 11 30 22 18 40 12' fill='none' stroke='%232E7D4F' stroke-width='3.2' stroke-linecap='round'/%3E%3C/svg%3E")}
+.grade .frac{font:700 17px/1.1 var(--hand);color:var(--redpen);margin-top:2px}
+.grade .say{font:400 16px/1.15 var(--hand);color:var(--redpen);max-width:150px}
+@media(max-width:620px){.grade{margin:-20px -6px 4px 10px;transform:rotate(6deg) scale(.8);transform-origin:top right}#letter,#req{font-size:17px}}
 
-/* brief */
-.brief-row{display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr);gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
-@media(max-width:600px){.brief-row{grid-template-columns:minmax(0,1fr)}}
-.brief-row label{font-weight:900;font-size:15px}
-.brief-row input{width:100%;border:1.5px solid var(--line);border-radius:8px;padding:10px;background:#fff;font-size:16px}
-.brief-row input::placeholder{color:var(--red);font-style:italic;opacity:1}
-.tbc{font-size:12px;font-weight:900;color:var(--red)}
-.ok{font-size:12px;font-weight:900;color:var(--green)}
-ul.deliv{list-style:none;padding:0;margin:8px 0}
-ul.deliv li{padding:6px 0;font-weight:700}
-.preview{white-space:pre-wrap;background:#fff;border-radius:10px;padding:14px;font-size:15px;border:1.5px solid var(--line);max-height:340px;overflow:auto}
-.qrow{display:flex;gap:10px;align-items:flex-start;background:#fff;border-radius:10px;padding:10px 12px;margin-bottom:8px}
-.qrow input{width:20px;height:20px;margin-top:3px;flex:none}
-footer{border-top:1px solid var(--line);padding:18px 0 30px;color:var(--muted);font-size:13px}
+/* ---------- margin column ---------- */
+.margin{position:sticky;top:16px}
+.margin h2{font:700 24px/1 var(--hand);color:var(--chalk);margin:4px 0 12px;transform:rotate(-1.5deg)}
+.guide{background:var(--pad);padding:14px 16px 12px;box-shadow:0 6px 14px #0005;transform:rotate(1.2deg);margin-bottom:22px}
+.guide b{font:700 19px/1 var(--hand)}
+.guide ol{margin:8px 0 0;padding-left:22px;font:400 17px/1.35 var(--hand)}
+.notes{list-style:none;margin:0;padding:4px 6px 10px 4px;display:flex;flex-direction:column;gap:12px;max-height:calc(100vh - 90px);overflow:auto}
+@media(max-width:980px){.margin{position:static}.notes{max-height:none}}
+.note{background:var(--paper);border-radius:2px;padding:12px 14px 10px 46px;position:relative;box-shadow:0 6px 14px #0005;transform:rotate(var(--r,0deg));transition:transform .15s}
+.note:hover,.note.flash{transform:rotate(0) scale(1.02)}
+.note.flash{box-shadow:0 0 0 3px var(--red),0 6px 14px #0005}
+.note .num{position:absolute;left:10px;top:10px;width:28px;height:28px;display:grid;place-items:center;font:700 17px/1 var(--hand);color:var(--redpen);border:2px solid var(--redpen);border-radius:50% 46% 52% 48%}
+.note.confirmed .num{color:var(--green);border-color:var(--green)}
+.note .what{font:700 12px/1 var(--ui);letter-spacing:.8px;text-transform:uppercase}
+.note.confirmed .what{color:var(--green)}.note.unclear .what,.note.conflict .what{color:#9A6400}.note.missing .what{color:var(--redpen)}
+.note .lbl{font:700 19px/1.2 var(--hand);margin:3px 0 2px}
+.note q{display:inline-block;font:700 14px/1.4 var(--type);background:#F2B33D33;padding:0 4px;margin:2px 4px 2px 0;quotes:"“" "”"}
+.note.confirmed q{background:#2E7D4F1A}.note q.reply{background:#2E7D4F26}
+.note .ask{font:400 16px/1.3 var(--hand);color:var(--redpen);margin-top:4px}
+.note .why{font-size:13px;color:var(--muted);margin-top:2px}
+.note .src{font-size:11px;font-weight:900;color:var(--muted);margin-top:6px}
+.note .acts{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.note .acts button{border:1.5px solid #D9D3C7;background:#fff;border-radius:6px;font:700 13px/1 var(--ui);padding:7px 9px;min-height:34px}
+.note .acts button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.empty-notes{font:400 20px/1.35 var(--hand);color:#C9D5DB;padding:10px 4px}
+
+/* envelopes (sample pile) */
+.envs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.env{position:relative;text-align:left;border:0;background:var(--kraft);border-radius:3px;padding:14px;box-shadow:0 6px 14px #0005;transform:rotate(var(--r));transition:transform .15s;min-height:112px}
+.env::after{content:"";position:absolute;left:0;right:0;top:0;height:30px;background:linear-gradient(160deg,transparent 49%,#E6D6BD 50%) left/50% 100% no-repeat,linear-gradient(200deg,transparent 49%,#E6D6BD 50%) right/50% 100% no-repeat;opacity:.8}
+.env:hover{transform:rotate(0) translateY(-3px)}
+.env .from{position:relative;z-index:1;font:700 12px/1 var(--ui);letter-spacing:.8px;text-transform:uppercase;color:var(--muted);margin-top:16px}
+.env .line{font:700 14px/1.4 var(--type);margin-top:6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
+/* ---------- objects below the sheet ---------- */
+.objects{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:28px;margin-top:40px;align-items:start}
+@media(max-width:980px){.objects{grid-template-columns:minmax(0,1fr)}}
+.obj-title{font:700 24px/1 var(--hand);color:var(--chalk);margin:0 0 12px;transform:rotate(-1deg)}
+.card{background:#fff;border-radius:4px;box-shadow:0 14px 30px #0006;transform:rotate(.5deg);padding:0 22px 18px;
+  background-image:linear-gradient(180deg,transparent 58px,#E8A3A0 58px,#E8A3A0 60px,transparent 60px),repeating-linear-gradient(180deg,transparent 0,transparent 43px,#D6E4EF 43px,#D6E4EF 44px);background-position:0 0,0 60px}
+.card h3{font:700 22px/58px var(--head);margin:0;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.card h3 small{font:700 12px/1 var(--ui);color:var(--muted);letter-spacing:1px}
+.row{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr);align-items:center;min-height:44px;gap:10px}
+@media(max-width:560px){.row{grid-template-columns:minmax(0,1fr);padding:4px 0}}
+.row label{font:900 13px/1.2 var(--ui);text-transform:uppercase;letter-spacing:.6px;color:var(--muted)}
+.row input{width:100%;border:0;border-bottom:1.5px dashed transparent;background:transparent;font:700 16px/1.3 var(--type);padding:8px 2px;outline:none}
+.row input:focus{border-bottom-color:var(--ink)}
+.row input:placeholder-shown{font:700 15px/1 var(--ui)}
+.row input::placeholder{color:var(--redpen);opacity:1;letter-spacing:1.5px;text-transform:uppercase}
+.row .tick{color:var(--green);font:700 18px/1 var(--hand)}
+.deliv{list-style:none;padding:0;margin:6px 0 0}
+.deliv li{font:700 16px/44px var(--type)}
+.deliv li span{font:400 16px/1 var(--hand);color:var(--muted)}
+.btnrow{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.btn{border:2px solid var(--ink);background:var(--ink);color:#fff;border-radius:8px;font:900 15px/1 var(--ui);padding:12px 16px;min-height:44px}
+.btn.ghost{background:transparent;color:var(--ink)}
+.done{font:400 18px/1 var(--hand);color:var(--green)}
+.pad{background:var(--pad);border-radius:3px;box-shadow:0 14px 30px #0006;transform:rotate(-.8deg);position:relative;padding:34px 20px 18px 56px;
+  background-image:linear-gradient(90deg,transparent 40px,#E89C96 40px,#E89C96 41px,transparent 41px,transparent 44px,#E89C96 44px,#E89C96 45px,transparent 45px),repeating-linear-gradient(180deg,transparent 0,transparent 33px,#C9C08A 33px,#C9C08A 34px)}
+.pad::before{content:"";position:absolute;left:0;right:0;top:0;height:22px;background:#8D3A2E;border-radius:3px 3px 0 0;box-shadow:inset 0 -3px 0 #0003}
+.tone{display:inline-flex;border:2px solid var(--ink);border-radius:8px;overflow:hidden;margin-bottom:10px}
+.tone button{border:0;background:transparent;font:900 14px/1 var(--ui);padding:10px 14px;min-height:40px}
+.tone button[aria-pressed=true]{background:var(--ink);color:var(--pad)}
+.qs{list-style:none;padding:0;margin:0}
+.qs li{display:flex;gap:10px;align-items:flex-start;min-height:34px;padding:4px 0}
+.qs input{width:20px;height:20px;margin-top:4px;flex:none;accent-color:var(--redpen)}
+.qs .qt{font:400 18px/1.35 var(--hand)}
+.qs .qo{display:block;font:700 13px/1.3 var(--ui);color:#6A5F2E}
+.qs li.off .qt{text-decoration:line-through;opacity:.5}
+details.msg{margin-top:10px}
+details.msg summary{cursor:pointer;font:900 14px/1 var(--ui);padding:8px 0}
+.msgbox{white-space:pre-wrap;background:#FFFBE0;border:1.5px dashed #B9AE6A;border-radius:4px;padding:12px;font-size:14px;max-height:300px;overflow:auto}
+.reply{margin-top:40px;max-width:820px}
+.envelope{background:var(--kraft);border-radius:4px;box-shadow:0 14px 30px #0006;padding:52px 22px 20px;position:relative;transform:rotate(.4deg)}
+.envelope::before{content:"";position:absolute;left:0;right:0;top:0;height:46px;background:linear-gradient(172deg,transparent 49%,#E3D1B5 50%) left/50% 100% no-repeat,linear-gradient(188deg,transparent 49%,#E3D1B5 50%) right/50% 100% no-repeat}
+.envelope .stampmark{position:absolute;right:18px;top:10px;font:700 12px/1 var(--ui);letter-spacing:1px;color:var(--green);border:2px solid var(--green);padding:6px 8px;transform:rotate(6deg);background:var(--kraft)}
+.envelope textarea{width:100%;min-height:110px;border:1.5px dashed #C2AD8C;background:#FBF5EA;border-radius:4px;padding:12px;font:700 16px/1.6 var(--type);resize:vertical}
+.err{color:var(--redpen);font:400 18px/1.2 var(--hand)}
+
+/* ---------- report pages (results, how it works) ---------- */
+.report{max-width:1040px;margin:0 auto}
+.report .sheet{min-height:0}
+.report h1{max-width:none}
+.report h2{font:700 22px/var(--line) var(--head);margin:var(--line) 0 0}
+.report p,.report li{font:400 17px/var(--line) var(--ui);margin:0}
+.report ul{margin:0;padding-left:20px}
+.bigs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:var(--line) 0 0}
+@media(max-width:760px){.bigs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.big{text-align:center;padding:6px 4px}
+.big b{display:block;font:700 clamp(34px,5vw,52px)/1.1 var(--hand);color:var(--redpen)}
+.big b.ok{color:var(--green)}
+.big span{font:700 13px/1.3 var(--ui);color:var(--muted)}
+.setnote{font:400 19px/var(--line) var(--hand);color:var(--redpen)}
+.bars{display:grid;gap:8px;margin-top:12px}
+.bar{display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr) 64px;gap:10px;align-items:center;font:700 14px/1.2 var(--ui)}
+.bar .track{height:14px;background:#EDE8DE;border-radius:99px;overflow:hidden}
+.bar .track i{display:block;height:100%;background:var(--green);border-radius:99px}
+.bar .v{text-align:right;font-variant-numeric:tabular-nums}
+.cases{margin-top:12px;display:grid;gap:10px}
+.case{background:#fff;border:1.5px solid #E5DFD3;border-radius:6px}
+.case summary{cursor:pointer;display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 12px;font:700 14px/1.3 var(--ui);list-style:none}
+.case summary::-webkit-details-marker{display:none}
+.case .cid{font:700 16px/1 var(--type)}
+.case .ctext{font:400 14px/1.4 var(--type);color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.case .cscore{font:700 17px/1 var(--hand);white-space:nowrap}
+.case .cscore.all{color:var(--green)}.case .cscore.some{color:var(--redpen)}
+.case table{width:100%;border-collapse:collapse;font-size:14px}
+.case td,.case th{padding:7px 12px;border-top:1px solid #EFEAE0;text-align:left}
+.case th{font:900 12px/1 var(--ui);text-transform:uppercase;letter-spacing:.6px;color:var(--muted)}
+.case td.r{white-space:nowrap}
+.case .full{padding:10px 12px;font:400 14px/1.5 var(--type);border-top:1px solid #EFEAE0}
+.okx{color:var(--green);font-weight:900}.nox{color:var(--redpen);font-weight:900}
+.pipe{list-style:none;padding:0;margin:var(--line) 0 0;display:grid;gap:14px}
+.pipe li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:start}
+.pipe .k{width:40px;height:40px;display:grid;place-items:center;font:700 20px/1 var(--hand);color:var(--redpen);border:2px solid var(--redpen);border-radius:50% 46% 52% 48%}
+.pipe .k.ai{color:#5B3FA6;border-color:#5B3FA6}
+.pipe h3{font:700 19px/1.3 var(--ui);margin:6px 0 2px}
+.pipe h3 em{font:700 13px/1 var(--ui);font-style:normal;color:#fff;background:#5B3FA6;padding:3px 7px;border-radius:4px;margin-left:6px;vertical-align:2px}
+.pipe p{font:400 16px/1.5 var(--ui)}
+.foot{margin-top:46px;color:#9FB0B8;font-size:13px;text-align:center}
+.foot b{color:#C9D5DB}
+#after{display:none}
 </style>
 </head>
 <body>
-<header class="top">
-  <div class="wrap">
-    <div class="logo" aria-label="RedPen"><span class="r">Red</span>Pen</div>
-    <div class="tag">Marks up every project request before work begins.</div>
-    <div class="ai-badge" id="aiBadge">Checking AI…</div>
-  </div>
-</header>
+<div class="desk">
+  <header class="top">
+    <a class="logo" href="#" aria-label="RedPen home"><b>Red</b>Pen</a>
+    <div class="scrawl">so nobody builds on a guess</div>
+    <nav class="tabs" aria-label="Pages">
+      <a href="#" data-view="desk" style="--r:-2deg">mark up</a>
+      <a href="#how" data-view="how" style="--r:1.5deg">how it works</a>
+      <a href="#results" data-view="results" style="--r:-1deg">test results</a>
+    </nav>
+    <div class="tag" id="aiTag">checking AI…</div>
+  </header>
 
-<main class="wrap">
-  <section class="intro">
-    <h1>Paste the client's message. See what's actually agreed.</h1>
-    <p>RedPen never fills gaps with guesses. Every point it marks quotes the client's own words.</p>
-  </section>
+  <!-- ===================== DESK ===================== -->
+  <section class="view" id="v-desk">
+    <div class="layout">
+      <main>
+        <article class="sheet" id="sheet" aria-labelledby="sheetTitle">
+          <div class="sheet-head"><span>From: the client</span><span id="ptype"></span></div>
 
-  <section class="paste">
-    <label for="req">Client request</label>
-    <textarea id="req" placeholder="e.g. Hi! We need a modern website for our bakery… Need it ASAP." maxlength="6000"></textarea>
-    <div class="row">
-      <button class="btn btn-red" id="go">Mark it up</button>
-      <span class="small">Try a sample:</span>
-      <button class="chip" data-sample="0">Bakery website</button>
-      <button class="chip" data-sample="1">Café logo</button>
-      <button class="chip" data-sample="2">Bike-rental app</button>
-      <button class="chip" data-sample="3">Event poster</button>
-    </div>
-    <div class="row"><span id="status" class="small" role="status" aria-live="polite"></span></div>
-  </section>
-
-  <section id="results" aria-label="Review">
-    <div class="summary">
-      <div class="meter">
-        <div class="big" id="score">0%</div>
-        <div class="bar"><i id="bar" style="width:0"></i></div>
-        <div class="sub" id="scoreSub"></div>
-      </div>
-      <div class="counts">
-        <div class="count c-ok"><b id="nOk">0</b><span>✓ Confirmed</span></div>
-        <div class="count c-un"><b id="nUn">0</b><span>? Unclear</span></div>
-        <div class="count c-mi"><b id="nMi">0</b><span>✗ Missing</span></div>
-        <div class="count c-cf"><b id="nCf">0</b><span>⚡ Conflicts</span></div>
-      </div>
-      <div class="meta"><span id="ptype"></span><span id="aiInfo"></span></div>
-    </div>
-
-    <div class="cols">
-      <div class="card">
-        <h2>The request, marked up</h2>
-        <div class="markup" id="markup"></div>
-        <div class="legend">
-          <span><i class="k" style="border-bottom:3px solid var(--green)"></i>✓ Confirmed</span>
-          <span><i class="k" style="background:var(--amber)"></i>? Unclear</span>
-          <span><i class="k" style="background:var(--amber);border-bottom:3px dotted var(--red)"></i>⚡ Conflict</span>
-        </div>
-        <div class="missing-note" id="missingNote"></div>
-        <div class="hidden-note" id="hiddenNote"></div>
-      </div>
-
-      <div>
-        <div class="tabs" role="tablist">
-          <button class="tab" role="tab" aria-selected="true" data-tab="review">Review</button>
-          <button class="tab" role="tab" aria-selected="false" data-tab="brief">Brief</button>
-          <button class="tab" role="tab" aria-selected="false" data-tab="questions">Questions</button>
-          <button class="tab" role="tab" aria-selected="false" data-tab="reply">Client reply</button>
-        </div>
-
-        <div class="panel card" id="p-review" role="tabpanel"></div>
-
-        <div class="panel card" id="p-brief" role="tabpanel" hidden>
-          <h2>Project brief (draft)</h2>
-          <p class="small">Filled from confirmed details only. Anything else says “To be confirmed”. You can edit every field.</p>
-          <div id="briefRows"></div>
-          <h3 style="margin:16px 0 4px">Deliverables checklist</h3>
-          <ul class="deliv" id="deliv"></ul>
-          <div class="row"><button class="btn btn-ink" id="copyBrief">Copy brief</button><span class="small" id="briefMsg" role="status"></span></div>
-        </div>
-
-        <div class="panel card" id="p-questions" role="tabpanel" hidden>
-          <h2>Questions for the client</h2>
-          <div class="row" style="margin:0 0 12px">
-            <label for="tone" class="small" style="font-weight:900">Send as</label>
-            <select id="tone"><option value="email">Email</option><option value="whatsapp">WhatsApp</option></select>
+          <div id="before">
+            <h1 id="sheetTitle">Paste the client's message. I'll mark it up.</h1>
+            <p class="sub">Every mark quotes their exact words. Nothing gets guessed.</p>
+            <label for="req" class="sr">Client request</label>
+            <textarea id="req" maxlength="6000" placeholder="e.g. Hi! We need a modern website for our bakery… need it ASAP."></textarea>
+            <div class="actions">
+              <button class="pen" id="go">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4l5 5L9 20H4v-5L15 4z"/><path d="M13 6l5 5"/></svg>
+                Mark it up
+              </button>
+              <label class="filebtn" for="chatFile">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2E7D4F" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8.5 8.5 0 0 1-12.6 7.4L3 21l1.6-5.2A8.5 8.5 0 1 1 21 12z"/></svg>
+                Import a WhatsApp chat (.txt)
+              </label>
+              <input type="file" id="chatFile" accept=".txt,text/plain" class="sr">
+            </div>
+            <div class="status" id="status" role="status" aria-live="polite"></div>
+            <div id="senderBox" hidden>
+              <p class="hint">Whose messages are the client's?</p>
+              <div class="senders" id="senders"></div>
+            </div>
           </div>
-          <div id="qList"></div>
-          <h3 style="margin:14px 0 6px">Message preview</h3>
-          <div class="preview" id="qPreview"></div>
-          <div class="row"><button class="btn btn-ink" id="copyQ">Copy message</button><span class="small" id="qMsg" role="status"></span></div>
-        </div>
 
-        <div class="panel card" id="p-reply" role="tabpanel" hidden>
-          <h2>Paste the client's reply</h2>
-          <p class="small">RedPen reads the answer and moves settled points to Confirmed, quoting the reply.</p>
-          <textarea id="replyText" style="min-height:120px" placeholder="e.g. We need 5 pages. Deadline is 20th December. Budget ₹15,000."></textarea>
-          <div class="row"><button class="btn btn-red" id="goReply">Update the brief</button><span class="small" id="replyMsg" role="status"></span></div>
+          <div id="after">
+            <div class="grade" id="grade" hidden aria-live="polite">
+            <div class="ring" id="gradeLetter">–</div>
+            <div class="frac" id="gradeFrac"></div>
+            <div class="say" id="gradeSay"></div>
+          </div>
+            <p class="sr" id="letterLabel">The client's message, marked up</p>
+            <div id="letter" aria-labelledby="letterLabel"></div>
+            <div class="missing-line" id="missingLine"></div>
+            <div class="redo">
+              <button class="linkbtn" id="again">✎ mark up another message</button>
+              <span class="hint" id="meta"></span>
+            </div>
+          </div>
+        </article>
+      </main>
+
+      <aside class="margin" aria-label="Margin">
+        <div class="guide" id="guide">
+          <b>Judges, try this (1 min):</b>
+          <ol>
+            <li>Open a letter from the pile.</li>
+            <li>Tap a circled word to see its note.</li>
+            <li>Change a label you disagree with.</li>
+            <li>Use the sample reply in the envelope.</li>
+          </ol>
+        </div>
+        <h2 id="marginTitle">the pile</h2>
+        <div id="pile" class="envs"></div>
+        <ol class="notes" id="notes" hidden></ol>
+      </aside>
+    </div>
+
+    <section id="outputs" hidden>
+      <div class="objects">
+        <div>
+          <h2 class="obj-title">the brief</h2>
+          <div class="card">
+            <h3>Project brief <small>DRAFT · EDIT ANY LINE</small></h3>
+            <div id="briefRows"></div>
+            <div class="row" style="align-items:start"><label style="padding-top:14px">Deliverables</label><ul class="deliv" id="deliv"></ul></div>
+            <div class="btnrow"><button class="btn" id="copyBrief">Copy brief</button><span class="done" id="briefMsg" role="status"></span></div>
+          </div>
+        </div>
+        <div>
+          <h2 class="obj-title">questions to send</h2>
+          <div class="pad">
+            <div class="tone" role="group" aria-label="Send as">
+              <button aria-pressed="true" data-tone="whatsapp">WhatsApp</button>
+              <button aria-pressed="false" data-tone="email">Email</button>
+            </div>
+            <ol class="qs" id="qs"></ol>
+            <div class="btnrow"><button class="btn" id="copyQ">Copy message</button><span class="done" id="qMsg" role="status"></span></div>
+            <details class="msg"><summary>Preview the message</summary><div class="msgbox" id="msgbox"></div></details>
+          </div>
         </div>
       </div>
-    </div>
-  </section>
-</main>
 
-<footer><div class="wrap">RedPen by Team Pixel · Nothing you paste is stored. Phone numbers and emails are hidden before any AI sees the text.</div></footer>
+      <div class="reply">
+        <h2 class="obj-title">did they reply?</h2>
+        <div class="envelope">
+          <span class="stampmark">REPLY</span>
+          <label for="replyText" class="sr">Client's reply</label>
+          <textarea id="replyText" placeholder="Paste their answer, e.g. 5 pages. Deadline 20th December. Budget ₹15,000."></textarea>
+          <div class="btnrow">
+            <button class="btn" id="goReply">Update the brief</button>
+            <button class="btn ghost" id="sampleReply">Use a sample reply</button>
+            <span class="done" id="replyMsg" role="status"></span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </section>
+
+  <!-- ===================== HOW IT WORKS ===================== -->
+  <section class="view report" id="v-how" hidden>
+    <article class="sheet">
+      <div class="sheet-head"><span>How RedPen works</span></div>
+      <h1>The AI can suggest. Only code can mark.</h1>
+      <p class="sub">One of the seven steps uses AI, and its answers are checked word for word.</p>
+      <ol class="pipe">
+        <li><span class="k">1</span><div><h3>Hide contact details</h3><p>Phone numbers and email addresses are replaced in code before anything else happens, so no AI service ever sees them.</p></div></li>
+        <li><span class="k">2</span><div><h3>Work out the project type</h3><p>Website, app, graphic design, video or writing. Each type has its own fixed checklist of decisions a brief needs, such as pages, platform, format, word count, deadline, budget and who provides content.</p></div></li>
+        <li><span class="k">3</span><div><h3>Rule checks</h3><p>Code looks for each decision, every named feature, vague words (<i>modern</i>, <i>simple</i>, <i>viral</i>, <i>like Zara</i>, plus Hinglish like <i>jaldi</i> and <i>budget kam hai</i>) and contradictions (<i>simple</i> next to <i>UPI payments</i>; <i>send details later</i> next to <i>just start</i>). Ranges such as “4-5 pages” and conditions such as “if possible” are marked Unclear, never Confirmed.</p></div></li>
+        <li><span class="k ai">4</span><div><h3>AI suggestions <em>USES AI</em></h3><p>If a Gemini key is set, the AI proposes extra points. Each one must quote the client. If the first model fails, a second model is tried; if both fail, RedPen carries on with rules only.</p></div></li>
+        <li><span class="k">5</span><div><h3>Quote verifier</h3><p>Plain code. Every AI suggestion is dropped unless its quote is found word for word in the message (ignoring only capital letters and extra spaces). The screen shows how many were kept and dropped.</p></div></li>
+        <li><span class="k">6</span><div><h3>Mark up, brief and questions</h3><p>Confirmed words get a green underline, unclear words a red circle, clashes a wavy line. The brief is filled from Confirmed points only; everything else says To be confirmed. Questions are ordered: clashes first, then blocking decisions, then style.</p></div></li>
+        <li><span class="k">7</span><div><h3>You decide, then the client answers</h3><p>Change or remove any label and edit any line of the brief. Paste the client's reply and settled points move to Confirmed, quoting the reply.</p></div></li>
+      </ol>
+
+      <h2>What it does not do</h2>
+      <ul>
+        <li>It doesn't price the work, write contracts or send anything to the client for you.</li>
+        <li>A quote proves the client wrote those words, not that the label is right. That's why every label can be changed.</li>
+        <li>Rules only cover the vague words and features we've listed. On new requests they miss some (see test results).</li>
+        <li>WhatsApp import reads exported .txt chats only, not screenshots or voice notes.</li>
+        <li>Nothing is saved. Reload the page and the review is gone.</li>
+      </ul>
+
+      <h2>Services and data</h2>
+      <ul>
+        <li>Backend: Python, FastAPI and Pydantic, hosted on Vercel. No database.</li>
+        <li>AI: Google Gemini (<span id="howModels">checking…</span>), optional.</li>
+        <li>Test set: 12 real requests shared by four freelancers during our research, plus team-written examples.</li>
+        <li>Fonts: Libre Baskerville, Kalam, Courier Prime and Lato from Google Fonts.</li>
+        <li>Built by Team Pixel (Akshay Singh), with help from Claude (Anthropic) for parts of the code.</li>
+      </ul>
+    </article>
+  </section>
+
+  <!-- ===================== TEST RESULTS ===================== -->
+  <section class="view report" id="v-results" hidden>
+    <article class="sheet">
+      <div class="sheet-head"><span>Test results · computed live</span></div>
+      <h1>How often RedPen gets it right</h1>
+      <p class="sub" id="resAbout">loading…</p>
+
+      <h2>On requests it has never seen</h2>
+      <p class="setnote">These were labelled before RedPen ran on them, and the rules weren't changed afterwards.</p>
+      <div class="bigs" id="bigHeld"></div>
+      <div class="bars" id="barsHeld"></div>
+
+      <h2>On the requests used to build it</h2>
+      <p class="setnote">Includes your interview requests. A high score here shows consistency, not accuracy on new requests.</p>
+      <div class="bigs" id="bigBuilt"></div>
+
+      <h2>Every request, every check</h2>
+      <div class="cases" id="cases"></div>
+    </article>
+  </section>
+
+  <p class="foot">RedPen by <b>Team Pixel</b> · Nothing you paste is stored · Phone numbers and emails are hidden before any AI reads the text</p>
+</div>
 
 <script>
 {
-const SAMPLES = [
-  "Hi! We need a modern website for our bakery with online ordering and UPI payments, plus a gallery. Keep it simple. My cousin will send the photos. Need it live ASAP, before Christmas if possible.",
-  "Need a logo for my cafe. Should look aesthetic and minimalist. Can you send some options by tomorrow?",
-  "Hi, looking for a developer to build an app similar to Uber but for local bike rentals. What is your best price?",
-  "Bro need a poster for an event this weekend. Text and details I will send later, just start working on the design."
+const PILE = [
+  {from:"Bakery owner", text:"Hi! We need a modern website for our bakery with online ordering and UPI payments, plus a gallery. Keep it simple. My cousin will send the photos. Need it live ASAP, before Christmas if possible.",
+   reply:"We need 5 pages: home, menu, order, gallery and contact. Deadline is 20th December. Budget is ₹15,000. We already have a domain."},
+  {from:"Café owner", text:"Need a logo for my cafe. Should look aesthetic and minimalist. Can you send some options by tomorrow?",
+   reply:"Please send 3 options, square for Instagram. Our brand colours are green and cream. Budget ₹4,000."},
+  {from:"Startup founder", text:"Hi, looking for a developer to build an app similar to Uber but for local bike rentals. What is your best price?",
+   reply:"Android first. We need an admin panel and Razorpay payments. Budget ₹1,50,000, launch by 31st March."},
+  {from:"Gym owner (Hinglish)", text:"Bhai ek website chahiye mere gym ke liye, simple sa. Online booking bhi chahiye. Kal tak ho jayega? Budget kam hai.",
+   reply:"Theek hai, 3 pages chahiye. Budget ₹8,000. Photos main bhej dunga."},
 ];
+const GENERIC_REPLY = "We need 5 pages. Deadline is 20th December. Budget is ₹15,000. We will send the text and photos.";
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const ICON = {confirmed:"✓", unclear:"?", missing:"✗"};
-const WORD = {confirmed:"Confirmed", unclear:"Unclear", missing:"Missing"};
-const SRC = {rules:"rule", ai:"AI, quote checked", reply:"from reply", user:"you"};
-let data = null, items = [], edits = {}, skipQ = new Set();
+const WHAT = {confirmed:"✓ confirmed", unclear:"? unclear", missing:"✗ missing", conflict:"⚡ clash"};
+const SRC = {rules:"spotted by rules", ai:"suggested by AI · quote checked", reply:"settled by their reply", user:"changed by you"};
+let data = null, items = [], edits = {}, skipQ = new Set(), tone = "whatsapp", nums = {}, sampleIdx = -1, chat = null, results = null;
+
+/* ---------- routing ---------- */
+function route() {
+  const v = {"#how":"how", "#results":"results"}[location.hash] || "desk";
+  for (const id of ["desk", "how", "results"]) $("v-" + id).hidden = id !== v;
+  document.querySelectorAll("nav.tabs a").forEach(a => { if (a.dataset.view === v) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+  if (v === "results") loadResults();
+  window.scrollTo(0, 0);
+}
+window.addEventListener("hashchange", route);
 
 fetch("/api/health").then(r => r.json()).then(h => {
-  $("aiBadge").innerHTML = h.ai ? "AI: <b>on</b> · quotes checked" : "AI: <b>off</b> · rules only";
-}).catch(() => { $("aiBadge").textContent = "Offline"; });
+  $("aiTag").innerHTML = h.ai ? 'AI <i>on</i> · every quote checked' : 'AI <i class="off">off</i> · rules only';
+  $("howModels").textContent = h.ai ? "on: " + h.models.join(", then ") : "off on this server, so rules only";
+}).catch(() => { $("aiTag").textContent = "offline"; });
 
-document.querySelectorAll("[data-sample]").forEach(b => b.addEventListener("click", () => {
-  $("req").value = SAMPLES[+b.dataset.sample]; run();
-}));
-$("go").addEventListener("click", run);
-$("req").addEventListener("keydown", e => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) run(); });
+/* ---------- desk ---------- */
+$("pile").innerHTML = PILE.map((p, i) => `<button class="env" style="--r:${[-2, 1.5, 1, -1.2][i]}deg" data-i="${i}">
+  <div class="from">From: ${esc(p.from)}</div><div class="line">${esc(p.text)}</div></button>`).join("");
+$("pile").addEventListener("click", e => { const b = e.target.closest(".env"); if (b) { sampleIdx = +b.dataset.i; $("req").value = PILE[sampleIdx].text; run(); } });
+$("go").addEventListener("click", () => { sampleIdx = PILE.findIndex(p => p.text === $("req").value.trim()); run(); });
+$("req").addEventListener("keydown", e => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) $("go").click(); });
+$("again").addEventListener("click", () => {
+  $("after").style.display = "none"; $("before").style.display = "block"; $("outputs").hidden = true;
+  $("notes").hidden = true; $("pile").hidden = false; $("guide").hidden = false; $("marginTitle").textContent = "the pile";
+  $("grade").hidden = true; $("sheet").classList.remove("has-grade"); $("ptype").textContent = ""; $("replyText").value = "";
+  $("req").focus();
+});
 
 async function post(url, body) {
   const r = await fetch(url, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)});
-  if (!r.ok) throw new Error(r.status === 422 ? "Please paste between 3 and 6000 characters." : "Server error " + r.status);
+  if (!r.ok) throw new Error(r.status === 422 ? "That's too short or too long to read." : "Something went wrong (" + r.status + ").");
   return r.json();
 }
 
+/* WhatsApp import */
+$("chatFile").addEventListener("change", async () => {
+  const f = $("chatFile").files[0]; $("chatFile").value = "";
+  if (!f) return;
+  if (f.size > 300000) { $("status").innerHTML = '<span class="err">That chat is too big. Export a shorter chat (without media).</span>'; return; }
+  $("status").textContent = "reading the chat…";
+  try {
+    chat = await post("/api/whatsapp", {text: await f.text()});
+    if (!chat.senders.length) { $("status").innerHTML = '<span class="err">No messages found. Is it a WhatsApp export (.txt)?</span>'; return; }
+    $("status").textContent = `${chat.senders.length} people in this chat.`;
+    $("senders").innerHTML = chat.senders.map((s, i) => `<button data-s="${i}">${esc(s.name)} · ${s.count} msg</button>`).join("");
+    $("senderBox").hidden = false;
+  } catch (e) { $("status").innerHTML = '<span class="err">' + esc(e.message) + "</span>"; }
+});
+$("senders").addEventListener("click", e => {
+  const b = e.target.closest("button[data-s]"); if (!b) return;
+  const name = chat.senders[+b.dataset.s].name;
+  let text = chat.messages[name].join("\n");
+  if (text.length > 6000) text = text.slice(-6000);  // keep the most recent part
+  $("req").value = text; $("senderBox").hidden = true;
+  $("status").textContent = `Loaded ${chat.messages[name].length} messages from ${name}. Tap “Mark it up”.`;
+});
+
 async function run() {
   const text = $("req").value.trim();
-  if (text.length < 3) { $("status").innerHTML = '<span class="err">Paste a client request first.</span>'; return; }
-  $("go").disabled = true; $("status").textContent = "Reading the request…";
+  if (text.length < 3) { $("status").innerHTML = '<span class="err">Paste the client\'s message first.</span>'; return; }
+  $("go").disabled = true; $("status").textContent = "uncapping the red pen…";
   try {
     data = await post("/api/review", {text});
     items = data.items.map(i => ({...i, removed:false}));
     edits = {}; skipQ = new Set();
-    $("results").style.display = "block";
-    renderAll();
-    $("status").textContent = "Done. Tap any marked phrase to see why.";
-    $("results").scrollIntoView({behavior:"smooth", block:"start"});
-  } catch (e) {
-    $("status").innerHTML = '<span class="err">' + esc(e.message) + "</span>";
-  } finally { $("go").disabled = false; }
+    $("before").style.display = "none"; $("after").style.display = "block"; $("outputs").hidden = false;
+    $("pile").hidden = true; $("guide").hidden = true; $("notes").hidden = false; $("marginTitle").textContent = "notes in the margin";
+    renderAll(true);
+    $("status").textContent = ""; $("senderBox").hidden = true;
+    $("sheet").scrollIntoView({behavior:"smooth", block:"start"});
+  } catch (e) { $("status").innerHTML = '<span class="err">' + esc(e.message) + "</span>"; }
+  finally { $("go").disabled = false; }
 }
 
 const live = () => items.filter(i => !i.removed);
-const fieldItems = () => live().filter(i => i.kind === "field");
-const isSettled = i => i.status === "confirmed" || (i.kind === "field" && (edits[i.field] || "").trim());
+const fields = () => live().filter(i => i.kind === "field");
+const edited = i => i.kind === "field" && (edits[i.field] || "").trim();
+const settled = i => i.status === "confirmed" || edited(i);
+const kindOf = i => i.kind === "conflict" && i.status === "unclear" ? "conflict" : i.status;
+const reqQuotes = i => i.quotes.filter(q => (q.source || "request") === "request");
 
-function renderAll() { renderSummary(); renderMarkup(); renderReview(); renderBrief(); renderQuestions(); }
+function renderAll(animate) { number(); renderGrade(); renderLetter(animate); renderNotes(); renderBrief(); renderQuestions(); }
 
-function renderSummary() {
-  const f = fieldItems(), ok = f.filter(isSettled).length;
-  const pct = f.length ? Math.round(100 * ok / f.length) : 0;
-  $("score").textContent = pct + "% ready";
-  $("bar").style.width = pct + "%";
-  const open = f.length - ok;
-  $("scoreSub").textContent = open ? `${open} of ${f.length} key decisions still open` : "All key decisions confirmed";
-  const L = live();
-  $("nOk").textContent = L.filter(i => i.status === "confirmed" && i.kind !== "project").length;
-  $("nUn").textContent = L.filter(i => i.status === "unclear" && i.kind !== "conflict").length;
-  $("nMi").textContent = L.filter(i => i.status === "missing").length;
-  $("nCf").textContent = L.filter(i => i.kind === "conflict" && i.status === "unclear").length;
-  $("ptype").textContent = "Project type: " + data.project_type.label;
-  const a = data.ai;
-  $("aiInfo").textContent = a.used ? `AI suggestions: ${a.kept} kept, ${a.dropped} dropped because their quote wasn't in the request`
-    : a.error && a.error !== "no key" ? "AI unavailable, so this review uses rules only" : "";
+function number() {
+  const shown = live().filter(i => !(i.id === "field-features" && i.status === "confirmed") && !edited(i));
+  const withQ = shown.filter(i => reqQuotes(i).length).sort((a, b) => reqQuotes(a)[0].start - reqQuotes(b)[0].start);
+  const order = {conflict:0, unclear:1, missing:2, confirmed:3};
+  const without = shown.filter(i => !reqQuotes(i).length).sort((a, b) => order[kindOf(a)] - order[kindOf(b)] || a.priority - b.priority);
+  nums = {}; [...withQ, ...without].forEach((i, n) => { nums[i.id] = n + 1; });
+}
+
+function renderGrade() {
+  const f = fields(), ok = f.filter(settled).length, pct = f.length ? ok / f.length : 0;
+  const clashes = live().filter(i => kindOf(i) === "conflict").length;
+  let g, say;
+  if (pct >= 1 && !clashes) { g = "A+"; say = "ready to quote!"; }
+  else if (pct >= .85) { g = "A"; say = "nearly there"; }
+  else if (pct >= .65) { g = "B"; say = "a few gaps left"; }
+  else if (pct >= .45) { g = "C"; say = "ask before quoting"; }
+  else if (pct >= .25) { g = "D"; say = "not ready to quote"; }
+  else { g = "F"; say = "too much unknown"; }
+  $("gradeLetter").textContent = g;
+  $("gradeLetter").className = "ring" + (g.startsWith("A") ? " ok" : "");
+  $("gradeFrac").textContent = `${ok}/${f.length} decided`;
+  $("gradeSay").textContent = say + (clashes ? ` · ${clashes} clash${clashes > 1 ? "es" : ""}` : "");
+  $("grade").hidden = false; $("sheet").classList.add("has-grade");
+  $("grade").setAttribute("aria-label", `Brief readiness grade ${g}: ${ok} of ${f.length} key decisions confirmed`);
+  $("ptype").textContent = "· " + data.project_type.label;
 }
 
 function segClass(ids) {
-  let best = null, rank = {conflict:3, unclear:2, confirmed:1};
+  const rank = {conflict:3, unclear:2, confirmed:1}; let best = null;
   for (const id of ids) {
     const it = items.find(i => i.id === id);
-    if (!it || it.removed || it.status === "missing" || it.source === "reply") continue;
-    const c = it.kind === "conflict" ? (it.status === "unclear" ? "conflict" : null) : it.status;
-    if (c && (!best || rank[c] > rank[best])) best = c;
+    if (!it || it.removed || it.status === "missing" || it.source === "reply" || edited(it)) continue;
+    const c = kindOf(it);
+    if (rank[c] && (!best || rank[c] > rank[best])) best = c;
   }
   return best;
 }
 
-function renderMarkup() {
-  $("markup").innerHTML = data.segments.map(s => {
-    const c = s.cls ? segClass(s.ids) : null;
-    return c ? `<span class="m ${c}" tabindex="0" role="button" data-ids="${esc(s.ids.join(" "))}" title="${esc(WORD[c] || "Conflict")}">${esc(s.text)}</span>` : esc(s.text);
-  }).join("");
-  $("markup").querySelectorAll(".m").forEach(el => {
-    const go = () => focusItem(el.dataset.ids.split(" ")[0]);
+function renderLetter(animate) {
+  let pos = 0, i = 0, html = "";
+  const ends = {};
+  for (const it of live()) {
+    if (!nums[it.id]) continue;
+    for (const q of reqQuotes(it)) (ends[q.end] ||= new Set()).add(nums[it.id]);
+  }
+  for (const s of data.segments) {
+    const end = pos + s.text.length, c = s.cls ? segClass(s.ids) : null;
+    html += c ? `<span class="m ${c}${animate ? " draw" : ""}" style="--i:${i++}" tabindex="0" role="button" data-ids="${esc(s.ids.join(" "))}" aria-label="${esc(s.text)}, ${WHAT[c]}">${esc(s.text)}</span>` : esc(s.text);
+    if (ends[end]) html += [...ends[end]].sort((a, b) => a - b).map(n => `<sup class="n" data-n="${n}">${n}</sup>`).join('<sup class="n">,</sup>');
+    pos = end;
+  }
+  $("letter").innerHTML = html;
+  $("letter").querySelectorAll(".m").forEach(el => {
+    const go = () => { const id = el.dataset.ids.split(" ").find(x => nums[x]); if (id) flashNote(id); };
     el.addEventListener("click", go);
     el.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
   });
-  const miss = live().filter(i => i.status === "missing" && !(i.kind === "field" && (edits[i.field] || "").trim()));
-  $("missingNote").textContent = miss.length ? "Not in the request: " + miss.map(i => i.label.toLowerCase() + "?").join("  ") : "";
-  const h = data.hidden, n = h.emails + h.phones;
-  $("hiddenNote").textContent = n ? `${n} contact detail${n > 1 ? "s" : ""} hidden before review.` : "";
+  $("letter").querySelectorAll("sup.n").forEach(s => s.addEventListener("click", () => {
+    const id = Object.keys(nums).find(k => nums[k] === +s.dataset.n); if (id) flashNote(id);
+  }));
+  const miss = live().filter(i => i.status === "missing" && !edited(i));
+  $("missingLine").innerHTML = miss.length ? `<b>^</b> never mentioned: ${miss.map(i => `${esc(i.label.toLowerCase())}?<sup class="n">${nums[i.id]}</sup>`).join("  ")}` : "";
+  const a = data.ai, h = data.hidden, n = h.emails + h.phones, bits = [];
+  if (a.used) bits.push(`AI kept ${a.kept}, dropped ${a.dropped} (quote not in the message)`);
+  else if (a.error && a.error !== "no key") bits.push("AI unavailable, so rules only");
+  if (n) bits.push(`${n} contact detail${n > 1 ? "s" : ""} hidden`);
+  $("meta").textContent = bits.join(" · ");
 }
 
-function focusItem(id) {
-  selectTab("review");
-  const el = document.querySelector(`.item[data-id="${CSS.escape(id)}"]`);
-  if (!el) return;
-  el.scrollIntoView({behavior:"smooth", block:"center"});
+function flashNote(id) {
+  const el = document.querySelector(`.note[data-id="${CSS.escape(id)}"]`); if (!el) return;
+  el.scrollIntoView({behavior:"smooth", block:"nearest"});
   el.classList.add("flash"); setTimeout(() => el.classList.remove("flash"), 1400);
 }
-
-function flashSpan(id) {
+function flashMarks(id) {
   document.querySelectorAll(".m").forEach(m => {
     if (m.dataset.ids.split(" ").includes(id)) { m.classList.add("flash"); setTimeout(() => m.classList.remove("flash"), 1400); }
   });
 }
 
-function itemCard(i) {
-  const quotes = i.quotes.map(q => `<span class="q ${q.source === "reply" ? "reply" : ""}" data-id="${esc(i.id)}" title="${q.source === "reply" ? "From the client's reply" : "From the request"}">“${esc(q.text)}”</span>`).join(i.kind === "conflict" ? "<span class=small> vs </span>" : "");
-  const ask = i.status !== "confirmed" && i.question ? `<div class="ask">Ask: ${esc(i.question)}</div>` : "";
-  const opts = i.status !== "confirmed" && i.options && i.options.length ? `<div class="note">Options: ${i.options.map(esc).join(" · ")}</div>` : "";
-  return `<div class="item" data-id="${esc(i.id)}">
-    <div class="top"><div><span class="st ${i.status}">${ICON[i.status]} ${WORD[i.status]}</span><span class="lbl">${esc(i.label)}</span></div>
-    <span class="src">${esc(SRC[i.source] || i.source)}</span></div>
-    ${quotes ? `<div>${quotes}</div>` : ""}
-    ${i.note ? `<div class="note">${esc(i.note)}</div>` : ""}${ask}${opts}
-    <div class="row" style="margin-top:8px"><label class="small" for="ov-${esc(i.id)}">Change label</label>
-      <select id="ov-${esc(i.id)}" data-ov="${esc(i.id)}">
-        ${["confirmed","unclear","missing"].map(s => `<option value="${s}" ${s === i.status ? "selected" : ""}>${WORD[s]}</option>`).join("")}
-        <option value="remove">Remove</option>
-      </select></div>
-  </div>`;
-}
-
-function renderReview() {
-  const L = live().filter(i => i.kind !== "field" || i.field !== "features" || i.status !== "confirmed");
-  const conflicts = L.filter(i => i.kind === "conflict" && i.status === "unclear");
-  const groups = [
-    ["⚡ Conflicts", "var(--red)", conflicts],
-    ["? Unclear", "var(--amber)", L.filter(i => i.status === "unclear" && !conflicts.includes(i))],
-    ["✗ Missing", "var(--red)", L.filter(i => i.status === "missing")],
-    ["✓ Confirmed", "var(--green)", L.filter(i => i.status === "confirmed")],
-  ];
-  $("p-review").innerHTML = groups.filter(g => g[2].length).map(([t, c, list]) =>
-    `<div class="group"><h3><span class="dot" style="background:${c}"></span>${t} · ${list.length}</h3>${list.map(itemCard).join("")}</div>`).join("");
-  $("p-review").querySelectorAll("[data-ov]").forEach(sel => sel.addEventListener("change", () => {
-    const it = items.find(i => i.id === sel.dataset.ov);
-    if (sel.value === "remove") it.removed = true; else { it.status = sel.value; it.source = "user"; }
-    renderAll(); focusItem(it.id);
+function renderNotes() {
+  const list = Object.keys(nums).sort((a, b) => nums[a] - nums[b]).map(id => items.find(i => i.id === id));
+  $("notes").innerHTML = list.map((i, k) => {
+    const c = kindOf(i);
+    const qs = i.quotes.map(q => `<q class="${q.source === "reply" ? "reply" : ""}">${esc(q.text)}</q>`).join(i.kind === "conflict" ? " vs " : "");
+    const ask = c !== "confirmed" && i.question ? `<div class="ask">ask: ${esc(i.question)}</div>` : "";
+    const btn = (s, t) => `<button data-set="${s}" aria-pressed="${i.status === s}" aria-label="Mark ${esc(i.label)} as ${s}">${t}</button>`;
+    return `<li class="note ${c}" data-id="${esc(i.id)}" style="--r:${[.6, -.5, .3, -.7, .4][k % 5]}deg">
+      <span class="num" aria-hidden="true">${nums[i.id]}</span>
+      <div class="what">${WHAT[c]}</div>
+      <div class="lbl">${esc(i.label)}</div>
+      ${qs ? `<div>${qs}</div>` : ""}
+      ${i.note ? `<div class="why">${esc(i.note)}</div>` : ""}${ask}
+      <div class="src">${esc(SRC[i.source] || i.source)}</div>
+      <div class="acts">${btn("confirmed", "✓ ok")}${btn("unclear", "? unclear")}${btn("missing", "✗ missing")}<button data-set="remove" aria-label="Remove ${esc(i.label)}">remove</button></div>
+    </li>`;
+  }).join("") || '<li class="empty-notes">Nothing to mark. Try a longer message.</li>';
+  $("notes").querySelectorAll(".note").forEach(n => n.addEventListener("click", e => {
+    const b = e.target.closest("button[data-set]"), it = items.find(x => x.id === n.dataset.id);
+    if (b) {
+      if (b.dataset.set === "remove") it.removed = true; else { it.status = b.dataset.set; it.source = "user"; }
+      renderAll(false); return;
+    }
+    flashMarks(it.id);
   }));
-  $("p-review").querySelectorAll(".q").forEach(q => q.addEventListener("click", () => flashSpan(q.dataset.id)));
 }
 
 function fieldValue(i) {
-  if ((edits[i.field] || "").trim()) return edits[i.field];
+  if (edited(i)) return edits[i.field];
   if (i.status !== "confirmed") return "";
   if (i.field === "features") return live().filter(f => f.kind === "feature" && f.status === "confirmed").map(f => f.label).join(", ");
   const qs = i.source === "reply" ? i.quotes.filter(q => q.source === "reply") : i.quotes;
@@ -374,79 +616,74 @@ function fieldValue(i) {
 }
 
 function renderBrief() {
-  const proj = items.find(i => i.id === "project");
-  const rows = [`<div class="brief-row"><label>Project</label><div><b>${esc(data.project_type.label)}</b>${proj ? ` <span class="small">“${esc(proj.quotes[0].text)}”</span>` : ""}</div></div>`];
-  for (const i of fieldItems()) {
-    const v = fieldValue(i), mine = (edits[i.field] || "").trim();
-    const tag = mine ? '<span class="ok">Added by you</span>' : i.status === "confirmed" ? '<span class="ok">✓ Confirmed</span>' : '<span class="tbc">To be confirmed</span>';
-    rows.push(`<div class="brief-row"><label for="b-${esc(i.field)}">${esc(i.label)} ${tag}</label>
-      <input id="b-${esc(i.field)}" data-field="${esc(i.field)}" value="${esc(v)}" placeholder="To be confirmed"></div>`);
+  const proj = items.find(i => i.id === "project" && !i.removed);
+  const rows = [`<div class="row"><label for="b-project">Project</label><input id="b-project" value="${esc(data.project_type.label + (proj ? " — " + proj.quotes[0].text : ""))}" readonly></div>`];
+  for (const i of fields()) {
+    rows.push(`<div class="row"><label for="b-${esc(i.field)}">${esc(i.label)}${settled(i) ? ' <span class="tick">✓</span>' : ""}</label>
+      <input id="b-${esc(i.field)}" data-field="${esc(i.field)}" value="${esc(fieldValue(i))}" placeholder="To be confirmed"></div>`);
   }
   $("briefRows").innerHTML = rows.join("");
-  $("briefRows").querySelectorAll("input").forEach(inp => inp.addEventListener("change", () => {
-    edits[inp.dataset.field] = inp.value; renderAll(); selectTab("brief");
-  }));
+  $("briefRows").querySelectorAll("input[data-field]").forEach(inp => inp.addEventListener("change", () => { edits[inp.dataset.field] = inp.value; renderAll(false); }));
   const del = live().filter(f => f.kind === "feature" && f.status === "confirmed");
-  $("deliv").innerHTML = del.length ? del.map(f => `<li>☐ ${esc(f.label)} <span class="small">“${esc(f.quotes[0].text)}”</span></li>`).join("")
-    : '<li class="tbc">No deliverables confirmed yet. To be confirmed.</li>';
+  $("deliv").innerHTML = del.length ? del.map(f => `<li>☐ ${esc(f.label)} <span>“${esc(f.quotes[0].text)}”</span></li>`).join("")
+    : '<li style="color:var(--redpen);font-family:var(--ui);font-size:15px;letter-spacing:1.5px">TO BE CONFIRMED</li>';
 }
 
 function briefMarkdown() {
-  const lines = [`# Project brief (draft)`, ``, `**Project:** ${data.project_type.label}`];
-  for (const i of fieldItems()) lines.push(`**${i.label}:** ${fieldValue(i) || "To be confirmed"}`);
+  const out = ["# Project brief (draft)", "", `**Project:** ${data.project_type.label}`];
+  for (const i of fields()) out.push(`**${i.label}:** ${fieldValue(i) || "To be confirmed"}`);
   const del = live().filter(f => f.kind === "feature" && f.status === "confirmed");
-  lines.push(``, `## Deliverables`, ...(del.length ? del.map(f => `- [ ] ${f.label}`) : ["- To be confirmed"]));
-  const open = openQuestions();
-  if (open.length) lines.push(``, `## Open questions`, ...open.map((q, n) => `${n + 1}. ${q.text}`));
-  return lines.join("\n");
+  out.push("", "## Deliverables", ...(del.length ? del.map(f => `- [ ] ${f.label}`) : ["- To be confirmed"]));
+  const qs = openQuestions(); if (qs.length) out.push("", "## Open questions", ...qs.map((q, n) => `${n + 1}. ${q.text}`));
+  return out.join("\n");
 }
 
 function openQuestions() {
   const order = {conflict:0, field:1, vague:2, ai:3};
-  const L = live().filter(i => (i.status === "unclear" || i.status === "missing") && i.question && !(i.kind === "field" && (edits[i.field] || "").trim()));
+  const L = live().filter(i => (i.status === "unclear" || i.status === "missing") && i.question && !edited(i));
   L.sort((a, b) => a.priority - b.priority || (order[a.kind] ?? 9) - (order[b.kind] ?? 9));
   const seen = new Set(), out = [];
-  for (const i of L) {
-    if (seen.has(i.question)) continue;
-    seen.add(i.question); out.push({id:i.id, text:i.question, options:i.options || []});
-    if (out.length === 8) break;
-  }
+  for (const i of L) { if (seen.has(i.question)) continue; seen.add(i.question); out.push({id:i.id, text:i.question, options:i.options || []}); if (out.length === 8) break; }
   return out;
 }
 
 function renderQuestions() {
   const qs = openQuestions();
-  $("qList").innerHTML = qs.length ? qs.map(q => `<label class="qrow"><input type="checkbox" data-q="${esc(q.id)}" ${skipQ.has(q.id) ? "" : "checked"}><span>${esc(q.text)}${q.options.length ? `<br><span class="small">e.g. ${q.options.map(esc).join(" / ")}</span>` : ""}</span></label>`).join("")
-    : '<p class="ok">No open questions. Everything important is confirmed.</p>';
-  $("qList").querySelectorAll("[data-q]").forEach(cb => cb.addEventListener("change", () => {
-    cb.checked ? skipQ.delete(cb.dataset.q) : skipQ.add(cb.dataset.q); renderPreview();
+  $("qs").innerHTML = qs.length ? qs.map(q => `<li class="${skipQ.has(q.id) ? "off" : ""}"><input type="checkbox" id="q-${esc(q.id)}" data-q="${esc(q.id)}" ${skipQ.has(q.id) ? "" : "checked"}>
+      <label for="q-${esc(q.id)}"><span class="qt">${esc(q.text)}</span>${q.options.length ? `<span class="qo">e.g. ${q.options.map(esc).join(" / ")}</span>` : ""}</label></li>`).join("")
+    : '<li><span class="qt">Nothing left to ask. Ready to quote!</span></li>';
+  $("qs").querySelectorAll("[data-q]").forEach(cb => cb.addEventListener("change", () => {
+    cb.checked ? skipQ.delete(cb.dataset.q) : skipQ.add(cb.dataset.q); cb.closest("li").classList.toggle("off", !cb.checked); renderMsg();
   }));
-  renderPreview();
+  renderMsg();
 }
 
-function renderPreview() {
-  const qs = openQuestions().filter(q => !skipQ.has(q.id));
-  const wa = $("tone").value === "whatsapp";
+function message() {
+  const qs = openQuestions().filter(q => !skipQ.has(q.id)); if (!qs.length) return "";
+  const wa = tone === "whatsapp";
   const list = qs.map((q, n) => `${n + 1}. ${q.text}${q.options.length && !wa ? ` (for example: ${q.options.join(", ")})` : ""}`).join("\n");
-  $("qPreview").textContent = !qs.length ? "No questions selected." : wa
-    ? `Hi! Quick questions before I start so I build exactly what you need 🙂\n\n${list}\n\nThanks!`
-    : `Hi,\n\nThanks for reaching out. Before I start, I'd like to confirm a few details so the result matches what you have in mind:\n\n${list}\n\nOnce I have these, I'll send you a clear plan and timeline.\n\nBest regards`;
+  return wa ? `Hi! Quick questions before I start, so I build exactly what you need 🙂\n\n${list}\n\nThanks!`
+    : `Hi,\n\nThanks for reaching out. Before I start, I'd like to confirm a few details so the result matches what you have in mind:\n\n${list}\n\nOnce I have these, I'll send a clear plan and timeline.\n\nBest regards`;
 }
-$("tone").addEventListener("change", renderPreview);
+function renderMsg() { $("msgbox").textContent = message() || "No questions selected."; }
+document.querySelectorAll("[data-tone]").forEach(b => b.addEventListener("click", () => {
+  tone = b.dataset.tone; document.querySelectorAll("[data-tone]").forEach(x => x.setAttribute("aria-pressed", x === b)); renderMsg();
+}));
 
-async function copy(text, msgEl) {
-  try { await navigator.clipboard.writeText(text); $(msgEl).textContent = "Copied."; }
+async function copy(text, el) {
+  try { await navigator.clipboard.writeText(text); $(el).textContent = "copied ✓"; }
   catch { const t = document.createElement("textarea"); t.value = text; document.body.appendChild(t); t.select();
-    try { document.execCommand("copy"); $(msgEl).textContent = "Copied."; } catch { $(msgEl).textContent = "Select the text and copy it manually."; } t.remove(); }
-  setTimeout(() => { $(msgEl).textContent = ""; }, 2500);
+    try { document.execCommand("copy"); $(el).textContent = "copied ✓"; } catch { $(el).textContent = "select and copy it manually"; } t.remove(); }
+  setTimeout(() => { $(el).textContent = ""; }, 2500);
 }
 $("copyBrief").addEventListener("click", () => copy(briefMarkdown(), "briefMsg"));
-$("copyQ").addEventListener("click", () => copy($("qPreview").textContent, "qMsg"));
+$("copyQ").addEventListener("click", () => { const m = message(); if (m) copy(m, "qMsg"); });
+$("sampleReply").addEventListener("click", () => { $("replyText").value = sampleIdx >= 0 ? PILE[sampleIdx].reply : GENERIC_REPLY; $("replyText").focus(); });
 
 $("goReply").addEventListener("click", async () => {
   const text = $("replyText").value.trim();
-  if (!data || text.length < 2) { $("replyMsg").innerHTML = '<span class="err">Paste the client\'s reply first.</span>'; return; }
-  $("goReply").disabled = true; $("replyMsg").textContent = "Reading the reply…";
+  if (!data || text.length < 2) { $("replyMsg").innerHTML = '<span class="err">paste their reply first</span>'; return; }
+  $("goReply").disabled = true; $("replyMsg").textContent = "reading…";
   try {
     const r = await post("/api/reply", {text, project_type: data.project_type.key});
     let n = 0;
@@ -454,26 +691,46 @@ $("goReply").addEventListener("click", async () => {
       const it = items.find(i => i.id === f.id && !i.removed);
       if (!it || it.status === "confirmed") continue;
       it.status = f.status; it.quotes = it.quotes.concat(f.quotes); it.source = "reply";
-      it.note = f.status === "confirmed" ? "Settled by the client's reply." : (f.note || it.note);
-      n++;
+      it.note = f.status === "confirmed" ? "Settled by their reply." : (f.note || it.note); n++;
     }
-    for (const f of r.features) {
-      if (items.some(i => i.label === f.label && !i.removed)) continue;
-      items.push({...f, removed:false}); n++;
-    }
+    for (const f of r.features) { if (items.some(i => i.label === f.label && !i.removed)) continue; items.push({...f, removed:false}); n++; }
     const feat = items.find(i => i.id === "field-features");
     if (feat && feat.status !== "confirmed" && items.some(i => i.kind === "feature" && !i.removed)) { feat.status = "confirmed"; feat.source = "reply"; }
-    renderAll(); selectTab("brief");
-    $("replyMsg").textContent = n ? `Updated ${n} point${n > 1 ? "s" : ""} from the reply.` : "The reply didn't settle any open points.";
+    renderAll(false);
+    $("replyMsg").textContent = n ? `${n} point${n > 1 ? "s" : ""} settled ✓ (see the grade)` : "that reply didn't settle anything new";
+    $("sheet").scrollIntoView({behavior:"smooth", block:"start"});
   } catch (e) { $("replyMsg").innerHTML = '<span class="err">' + esc(e.message) + "</span>"; }
   finally { $("goReply").disabled = false; }
 });
 
-function selectTab(name) {
-  document.querySelectorAll(".tab").forEach(t => t.setAttribute("aria-selected", t.dataset.tab === name));
-  document.querySelectorAll(".panel").forEach(p => { p.hidden = p.id !== "p-" + name; });
+/* ---------- test results ---------- */
+const KIND = {type:"Project type", field:"Checklist decisions", vague:"Vague words flagged", conflict:"Contradictions", feature:"Features found"};
+const pc = (a, b) => b ? Math.round(100 * a / b) : 0;
+function bigs(s) {
+  return `<div class="big"><b>${pc(s.checks_passed, s.checks_total)}%</b><span>${s.checks_passed} of ${s.checks_total} checks right</span></div>
+    <div class="big"><b class="ok">${s.quotes_exact}/${s.quotes_total}</b><span>quotes are the client's exact words</span></div>
+    <div class="big"><b class="${s.false_alarms ? "" : "ok"}">${s.false_alarms}</b><span>false alarms on ${s.clean_requests} clear request${s.clean_requests === 1 ? "" : "s"}</span></div>
+    <div class="big"><b>${s.requests}</b><span>requests</span></div>`;
 }
-document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () => selectTab(t.dataset.tab)));
+async function loadResults() {
+  if (results) return;
+  try { results = await (await fetch("/api/results")).json(); }
+  catch { $("resAbout").textContent = "Couldn't load the results."; return; }
+  $("resAbout").textContent = "Every number here is computed by code each time the server starts. Rules only, no AI, so it's repeatable.";
+  $("bigHeld").innerHTML = bigs(results.held_out);
+  $("bigBuilt").innerHTML = bigs(results.built);
+  $("barsHeld").innerHTML = Object.entries(results.held_out.by_kind).map(([k, v]) =>
+    `<div class="bar"><span>${KIND[k] || k}</span><span class="track" role="img" aria-label="${v.passed} of ${v.total}"><i style="width:${pc(v.passed, v.total)}%"></i></span><span class="v">${v.passed}/${v.total}</span></div>`).join("");
+  $("cases").innerHTML = results.cases.map(c => `<details class="case">
+    <summary><span class="cid">${esc(c.id)}</span><span class="ctext" title="${esc(c.text)}">${esc(c.source)} · ${esc(c.text)}</span>
+      <span class="cscore ${c.passed === c.total ? "all" : "some"}">${c.passed}/${c.total}</span></summary>
+    <div class="full">${esc(c.text)}</div>
+    <table><thead><tr><th>Check</th><th>Expected</th><th>RedPen</th><th class="r">Result</th></tr></thead><tbody>
+    ${c.checks.map(x => `<tr><td>${esc(x.label)}</td><td>${esc(x.expected)}</td><td>${esc(x.got)}</td><td class="r">${x.ok ? '<span class="okx">✓ right</span>' : '<span class="nox">✗ miss</span>'}</td></tr>`).join("")}
+    </tbody></table></details>`).join("");
+}
+
+route();
 }
 </script>
 </body>
