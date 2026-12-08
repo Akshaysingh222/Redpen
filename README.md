@@ -100,5 +100,5 @@ The held-out misses are real: for example “trendy” and “nothing fancy” a
 
 - **AI assistance:** parts of this code were written with help from Claude (Anthropic).
 - **AI at runtime:** Google Gemini API (optional).
-- **Libraries:** FastAPI, Pydantic. Fonts from Google Fonts (Libre Baskerville, Courier Prime, Lato).
+- **Libraries:** FastAPI, Pydantic. Fonts from Google Fonts (Fraunces, IBM Plex Sans, IBM Plex Mono).
 - **Data:** sample requests from our own freelancer interviews, used with permission.
