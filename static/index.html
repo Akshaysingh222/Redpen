@@ -38,7 +38,7 @@ button{cursor:pointer}
 .scrawl{font:400 22px/1.1 var(--hand);color:var(--chalk);transform:rotate(-2deg)}
 nav.tabs{display:flex;gap:10px;margin-left:auto;flex-wrap:wrap}
 nav.tabs a{display:block;text-decoration:none;color:var(--ink);font:700 18px/1 var(--hand);padding:12px 14px 10px;background:var(--pad);box-shadow:0 4px 10px #0005;transform:rotate(var(--r));transition:transform .15s}
-nav.tabs a:nth-child(2){background:#CDEBD8}nav.tabs a:nth-child(3){background:#F9D3CF}
+nav.tabs a:nth-child(2){background:#D9E4F7}nav.tabs a:nth-child(3){background:#CDEBD8}nav.tabs a:nth-child(4){background:#F9D3CF}
 nav.tabs a[aria-current=page]{transform:rotate(0) translateY(-3px);box-shadow:0 0 0 3px var(--paper),0 8px 16px #0006}
 .tag{background:var(--paper);color:var(--ink);font:700 13px/1 var(--ui);padding:8px 12px 8px 22px;border-radius:3px;position:relative;transform:rotate(1.5deg);box-shadow:0 4px 10px #0004;white-space:nowrap}
 .tag::before{content:"";position:absolute;left:8px;top:50%;width:6px;height:6px;margin-top:-3px;border-radius:50%;background:var(--desk)}
@@ -168,7 +168,7 @@ sup.n{font:700 14px/1 var(--hand);color:var(--redpen);margin-left:1px;cursor:poi
 .qs li.off .qt{text-decoration:line-through;opacity:.5}
 details.msg{margin-top:10px}
 details.msg summary{cursor:pointer;font:900 14px/1 var(--ui);padding:8px 0}
-.msgbox{white-space:pre-wrap;background:#FFFBE0;border:1.5px dashed #B9AE6A;border-radius:4px;padding:12px;font-size:14px;max-height:300px;overflow:auto}
+.msgbox{white-space:pre-wrap;overflow-wrap:anywhere;background:#FFFBE0;border:1.5px dashed #B9AE6A;border-radius:4px;padding:12px;font-size:14px;max-height:300px;overflow:auto}
 .reply{margin-top:40px;max-width:820px}
 .envelope{background:var(--kraft);border-radius:4px;box-shadow:0 14px 30px #0006;padding:52px 22px 20px;position:relative;transform:rotate(.4deg)}
 .envelope::before{content:"";position:absolute;left:0;right:0;top:0;height:46px;background:linear-gradient(172deg,transparent 49%,#E3D1B5 50%) left/50% 100% no-repeat,linear-gradient(188deg,transparent 49%,#E3D1B5 50%) right/50% 100% no-repeat}
@@ -216,6 +216,53 @@ details.msg summary{cursor:pointer;font:900 14px/1 var(--ui);padding:8px 0}
 .pipe h3{font:700 19px/1.3 var(--ui);margin:6px 0 2px}
 .pipe h3 em{font:700 13px/1 var(--ui);font-style:normal;color:#fff;background:#5B3FA6;padding:3px 7px;border-radius:4px;margin-left:6px;vertical-align:2px}
 .pipe p{font:400 16px/1.5 var(--ui)}
+/* drawer, rules, answer page, versions, link */
+.drawer{margin-top:22px}
+.drawer h2{margin-bottom:8px}
+.drawer ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.drawer li button{width:100%;text-align:left;border:0;background:var(--paper);padding:9px 12px;box-shadow:0 4px 10px #0004;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;font:700 14px/1.3 var(--type);min-height:44px}
+.drawer li button span:last-child{font:700 18px/1 var(--hand);color:var(--redpen)}
+.drawer .clear{background:none;border:0;color:#9FB0B8;font:400 16px/1 var(--hand);text-decoration:underline;padding:8px 0;min-height:36px}
+.form{display:grid;gap:8px;margin-top:10px;max-width:640px}
+.form input{border:1.5px solid #D9D3C7;border-radius:6px;padding:10px 12px;background:#fff;font:400 16px/1.3 var(--ui);min-height:44px}
+.rulelist{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:8px;max-width:640px}
+.rulelist li{background:#fff;border:1.5px solid #E5DFD3;border-radius:6px;padding:10px 12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center}
+.rulelist b{font:700 16px/1.3 var(--ui)}.rulelist small{display:block;color:var(--muted);font-size:13px}
+.rulelist button{border:0;background:none;color:var(--redpen);font:700 14px/1 var(--ui);min-height:40px}
+.linkbox{display:grid;gap:8px;margin-top:12px}
+.linkbox input{border:1.5px dashed #B9AE6A;background:#FFFBE0;border-radius:4px;padding:10px;font:400 13px/1.3 var(--type);width:100%}
+a.btn{display:inline-flex;align-items:center;text-decoration:none}
+.btn.wa{background:#1F8A4C;border-color:#1F8A4C}
+.versions{margin-top:16px;border-top:2px dashed #E5DFD3;padding-top:10px}
+.versions h4{margin:0 0 6px;font:900 13px/1 var(--ui);letter-spacing:.8px;text-transform:uppercase;color:var(--muted)}
+.versions ol{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.versions li{font:400 14px/1.45 var(--ui)}
+.versions li b{font:700 17px/1.2 var(--hand)}
+.versions li .g{font:700 16px/1 var(--hand);color:var(--redpen);margin-left:6px}
+.versions li ul{margin:2px 0 0;padding-left:18px;color:var(--muted)}
+.qa{list-style:none;padding:0;margin:var(--line) 0 0;display:grid;gap:22px}
+.qa .q{font:700 21px/1.3 var(--hand)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.chips label{border:2px solid var(--ink);border-radius:999px;padding:9px 14px;font:700 15px/1 var(--ui);cursor:pointer;background:#fff;min-height:42px;display:inline-flex;align-items:center}
+.chips input{position:absolute;opacity:0}
+.chips input:checked+span{color:#fff}
+.chips label:has(input:checked){background:var(--ink);color:#fff}
+.chips label:has(input:focus-visible){outline:3px solid var(--amber);outline-offset:2px}
+.qa .own{width:100%;max-width:520px;border:0;border-bottom:1.5px solid #B7AE9F;background:transparent;font:700 17px/1.4 var(--type);padding:8px 2px;outline:none}
+body.client nav.tabs,body.client .tag{display:none}
+#printBrief{display:none}
+@media print{
+  html,body{background:#fff!important}
+  .desk{display:none!important}
+  #printBrief{display:block;color:#000;font:12pt/1.5 Georgia,serif;padding:0 8mm}
+  #printBrief h1{font:700 22pt/1.2 Georgia,serif;margin:0 0 2mm}
+  #printBrief .pl{color:#C8241C;font-weight:700}
+  #printBrief table{width:100%;border-collapse:collapse;margin:4mm 0}
+  #printBrief td{border-bottom:1px solid #ccc;padding:2mm 1mm;vertical-align:top}
+  #printBrief td:first-child{width:38%;font-weight:700}
+  #printBrief .tbc{color:#C8241C;font-weight:700}
+  #printBrief .small{font-size:9pt;color:#555;margin-top:6mm}
+}
 .foot{margin-top:46px;color:#9FB0B8;font-size:13px;text-align:center}
 .foot b{color:#C9D5DB}
 #after{display:none}
@@ -228,6 +275,7 @@ details.msg summary{cursor:pointer;font:900 14px/1 var(--ui);padding:8px 0}
     <div class="scrawl">so nobody builds on a guess</div>
     <nav class="tabs" aria-label="Pages">
       <a href="#" data-view="desk" style="--r:-2deg">mark up</a>
+      <a href="#rules" data-view="rules" style="--r:1deg">my rules</a>
       <a href="#how" data-view="how" style="--r:1.5deg">how it works</a>
       <a href="#results" data-view="results" style="--r:-1deg">test results</a>
     </nav>
@@ -256,6 +304,11 @@ details.msg summary{cursor:pointer;font:900 14px/1 var(--ui);padding:8px 0}
                 Import a WhatsApp chat (.txt)
               </label>
               <input type="file" id="chatFile" accept=".txt,text/plain" class="sr">
+              <label class="filebtn" for="shotFile">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5B3FA6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="12" cy="12" r="3.5"/></svg>
+                Read a screenshot
+              </label>
+              <input type="file" id="shotFile" accept="image/png,image/jpeg,image/webp" class="sr">
             </div>
             <div class="status" id="status" role="status" aria-live="polite"></div>
             <div id="senderBox" hidden>
@@ -293,6 +346,11 @@ details.msg summary{cursor:pointer;font:900 14px/1 var(--ui);padding:8px 0}
         </div>
         <h2 id="marginTitle">the pile</h2>
         <div id="pile" class="envs"></div>
+        <div class="drawer" id="drawer" hidden>
+          <h2>your drawer</h2>
+          <ul id="drawerList"></ul>
+          <button class="clear" id="clearDrawer">empty the drawer</button>
+        </div>
         <ol class="notes" id="notes" hidden></ol>
       </aside>
     </div>
@@ -305,7 +363,8 @@ details.msg summary{cursor:pointer;font:900 14px/1 var(--ui);padding:8px 0}
             <h3>Project brief <small>DRAFT · EDIT ANY LINE</small></h3>
             <div id="briefRows"></div>
             <div class="row" style="align-items:start"><label style="padding-top:14px">Deliverables</label><ul class="deliv" id="deliv"></ul></div>
-            <div class="btnrow"><button class="btn" id="copyBrief">Copy brief</button><span class="done" id="briefMsg" role="status"></span></div>
+            <div class="btnrow"><button class="btn" id="copyBrief">Copy brief</button><button class="btn ghost" id="pdfBrief">Download PDF</button><span class="done" id="briefMsg" role="status"></span></div>
+            <div class="versions"><h4>Brief history</h4><ol id="versions"></ol></div>
           </div>
         </div>
         <div>
@@ -316,7 +375,13 @@ details.msg summary{cursor:pointer;font:900 14px/1 var(--ui);padding:8px 0}
               <button aria-pressed="false" data-tone="email">Email</button>
             </div>
             <ol class="qs" id="qs"></ol>
-            <div class="btnrow"><button class="btn" id="copyQ">Copy message</button><span class="done" id="qMsg" role="status"></span></div>
+            <div class="btnrow"><button class="btn" id="makeLink">Send as an answer link</button><button class="btn ghost" id="copyQ">Copy as text</button><span class="done" id="qMsg" role="status"></span></div>
+            <div class="linkbox" id="linkBox" hidden>
+              <span class="hint" style="color:#6A5F2E">The client taps their answers; the link they send back fills in your brief.</span>
+              <label for="linkOut" class="sr">Answer link</label>
+              <input id="linkOut" readonly>
+              <div class="btnrow" style="margin-top:0"><button class="btn" id="copyLink">Copy link</button><a class="btn wa" id="waLink" target="_blank" rel="noopener">Send on WhatsApp</a></div>
+            </div>
             <details class="msg"><summary>Preview the message</summary><div class="msgbox" id="msgbox"></div></details>
           </div>
         </div>
@@ -338,20 +403,66 @@ details.msg summary{cursor:pointer;font:900 14px/1 var(--ui);padding:8px 0}
     </section>
   </section>
 
+  <!-- ===================== MY RULES ===================== -->
+  <section class="view report" id="v-rules" hidden>
+    <article class="sheet">
+      <div class="sheet-head"><span>My rules · saved in this browser</span></div>
+      <h1>Teach RedPen what you always ask</h1>
+      <p class="sub">Your own checklist items and vague words are used in every review.</p>
+      <h2>My checklist items</h2>
+      <p>A decision every brief should settle, and the words that show the client settled it.</p>
+      <ul class="rulelist" id="cfList"></ul>
+      <form class="form" id="cfForm">
+        <label class="sr" for="cfLabel">Checklist item</label><input id="cfLabel" maxlength="40" placeholder="Checklist item, e.g. Shoot hours" required>
+        <label class="sr" for="cfQ">Question to ask</label><input id="cfQ" maxlength="200" placeholder="Question to ask, e.g. How many hours should I shoot?">
+        <label class="sr" for="cfK">Words that settle it</label><input id="cfK" maxlength="300" placeholder="Words that settle it, comma separated, e.g. hours, full day, half day" required>
+        <div><button class="btn">Add checklist item</button></div>
+      </form>
+      <h2>My vague words</h2>
+      <p>Words your clients use that always need a follow-up question.</p>
+      <ul class="rulelist" id="cvList"></ul>
+      <form class="form" id="cvForm">
+        <label class="sr" for="cvWord">Vague word</label><input id="cvWord" maxlength="40" placeholder="Word, e.g. cinematic" required>
+        <label class="sr" for="cvQ">Question</label><input id="cvQ" maxlength="200" placeholder="Question, e.g. Which film or video should it look like?">
+        <div><button class="btn">Add vague word</button></div>
+      </form>
+      <div class="btnrow"><button class="btn ghost" id="preset">Load an example: wedding photographer</button><span class="done" id="rulesMsg" role="status"></span></div>
+    </article>
+  </section>
+
+  <!-- ===================== CLIENT ANSWER PAGE ===================== -->
+  <section class="view report" id="v-answer" hidden>
+    <article class="sheet">
+      <div class="sheet-head"><span id="ansHead">A few quick questions</span></div>
+      <h1>Before I start, could you answer these?</h1>
+      <p class="sub">Tap an answer or type your own. It takes about a minute.</p>
+      <form id="ansForm"><ol class="qa" id="ansList"></ol>
+        <div class="actions"><button class="pen" type="submit">Done, get my answers</button></div>
+      </form>
+      <div id="ansDone" hidden>
+        <h2>Thanks! Now send these back</h2>
+        <p>Your answers stay inside the link. Nothing is stored anywhere.</p>
+        <div class="msgbox" id="ansText" style="margin-top:12px"></div>
+        <div class="btnrow"><a class="btn wa" id="ansWa" target="_blank" rel="noopener">Send on WhatsApp</a><button class="btn ghost" id="ansCopy">Copy</button><span class="done" id="ansMsg" role="status"></span></div>
+      </div>
+    </article>
+  </section>
+
   <!-- ===================== HOW IT WORKS ===================== -->
   <section class="view report" id="v-how" hidden>
     <article class="sheet">
       <div class="sheet-head"><span>How RedPen works</span></div>
       <h1>The AI can suggest. Only code can mark.</h1>
-      <p class="sub">One of the seven steps uses AI, and its answers are checked word for word.</p>
+      <p class="sub">AI only suggests and reads screenshots. Code checks its answers word for word.</p>
       <ol class="pipe">
+        <li><span class="k ai">0</span><div><h3>Get the text in <em>USES AI FOR SCREENSHOTS</em></h3><p>Paste it, import an exported WhatsApp chat (read by code), or upload a screenshot (read by AI vision). You pick whose messages are the client's and check the text before anything is marked.</p></div></li>
         <li><span class="k">1</span><div><h3>Hide contact details</h3><p>Phone numbers and email addresses are replaced in code before anything else happens, so no AI service ever sees them.</p></div></li>
         <li><span class="k">2</span><div><h3>Work out the project type</h3><p>Website, app, graphic design, video or writing. Each type has its own fixed checklist of decisions a brief needs, such as pages, platform, format, word count, deadline, budget and who provides content.</p></div></li>
         <li><span class="k">3</span><div><h3>Rule checks</h3><p>Code looks for each decision, every named feature, vague words (<i>modern</i>, <i>simple</i>, <i>viral</i>, <i>like Zara</i>, plus Hinglish like <i>jaldi</i> and <i>budget kam hai</i>) and contradictions (<i>simple</i> next to <i>UPI payments</i>; <i>send details later</i> next to <i>just start</i>). Ranges such as “4-5 pages” and conditions such as “if possible” are marked Unclear, never Confirmed.</p></div></li>
         <li><span class="k ai">4</span><div><h3>AI suggestions <em>USES AI</em></h3><p>If a Gemini key is set, the AI proposes extra points. Each one must quote the client. If the first model fails, a second model is tried; if both fail, RedPen carries on with rules only.</p></div></li>
         <li><span class="k">5</span><div><h3>Quote verifier</h3><p>Plain code. Every AI suggestion is dropped unless its quote is found word for word in the message (ignoring only capital letters and extra spaces). The screen shows how many were kept and dropped.</p></div></li>
         <li><span class="k">6</span><div><h3>Mark up, brief and questions</h3><p>Confirmed words get a green underline, unclear words a red circle, clashes a wavy line. The brief is filled from Confirmed points only; everything else says To be confirmed. Questions are ordered: clashes first, then blocking decisions, then style.</p></div></li>
-        <li><span class="k">7</span><div><h3>You decide, then the client answers</h3><p>Change or remove any label and edit any line of the brief. Paste the client's reply and settled points move to Confirmed, quoting the reply.</p></div></li>
+        <li><span class="k">7</span><div><h3>You decide, then the client answers</h3><p>Change or remove any label and edit any line of the brief. Send the questions as an answer link: the client taps answers, sends a link back, and opening it fills the brief. Or paste their reply. Each round is saved as a new version of the brief, showing what changed.</p></div></li>
       </ol>
 
       <h2>What it does not do</h2>
@@ -360,7 +471,9 @@ details.msg summary{cursor:pointer;font:900 14px/1 var(--ui);padding:8px 0}
         <li>A quote proves the client wrote those words, not that the label is right. That's why every label can be changed.</li>
         <li>Rules only cover the vague words and features we've listed. On new requests they miss some (see test results).</li>
         <li>WhatsApp import reads exported .txt chats only, not screenshots or voice notes.</li>
-        <li>Nothing is saved. Reload the page and the review is gone.</li>
+        <li>Screenshot reading (AI vision) can misread text, so you check the text before RedPen marks it up.</li>
+        <li>Saved reviews and your own rules stay in this browser only. Nothing is stored on a server.</li>
+        <li>Answer links carry the questions and answers inside the link itself, so anyone with the link can read them.</li>
       </ul>
 
       <h2>Services and data</h2>
@@ -395,8 +508,10 @@ details.msg summary{cursor:pointer;font:900 14px/1 var(--ui);padding:8px 0}
     </article>
   </section>
 
-  <p class="foot">RedPen by <b>Team Pixel</b> · Nothing you paste is stored · Phone numbers and emails are hidden before any AI reads the text</p>
+  <p class="foot" id="footer">RedPen by <b>Team Pixel</b> · Nothing you paste is stored · Phone numbers and emails are hidden before any AI reads the text</p>
 </div>
+
+<section id="printBrief" aria-hidden="true"></section>
 
 <script>
 {
@@ -414,15 +529,29 @@ const GENERIC_REPLY = "We need 5 pages. Deadline is 20th December. Budget is ₹
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const WHAT = {confirmed:"✓ confirmed", unclear:"? unclear", missing:"✗ missing", conflict:"⚡ clash"};
-const SRC = {rules:"spotted by rules", ai:"suggested by AI · quote checked", reply:"settled by their reply", user:"changed by you"};
-let data = null, items = [], edits = {}, skipQ = new Set(), tone = "whatsapp", nums = {}, sampleIdx = -1, chat = null, results = null, aiOn = false, runId = 0, aiPending = false;
+const SRC = {rules:"spotted by rules", ai:"suggested by AI · quote checked", reply:"settled by their reply", client:"answered by the client", user:"changed by you"};
+const store = {
+  get(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+};
+const myRules = () => store.get("redpen.rules", {fields:[], vague:[]});
+const enc = o => btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const dec = t => JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0))));
+const here = () => location.origin + location.pathname;
+let data = null, items = [], edits = {}, skipQ = new Set(), tone = "whatsapp", nums = {}, sampleIdx = -1, chat = null, results = null, aiOn = false, runId = 0, aiPending = false, rid = null, versions = [], ansData = null, saveTimer = null;
 
 /* ---------- routing ---------- */
 function route() {
-  const v = {"#how":"how", "#results":"results"}[location.hash] || "desk";
-  for (const id of ["desk", "how", "results"]) $("v-" + id).hidden = id !== v;
+  const h = location.hash;
+  let v = {"#how":"how", "#results":"results", "#rules":"rules"}[h] || "desk";
+  if (h.startsWith("#answer=")) v = "answer";
+  for (const id of ["desk", "how", "results", "rules", "answer"]) $("v-" + id).hidden = id !== v;
+  document.body.classList.toggle("client", v === "answer");
   document.querySelectorAll("nav.tabs a").forEach(a => { if (a.dataset.view === v) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
   if (v === "results") loadResults();
+  if (v === "rules") renderRules();
+  if (v === "answer") showAnswer(h.slice(8));
+  if (h.startsWith("#reply=")) { const p = h.slice(7); history.replaceState(null, "", here()); applyLink(p); }
   window.scrollTo(0, 0);
 }
 window.addEventListener("hashchange", route);
@@ -443,6 +572,7 @@ $("again").addEventListener("click", () => {
   $("after").style.display = "none"; $("before").style.display = "block"; $("outputs").hidden = true;
   $("notes").hidden = true; $("pile").hidden = false; $("guide").hidden = false; $("marginTitle").textContent = "the pile";
   $("grade").hidden = true; $("sheet").classList.remove("has-grade"); $("ptype").textContent = ""; $("replyText").value = "";
+  rid = null; runId++; $("drawer").hidden = false; renderDrawer();
   $("req").focus();
 });
 
@@ -452,27 +582,47 @@ async function post(url, body) {
   return r.json();
 }
 
-/* WhatsApp import */
+/* WhatsApp import and screenshots: both end in "whose messages are the client's?" */
+let chatFrom = "chat";
+function showSenders(where) {
+  if (!chat.senders.length) { $("status").innerHTML = '<span class="err">No messages found.</span>'; return; }
+  if (chat.senders.length === 1) { pickSender(chat.senders[0].name); return; }
+  $("status").textContent = `${chat.senders.length} people ${where}.`;
+  $("senders").innerHTML = chat.senders.map((s, i) => `<button data-s="${i}">${esc(s.name)} · ${s.count} msg</button>`).join("");
+  $("senderBox").hidden = false;
+}
+function pickSender(name) {
+  let text = chat.messages[name].join("\n");
+  if (text.length > 6000) text = text.slice(-6000);  // keep the most recent part
+  $("req").value = text; $("senderBox").hidden = true;
+  $("status").textContent = chatFrom === "shot"
+    ? `I read ${chat.messages[name].length} message(s) from ${name}. Check the text above matches the screenshot, then tap “Mark it up”.`
+    : `Loaded ${chat.messages[name].length} messages from ${name}. Tap “Mark it up”.`;
+}
 $("chatFile").addEventListener("change", async () => {
   const f = $("chatFile").files[0]; $("chatFile").value = "";
   if (!f) return;
   if (f.size > 300000) { $("status").innerHTML = '<span class="err">That chat is too big. Export a shorter chat (without media).</span>'; return; }
-  $("status").textContent = "reading the chat…";
+  $("status").textContent = "reading the chat…"; chatFrom = "chat";
+  try { chat = await post("/api/whatsapp", {text: await f.text()}); showSenders("in this chat"); }
+  catch (e) { $("status").innerHTML = '<span class="err">' + esc(e.message) + "</span>"; }
+});
+$("shotFile").addEventListener("change", async () => {
+  const f = $("shotFile").files[0]; $("shotFile").value = "";
+  if (!f) return;
+  if (!aiOn) { $("status").innerHTML = '<span class="err">Reading screenshots needs the AI, which is off on this server.</span>'; return; }
+  $("status").textContent = "reading the screenshot… (about 10 seconds)"; chatFrom = "shot";
   try {
-    chat = await post("/api/whatsapp", {text: await f.text()});
-    if (!chat.senders.length) { $("status").innerHTML = '<span class="err">No messages found. Is it a WhatsApp export (.txt)?</span>'; return; }
-    $("status").textContent = `${chat.senders.length} people in this chat.`;
-    $("senders").innerHTML = chat.senders.map((s, i) => `<button data-s="${i}">${esc(s.name)} · ${s.count} msg</button>`).join("");
-    $("senderBox").hidden = false;
+    const bmp = await createImageBitmap(f), sc = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+    const c = document.createElement("canvas"); c.width = Math.round(bmp.width * sc); c.height = Math.round(bmp.height * sc);
+    c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+    const r = await fetch("/api/screenshot", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({data:c.toDataURL("image/jpeg", .85).split(",")[1], mime:"image/jpeg"})});
+    if (!r.ok) { let m = "Couldn't read that screenshot."; try { m = (await r.json()).detail || m; } catch {} throw new Error(m); }
+    chat = await r.json(); showSenders("in this screenshot");
   } catch (e) { $("status").innerHTML = '<span class="err">' + esc(e.message) + "</span>"; }
 });
 $("senders").addEventListener("click", e => {
-  const b = e.target.closest("button[data-s]"); if (!b) return;
-  const name = chat.senders[+b.dataset.s].name;
-  let text = chat.messages[name].join("\n");
-  if (text.length > 6000) text = text.slice(-6000);  // keep the most recent part
-  $("req").value = text; $("senderBox").hidden = true;
-  $("status").textContent = `Loaded ${chat.messages[name].length} messages from ${name}. Tap “Mark it up”.`;
+  const b = e.target.closest("button[data-s]"); if (b) pickSender(chat.senders[+b.dataset.s].name);
 });
 
 async function run() {
@@ -481,13 +631,13 @@ async function run() {
   $("go").disabled = true; $("status").textContent = "uncapping the red pen…";
   const myRun = ++runId;
   try {
-    data = await post("/api/review", {text, use_ai:false});   // rules answer instantly
+    data = await post("/api/review", {text, use_ai:false, custom: myRules()});   // rules answer instantly
     aiPending = aiOn;
     items = data.items.map(i => ({...i, removed:false}));
-    edits = {}; skipQ = new Set();
-    $("before").style.display = "none"; $("after").style.display = "block"; $("outputs").hidden = false;
-    $("pile").hidden = true; $("guide").hidden = true; $("notes").hidden = false; $("marginTitle").textContent = "notes in the margin";
+    edits = {}; skipQ = new Set(); versions = []; rid = "r" + Date.now().toString(36);
+    showAfter();
     renderAll(true);
+    addVersion("from the request");
     $("status").textContent = ""; $("senderBox").hidden = true;
     $("sheet").scrollIntoView({behavior:"smooth", block:"start"});
     if (aiOn) addAi(text, myRun);
@@ -498,7 +648,7 @@ async function run() {
 /* The AI takes several seconds, so its suggestions are added after the rules' mark-up is already on screen. */
 async function addAi(text, myRun) {
   try {
-    const r = await post("/api/review", {text});
+    const r = await post("/api/review", {text, custom: myRules()});
     if (myRun !== runId) return;               // a newer review started meanwhile
     const have = new Set(items.map(i => i.id));
     const added = r.items.filter(i => i.source === "ai" && !have.has(i.id)).map(i => ({...i, removed:false}));
@@ -507,6 +657,67 @@ async function addAi(text, myRun) {
   } catch { if (myRun !== runId) return; data.ai = {used:false, error:"failed"}; }
   aiPending = false;
   renderAll(false);
+  if (versions.length) { versions[versions.length - 1] = snapshot(versions[versions.length - 1].label); renderVersions(); }
+}
+
+function showAfter() {
+  $("before").style.display = "none"; $("after").style.display = "block"; $("outputs").hidden = false; $("linkBox").hidden = true;
+  $("pile").hidden = true; $("drawer").hidden = true; $("guide").hidden = true; $("notes").hidden = false; $("marginTitle").textContent = "notes in the margin";
+}
+
+/* ---------- saved reviews (this browser only) ---------- */
+function save() {
+  if (!data || !rid) return;
+  const list = store.get("redpen.reviews", []).filter(r => r.id !== rid);
+  list.unshift({id:rid, at:Date.now(), title:data.text.slice(0, 70), data, items, edits, versions, skip:[...skipQ]});
+  store.set("redpen.reviews", list.slice(0, 20));
+}
+function scheduleSave() { clearTimeout(saveTimer); saveTimer = setTimeout(save, 300); }
+function openReview(rec) {
+  data = rec.data; items = rec.items; edits = rec.edits || {}; versions = rec.versions || []; skipQ = new Set(rec.skip || []); rid = rec.id;
+  aiPending = false; runId++; showAfter(); renderAll(false);
+}
+function renderDrawer() {
+  const list = store.get("redpen.reviews", []);
+  $("drawer").hidden = !list.length || $("pile").hidden;
+  $("drawerList").innerHTML = list.map(r => `<li><button data-rid="${esc(r.id)}"><span>${esc(r.title)}…</span><span>${esc((r.versions || []).slice(-1)[0]?.g || "")}</span></button></li>`).join("");
+}
+$("drawerList").addEventListener("click", e => {
+  const b = e.target.closest("button[data-rid]"); if (!b) return;
+  const rec = store.get("redpen.reviews", []).find(r => r.id === b.dataset.rid); if (rec) { openReview(rec); $("sheet").scrollIntoView({behavior:"smooth"}); }
+});
+$("clearDrawer").addEventListener("click", () => {
+  const b = $("clearDrawer");
+  if (b.dataset.sure) { store.set("redpen.reviews", []); renderDrawer(); b.textContent = "empty the drawer"; delete b.dataset.sure; }
+  else { b.dataset.sure = "1"; b.textContent = "tap again to delete all saved reviews"; }
+});
+
+/* ---------- brief versions ---------- */
+function gradeOf() {
+  const f = fields(), ok = f.filter(settled).length, pct = f.length ? ok / f.length : 0;
+  const clashes = live().filter(i => kindOf(i) === "conflict").length;
+  let g, say;
+  if (pct >= 1 && !clashes) { g = "A+"; say = "ready to quote!"; }
+  else if (pct >= .85) { g = "A"; say = "nearly there"; }
+  else if (pct >= .65) { g = "B"; say = "a few gaps left"; }
+  else if (pct >= .45) { g = "C"; say = "ask before quoting"; }
+  else if (pct >= .25) { g = "D"; say = "not ready to quote"; }
+  else { g = "F"; say = "too much unknown"; }
+  return {g, say, ok, total:f.length, clashes};
+}
+function snapshot(label) { const g = gradeOf(); return {at:Date.now(), label, g:g.g, ok:g.ok, total:g.total, f:fields().map(i => [i.label, fieldValue(i)])}; }
+function addVersion(label) {
+  const v = snapshot(label), last = versions[versions.length - 1];
+  if (last && last.label === label && label === "edited by you" && v.at - last.at < 120000) versions[versions.length - 1] = v; else versions.push(v);
+  renderVersions(); scheduleSave();
+}
+function renderVersions() {
+  const when = t => new Date(t).toLocaleString([], {day:"numeric", month:"short", hour:"numeric", minute:"2-digit"});
+  $("versions").innerHTML = versions.map((v, k) => {
+    const prev = versions[k - 1], old = l => (prev.f.find(x => x[0] === l) || [])[1] || "";
+    const ch = prev ? v.f.filter(([l, val]) => old(l) !== val).map(([l, val]) => `<li>${esc(l)}: ${esc(old(l) || "to be confirmed")} → <b style="font:inherit;color:var(--ink)">${esc(val || "to be confirmed")}</b></li>`) : [];
+    return `<li><b>v${k + 1} · ${esc(v.label)}</b><span class="g">${esc(v.g)} (${v.ok}/${v.total})</span> <span class="small" style="color:var(--muted);font-size:12px">${when(v.at)}</span>${ch.length ? `<ul>${ch.join("")}</ul>` : ""}</li>`;
+  }).reverse().join("");
 }
 
 const live = () => items.filter(i => !i.removed);
@@ -516,7 +727,7 @@ const settled = i => i.status === "confirmed" || edited(i);
 const kindOf = i => i.kind === "conflict" && i.status === "unclear" ? "conflict" : i.status;
 const reqQuotes = i => i.quotes.filter(q => (q.source || "request") === "request");
 
-function renderAll(animate) { number(); renderGrade(); renderLetter(animate); renderNotes(); renderBrief(); renderQuestions(); }
+function renderAll(animate) { number(); renderGrade(); renderLetter(animate); renderNotes(); renderBrief(); renderQuestions(); renderVersions(); scheduleSave(); }
 
 function number() {
   const shown = live().filter(i => !(i.id === "field-features" && i.status === "confirmed") && !edited(i));
@@ -527,15 +738,7 @@ function number() {
 }
 
 function renderGrade() {
-  const f = fields(), ok = f.filter(settled).length, pct = f.length ? ok / f.length : 0;
-  const clashes = live().filter(i => kindOf(i) === "conflict").length;
-  let g, say;
-  if (pct >= 1 && !clashes) { g = "A+"; say = "ready to quote!"; }
-  else if (pct >= .85) { g = "A"; say = "nearly there"; }
-  else if (pct >= .65) { g = "B"; say = "a few gaps left"; }
-  else if (pct >= .45) { g = "C"; say = "ask before quoting"; }
-  else if (pct >= .25) { g = "D"; say = "not ready to quote"; }
-  else { g = "F"; say = "too much unknown"; }
+  const {g, say, ok, total, clashes} = gradeOf(), f = {length: total};
   $("gradeLetter").textContent = g;
   $("gradeLetter").className = "ring" + (g.startsWith("A") ? " ok" : "");
   $("gradeFrac").textContent = `${ok}/${f.length} decided`;
@@ -549,7 +752,7 @@ function segClass(ids) {
   const rank = {conflict:3, unclear:2, confirmed:1}; let best = null;
   for (const id of ids) {
     const it = items.find(i => i.id === id);
-    if (!it || it.removed || it.status === "missing" || it.source === "reply" || edited(it)) continue;
+    if (!it || it.removed || it.status === "missing" || it.source === "reply" || it.source === "client" || edited(it)) continue;
     const c = kindOf(it);
     if (rank[c] && (!best || rank[c] > rank[best])) best = c;
   }
@@ -620,7 +823,7 @@ function renderNotes() {
     const b = e.target.closest("button[data-set]"), it = items.find(x => x.id === n.dataset.id);
     if (b) {
       if (b.dataset.set === "remove") it.removed = true; else { it.status = b.dataset.set; it.source = "user"; }
-      renderAll(false); return;
+      renderAll(false); addVersion("edited by you"); return;
     }
     flashMarks(it.id);
   }));
@@ -629,6 +832,7 @@ function renderNotes() {
 function fieldValue(i) {
   if (edited(i)) return edits[i.field];
   if (i.status !== "confirmed") return "";
+  if (i.source === "reply" || i.source === "client") return i.quotes.filter(q => q.source === i.source).map(q => q.text).join("; ");
   if (i.field === "features") return live().filter(f => f.kind === "feature" && f.status === "confirmed").map(f => f.label).join(", ");
   const qs = i.source === "reply" ? i.quotes.filter(q => q.source === "reply") : i.quotes;
   return qs.map(q => q.text).join("; ");
@@ -642,7 +846,7 @@ function renderBrief() {
       <input id="b-${esc(i.field)}" data-field="${esc(i.field)}" value="${esc(fieldValue(i))}" placeholder="To be confirmed"></div>`);
   }
   $("briefRows").innerHTML = rows.join("");
-  $("briefRows").querySelectorAll("input[data-field]").forEach(inp => inp.addEventListener("change", () => { edits[inp.dataset.field] = inp.value; renderAll(false); }));
+  $("briefRows").querySelectorAll("input[data-field]").forEach(inp => inp.addEventListener("change", () => { edits[inp.dataset.field] = inp.value; renderAll(false); addVersion("edited by you"); }));
   const del = live().filter(f => f.kind === "feature" && f.status === "confirmed");
   $("deliv").innerHTML = del.length ? del.map(f => `<li>☐ ${esc(f.label)} <span>“${esc(f.quotes[0].text)}”</span></li>`).join("")
     : '<li style="color:var(--redpen);font-family:var(--ui);font-size:15px;letter-spacing:1.5px">TO BE CONFIRMED</li>';
@@ -704,7 +908,7 @@ $("goReply").addEventListener("click", async () => {
   if (!data || text.length < 2) { $("replyMsg").innerHTML = '<span class="err">paste their reply first</span>'; return; }
   $("goReply").disabled = true; $("replyMsg").textContent = "reading…";
   try {
-    const r = await post("/api/reply", {text, project_type: data.project_type.key});
+    const r = await post("/api/reply", {text, project_type: data.project_type.key, custom: myRules()});
     let n = 0;
     for (const f of r.fields) {
       const it = items.find(i => i.id === f.id && !i.removed);
@@ -716,10 +920,115 @@ $("goReply").addEventListener("click", async () => {
     const feat = items.find(i => i.id === "field-features");
     if (feat && feat.status !== "confirmed" && items.some(i => i.kind === "feature" && !i.removed)) { feat.status = "confirmed"; feat.source = "reply"; }
     renderAll(false);
+    if (n) addVersion("from their reply");
     $("replyMsg").textContent = n ? `${n} point${n > 1 ? "s" : ""} settled ✓ (see the grade)` : "that reply didn't settle anything new";
     $("sheet").scrollIntoView({behavior:"smooth", block:"start"});
   } catch (e) { $("replyMsg").innerHTML = '<span class="err">' + esc(e.message) + "</span>"; }
   finally { $("goReply").disabled = false; }
+});
+
+/* ---------- answer links ---------- */
+$("makeLink").addEventListener("click", () => {
+  const qs = openQuestions().filter(q => !skipQ.has(q.id));
+  if (!qs.length) { $("qMsg").textContent = "no questions selected"; return; }
+  const url = here() + "#answer=" + enc({v:1, rid, p:data.project_type.label, q:qs.map(q => ({i:q.id, t:q.text, o:q.options}))});
+  $("linkOut").value = url;
+  $("waLink").href = "https://wa.me/?text=" + encodeURIComponent("Hi! A few quick questions before I start. Tap to answer, it takes a minute: " + url);
+  $("linkBox").hidden = false; save();
+});
+$("copyLink").addEventListener("click", () => copy($("linkOut").value, "qMsg"));
+
+function showAnswer(p) {
+  $("ansDone").hidden = true; $("ansForm").hidden = false;
+  try { ansData = dec(p); if (!Array.isArray(ansData.q)) throw 0; }
+  catch { $("ansList").innerHTML = '<li class="err">This link looks broken. Please ask for a new one.</li>'; return; }
+  $("ansHead").textContent = "Questions about your " + String(ansData.p || "project").toLowerCase();
+  $("ansList").innerHTML = ansData.q.map((q, n) => `<li><div class="q" id="aq${n}">${n + 1}. ${esc(q.t)}</div>
+    ${(q.o || []).length ? `<div class="chips" role="radiogroup" aria-labelledby="aq${n}">${q.o.map(o => `<label><input type="radio" name="a${n}" value="${esc(o)}"><span>${esc(o)}</span></label>`).join("")}</div>` : ""}
+    <label class="sr" for="own${n}">Your answer to question ${n + 1}</label><input class="own" id="own${n}" placeholder="${(q.o || []).length ? "or type your own answer" : "type your answer"}"></li>`).join("");
+}
+$("ansForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const answers = ansData.q.map((q, n) => {
+    const own = $("own" + n).value.trim(), pick = (document.querySelector(`input[name="a${n}"]:checked`) || {}).value;
+    return {i:q.i, t:q.t, a:(own || pick || "").slice(0, 300)};
+  }).filter(x => x.a);
+  if (!answers.length) { $("ansList").insertAdjacentHTML("afterbegin", '<li class="err">Answer at least one question first.</li>'); return; }
+  const back = here() + "#reply=" + enc({v:1, rid:ansData.rid, a:answers});
+  const text = "My answers:\n\n" + answers.map((x, n) => `${n + 1}. ${x.t}\n→ ${x.a}`).join("\n\n") + "\n\nOpen this to update the brief: " + back;
+  $("ansText").textContent = text;
+  $("ansWa").href = "https://wa.me/?text=" + encodeURIComponent(text);
+  $("ansForm").hidden = true; $("ansDone").hidden = false;
+});
+$("ansCopy").addEventListener("click", () => copy($("ansText").textContent, "ansMsg"));
+
+function applyLink(p) {
+  let r; try { r = dec(p); } catch { $("status").innerHTML = '<span class="err">That answer link looks broken.</span>'; return; }
+  const rec = store.get("redpen.reviews", []).find(x => x.id === r.rid);
+  if (!rec) {
+    $("status").innerHTML = '<span class="err">These answers belong to a review saved on another device or browser. Open the link there, or paste them into the reply envelope:</span><div class="msgbox" style="margin-top:8px"></div>';
+    $("status").querySelector(".msgbox").textContent = (r.a || []).map(x => `${x.t} → ${x.a}`).join("\n");
+    return;
+  }
+  openReview(rec);
+  let n = 0;
+  for (const x of r.a || []) {
+    const it = items.find(i => i.id === x.i && !i.removed);
+    if (!it || it.status === "confirmed") continue;
+    it.status = "confirmed"; it.quotes = it.quotes.concat([{text:String(x.a).slice(0, 300), source:"client"}]);
+    it.source = "client"; it.note = "Answered by the client through your link."; n++;
+  }
+  renderAll(false); addVersion("from their answers (link)");
+  $("replyMsg").textContent = `${n} answer${n === 1 ? "" : "s"} from the client added ✓`;
+  setTimeout(() => $("sheet").scrollIntoView({behavior:"smooth"}), 50);
+}
+
+/* ---------- PDF ---------- */
+$("pdfBrief").addEventListener("click", () => {
+  const g = gradeOf(), del = live().filter(f => f.kind === "feature" && f.status === "confirmed"), qs = openQuestions();
+  $("printBrief").innerHTML = `<div style="font:700 20pt Georgia"><span class="pl">Red</span>Pen</div>
+    <h1>Project brief: ${esc(data.project_type.label)}</h1>
+    <div>Prepared ${new Date().toLocaleDateString()} · readiness ${esc(g.g)} (${g.ok} of ${g.total} key decisions confirmed)</div>
+    <table>${fields().map(i => `<tr><td>${esc(i.label)}</td><td>${fieldValue(i) ? esc(fieldValue(i)) : '<span class="tbc">TO BE CONFIRMED</span>'}</td></tr>`).join("")}</table>
+    <h2>Deliverables</h2>${del.length ? `<ul>${del.map(f => `<li>☐ ${esc(f.label)}</li>`).join("")}</ul>` : '<p class="tbc">TO BE CONFIRMED</p>'}
+    ${qs.length ? `<h2>Still to confirm</h2><ol>${qs.map(q => `<li>${esc(q.text)}</li>`).join("")}</ol>` : ""}
+    <p class="small">Prepared with RedPen. Confirmed lines quote the client's own words; anything marked TO BE CONFIRMED still needs the client's answer.</p>`;
+  window.print();
+});
+
+/* ---------- my rules ---------- */
+function renderRules() {
+  const c = myRules();
+  $("cfList").innerHTML = c.fields.map((f, i) => `<li><div><b>${esc(f.label)}</b><small>Ask: ${esc(f.question || "—")} · settled by: ${esc(f.keywords.join(", "))}</small></div><button data-del-f="${i}" aria-label="Remove ${esc(f.label)}">remove</button></li>`).join("") || "<li><small>None yet.</small></li>";
+  $("cvList").innerHTML = c.vague.map((v, i) => `<li><div><b>${esc(v.word)}</b><small>Ask: ${esc(v.question || "—")}</small></div><button data-del-v="${i}" aria-label="Remove ${esc(v.word)}">remove</button></li>`).join("") || "<li><small>None yet.</small></li>";
+}
+function saveRules(c, msg) { store.set("redpen.rules", c); renderRules(); $("rulesMsg").textContent = msg; setTimeout(() => { $("rulesMsg").textContent = ""; }, 2500); }
+$("cfForm").addEventListener("submit", e => {
+  e.preventDefault(); const c = myRules();
+  if (c.fields.length >= 15) { $("rulesMsg").textContent = "15 items is the limit"; return; }
+  const keywords = $("cfK").value.split(",").map(k => k.trim()).filter(Boolean).slice(0, 10).map(k => k.slice(0, 40));
+  c.fields.push({label:$("cfLabel").value.trim().slice(0, 40), question:$("cfQ").value.trim().slice(0, 200), keywords});
+  e.target.reset(); saveRules(c, "added ✓");
+});
+$("cvForm").addEventListener("submit", e => {
+  e.preventDefault(); const c = myRules();
+  if (c.vague.length >= 30) { $("rulesMsg").textContent = "30 words is the limit"; return; }
+  c.vague.push({word:$("cvWord").value.trim().slice(0, 40), question:$("cvQ").value.trim().slice(0, 200)});
+  e.target.reset(); saveRules(c, "added ✓");
+});
+$("v-rules").addEventListener("click", e => {
+  const f = e.target.closest("[data-del-f]"), v = e.target.closest("[data-del-v]"), c = myRules();
+  if (f) { c.fields.splice(+f.dataset.delF, 1); saveRules(c, "removed"); }
+  if (v) { c.vague.splice(+v.dataset.delV, 1); saveRules(c, "removed"); }
+});
+$("preset").addEventListener("click", () => {
+  const c = myRules();
+  const addF = [{label:"Shoot hours", question:"How many hours of coverage do you need?", keywords:["hours", "full day", "half day"]},
+                {label:"Edited photos", question:"How many edited photos do you expect?", keywords:["edited photos", "photos edited"]}];
+  const addV = [{word:"candid", question:"Roughly how many candid vs posed photos?"}, {word:"cinematic", question:"Which film or video should it look like?"}];
+  for (const f of addF) if (!c.fields.some(x => x.label === f.label) && c.fields.length < 15) c.fields.push(f);
+  for (const v of addV) if (!c.vague.some(x => x.word === v.word) && c.vague.length < 30) c.vague.push(v);
+  saveRules(c, "example added ✓");
 });
 
 /* ---------- test results ---------- */
@@ -749,6 +1058,7 @@ async function loadResults() {
     </tbody></table></details>`).join("");
 }
 
+renderDrawer();
 route();
 }
 </script>
