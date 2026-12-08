@@ -37,9 +37,10 @@ button{cursor:pointer}
 .logo{font:700 36px/1 var(--head);color:#fff;letter-spacing:-.8px;text-decoration:none}.logo b{color:var(--red)}
 .scrawl{font:500 14px/1.3 var(--ui);color:#AFC0C8;max-width:230px}
 nav.tabs{display:flex;gap:10px;margin-left:auto;flex-wrap:wrap}
-nav.tabs a{display:block;text-decoration:none;color:#D5E0E5;font:600 14px/1 var(--ui);padding:11px 14px;border-radius:8px;border:1.5px solid #3A4C56;transition:background .15s,color .15s}
-nav.tabs a:hover{background:#2C3D46}
-nav.tabs a[aria-current=page]{background:var(--paper);color:var(--ink);border-color:var(--paper)}
+nav.tabs a{display:block;text-decoration:none;color:var(--ink);font:600 14px/1 var(--ui);padding:12px 15px;border-radius:3px;background:var(--pad);box-shadow:0 4px 10px #0005;transform:rotate(var(--r,0deg));transition:transform .2s cubic-bezier(.3,1.6,.5,1),box-shadow .2s}
+nav.tabs a:nth-child(2){background:#D9E4F7}nav.tabs a:nth-child(3){background:#CDEBD8}nav.tabs a:nth-child(4){background:#F9D3CF}
+nav.tabs a:hover{transform:rotate(0) translateY(-3px);box-shadow:0 8px 16px #0006}
+nav.tabs a[aria-current=page]{transform:rotate(0) translateY(-3px);box-shadow:0 0 0 3px #fff,0 10px 20px #0007}
 .tag{background:transparent;color:#D5E0E5;font:500 13px/1 var(--ui);padding:9px 12px 9px 24px;border-radius:999px;border:1.5px solid #3A4C56;position:relative;white-space:nowrap}
 .tag::before{content:"";position:absolute;left:10px;top:50%;width:8px;height:8px;margin-top:-4px;border-radius:50%;background:#6F8790}
 .tag.on::before{background:#3FBF7F;box-shadow:0 0 0 3px #3FBF7F33}
@@ -81,17 +82,23 @@ nav.tabs a[aria-current=page]{background:var(--paper);color:var(--ink);border-co
 .m.conflict{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 8'%3E%3Cpath d='M0 4 Q 3 0 6 4 T 12 4 T 18 4 T 24 4' fill='none' stroke='%23C8241C' stroke-width='2.2'/%3E%3C/svg%3E") left bottom/18px 7px repeat-x,linear-gradient(transparent 18%,#F2B33D88 18%,#F2B33D88 82%,transparent 82%)}
 .m.draw{animation:draw .55s ease-out both;animation-delay:calc(var(--i) * 70ms)}
 @keyframes draw{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes drop{from{opacity:0;transform:translateY(-24px) rotate(var(--r,0deg)) scale(.96)}to{opacity:1}}
+@keyframes slidein{from{opacity:0;transform:translateX(30px) rotate(var(--r,0deg))}to{opacity:1}}
+@keyframes rise{from{opacity:0;transform:translateY(24px)}to{opacity:1}}
+@keyframes pop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:scale(1)}}
+@keyframes stamp{0%{opacity:0;transform:scale(2.2) rotate(-14deg)}55%{opacity:1;transform:scale(.9) rotate(3deg)}100%{opacity:1;transform:scale(1) rotate(0)}}
+.big b{animation:pop .5s cubic-bezier(.3,1.6,.5,1) both}
 .m.flash,.m:hover{filter:drop-shadow(0 0 4px #C8241C99)}
 sup.n{font:600 11px/1 var(--ui);color:var(--redpen);margin-left:1px;cursor:pointer;vertical-align:super}
 .missing-line{margin-top:var(--line);line-height:var(--line)}
 .missing-line .lab{font:600 11px/1 var(--ui);letter-spacing:1.2px;text-transform:uppercase;color:var(--redpen);margin-right:10px;vertical-align:middle}
-.missing-line .chip{display:inline-block;vertical-align:middle;font:500 13px/1 var(--ui);color:var(--redpen);border:1.5px solid #E7B3AF;background:#FDF1EF;border-radius:999px;padding:5px 10px;margin-right:8px}
+.missing-line .chip{animation:pop .35s cubic-bezier(.3,1.6,.5,1) both;animation-delay:calc(var(--c,0) * 60ms + .5s);display:inline-block;vertical-align:middle;font:500 13px/1 var(--ui);color:var(--redpen);border:1.5px solid #E7B3AF;background:#FDF1EF;border-radius:999px;padding:5px 10px;margin-right:8px}
 .missing-line .chip i{font-style:normal;font-weight:700;margin-right:5px}
 .redo{margin-top:var(--line);display:flex;gap:0 16px;flex-wrap:wrap;align-items:center;line-height:var(--line)}
 .linkbtn{background:none;border:0;padding:0;font:600 14px/var(--line) var(--ui);color:var(--ink);text-decoration:underline;text-underline-offset:3px;min-height:var(--line)}
 
 /* grade stamp */
-.grade{float:right;margin:-26px -8px 10px 18px;text-align:center;shape-outside:circle(50%)}
+.grade{float:right;margin:-26px -8px 10px 18px;text-align:center;animation:stamp .55s cubic-bezier(.3,1.5,.5,1) both .35s;shape-outside:circle(50%)}
 .grade[hidden]{display:none}
 .grade .ring{width:100px;height:88px;display:grid;place-items:center;font:700 46px/1 var(--head);color:var(--redpen);
   background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 100'%3E%3Cpath d='M24 18 C 50 2 102 6 112 40 C 120 72 86 96 54 94 C 22 92 4 70 8 46 C 11 30 22 18 40 12' fill='none' stroke='%23C8241C' stroke-width='3.2' stroke-linecap='round'/%3E%3C/svg%3E") center/100% 100% no-repeat}
@@ -103,13 +110,15 @@ sup.n{font:600 11px/1 var(--ui);color:var(--redpen);margin-left:1px;cursor:point
 /* ---------- margin column ---------- */
 .margin{position:sticky;top:16px}
 .margin h2{font:600 12px/1 var(--ui);letter-spacing:1.5px;text-transform:uppercase;color:#AFC0C8;margin:6px 0 12px}
-.guide{background:var(--pad);padding:14px 16px 12px;border-radius:6px;box-shadow:0 6px 14px #0005;margin-bottom:22px}
+.guide{background:var(--pad);padding:14px 16px 12px;border-radius:3px;box-shadow:0 6px 14px #0005;margin-bottom:22px;transform:rotate(1.2deg);animation:drop .6s cubic-bezier(.3,1.4,.5,1) both}
+.guide::before{content:"";position:absolute;left:50%;top:-9px;width:70px;height:20px;margin-left:-35px;background:#ffffff8c;box-shadow:0 1px 3px #0002;transform:rotate(-3deg)}
+.guide{position:relative}
 .guide b{font:700 15px/1.2 var(--ui)}
 .guide ol{margin:8px 0 0;padding-left:20px;font:400 14px/1.55 var(--ui)}
 .notes{list-style:none;margin:0;padding:4px 6px 10px 4px;display:flex;flex-direction:column;gap:12px;max-height:calc(100vh - 90px);overflow:auto}
 @media(max-width:980px){.margin{position:static}.notes{max-height:none}}
-.note{background:var(--paper);border-radius:6px;padding:12px 14px 10px 46px;position:relative;box-shadow:0 6px 14px #0005;transition:transform .15s}
-.note:hover,.note.flash{transform:translateY(-2px)}
+.note{background:var(--paper);border-radius:3px;padding:12px 14px 10px 46px;position:relative;box-shadow:0 6px 14px #0005;transform:rotate(var(--r,0deg));transition:transform .2s cubic-bezier(.3,1.6,.5,1);animation:slidein .45s cubic-bezier(.3,1.3,.5,1) both;animation-delay:calc(var(--k,0) * 60ms + .2s)}
+.note:hover,.note.flash{transform:rotate(0) translateX(-4px) scale(1.02)}
 .note.flash{box-shadow:0 0 0 3px var(--red),0 6px 14px #0005}
 .note .num{position:absolute;left:12px;top:12px;width:24px;height:24px;display:grid;place-items:center;font:700 12px/1 var(--ui);color:#fff;background:var(--redpen);border-radius:50%}
 .note.confirmed .num{background:var(--green)}
@@ -128,17 +137,19 @@ sup.n{font:600 11px/1 var(--ui);color:var(--redpen);margin-left:1px;cursor:point
 
 /* envelopes (sample pile) */
 .envs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-.env{position:relative;text-align:left;border:0;background:var(--kraft);border-radius:6px;padding:14px;box-shadow:0 6px 14px #0005;transition:transform .15s;min-height:112px}
+.env{position:relative;text-align:left;border:0;background:var(--kraft);border-radius:4px;padding:14px;box-shadow:0 6px 14px #0005;transform:rotate(var(--r,0deg));transition:transform .25s cubic-bezier(.3,1.6,.5,1),box-shadow .25s;min-height:112px;animation:drop .55s cubic-bezier(.3,1.4,.5,1) both;animation-delay:calc(var(--i,0) * 90ms + .15s)}
 .env::after{content:"";position:absolute;left:0;right:0;top:0;height:30px;background:linear-gradient(160deg,transparent 49%,#E6D6BD 50%) left/50% 100% no-repeat,linear-gradient(200deg,transparent 49%,#E6D6BD 50%) right/50% 100% no-repeat;opacity:.8}
-.env:hover{transform:translateY(-3px)}
+.env:hover{transform:rotate(0) translateY(-6px) scale(1.03);box-shadow:0 14px 26px #0007}
+.env:active{transform:scale(.97)}
 .env .from{position:relative;z-index:1;font:700 12px/1 var(--ui);letter-spacing:.8px;text-transform:uppercase;color:var(--muted);margin-top:16px}
 .env .line{font:400 13px/1.45 var(--type);margin-top:6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 
 /* ---------- objects below the sheet ---------- */
+.objects>div,.reply{animation:rise .6s ease-out both}.objects>div:nth-child(2){animation-delay:.12s}.reply{animation-delay:.22s}
 .objects{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:28px;margin-top:40px;align-items:start}
 @media(max-width:980px){.objects{grid-template-columns:minmax(0,1fr)}}
 .obj-title{font:600 12px/1 var(--ui);letter-spacing:1.5px;text-transform:uppercase;color:#AFC0C8;margin:0 0 12px}
-.card{background:#fff;border-radius:4px;box-shadow:0 14px 30px #0006;padding:0 22px 18px;
+.card{background:#fff;border-radius:4px;box-shadow:0 14px 30px #0006;transform:rotate(.5deg);padding:0 22px 18px;
   background-image:linear-gradient(180deg,transparent 58px,#E8A3A0 58px,#E8A3A0 60px,transparent 60px),repeating-linear-gradient(180deg,transparent 0,transparent 43px,#D6E4EF 43px,#D6E4EF 44px);background-position:0 0,0 60px}
 .card h3{font:700 22px/58px var(--head);margin:0;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .card h3 small{font:700 12px/1 var(--ui);color:var(--muted);letter-spacing:1px}
@@ -157,7 +168,7 @@ sup.n{font:600 11px/1 var(--ui);color:var(--redpen);margin-left:1px;cursor:point
 .btn{border:2px solid var(--ink);background:var(--ink);color:#fff;border-radius:8px;font:900 15px/1 var(--ui);padding:12px 16px;min-height:44px}
 .btn.ghost{background:transparent;color:var(--ink)}
 .done{font:600 14px/1.3 var(--ui);color:var(--green)}
-.pad{background:var(--pad);border-radius:3px;box-shadow:0 14px 30px #0006;position:relative;padding:34px 20px 18px 56px;
+.pad{background:var(--pad);border-radius:3px;box-shadow:0 14px 30px #0006;transform:rotate(-.8deg);position:relative;padding:34px 20px 18px 56px;
   background-image:linear-gradient(90deg,transparent 40px,#E89C96 40px,#E89C96 41px,transparent 41px,transparent 44px,#E89C96 44px,#E89C96 45px,transparent 45px),repeating-linear-gradient(180deg,transparent 0,transparent 33px,#C9C08A 33px,#C9C08A 34px)}
 .pad::before{content:"";position:absolute;left:0;right:0;top:0;height:22px;background:#8D3A2E;border-radius:3px 3px 0 0;box-shadow:inset 0 -3px 0 #0003}
 .tone{display:inline-flex;border:2px solid var(--ink);border-radius:8px;overflow:hidden;margin-bottom:10px}
@@ -173,9 +184,9 @@ details.msg{margin-top:10px}
 details.msg summary{cursor:pointer;font:900 14px/1 var(--ui);padding:8px 0}
 .msgbox{white-space:pre-wrap;overflow-wrap:anywhere;background:#FFFBE0;border:1.5px dashed #B9AE6A;border-radius:4px;padding:12px;font-size:14px;max-height:300px;overflow:auto}
 .reply{margin-top:40px;max-width:820px}
-.envelope{background:var(--kraft);border-radius:4px;box-shadow:0 14px 30px #0006;padding:52px 22px 20px;position:relative;}
+.envelope{background:var(--kraft);border-radius:4px;box-shadow:0 14px 30px #0006;padding:52px 22px 20px;position:relative;transform:rotate(.4deg)}
 .envelope::before{content:"";position:absolute;left:0;right:0;top:0;height:46px;background:linear-gradient(172deg,transparent 49%,#E3D1B5 50%) left/50% 100% no-repeat,linear-gradient(188deg,transparent 49%,#E3D1B5 50%) right/50% 100% no-repeat}
-.envelope .stampmark{position:absolute;right:18px;top:10px;font:700 12px/1 var(--ui);letter-spacing:1px;color:var(--green);border:2px solid var(--green);padding:6px 8px;background:var(--kraft)}
+.envelope .stampmark{position:absolute;right:18px;top:10px;font:700 12px/1 var(--ui);letter-spacing:1px;color:var(--green);border:2px solid var(--green);padding:6px 8px;background:var(--kraft);transform:rotate(6deg)}
 .envelope textarea{width:100%;min-height:110px;border:1.5px dashed #C2AD8C;background:#FBF5EA;border-radius:4px;padding:12px;font:700 16px/1.6 var(--type);resize:vertical}
 .err{color:var(--redpen);font:600 14px/1.4 var(--ui)}
 
@@ -277,10 +288,10 @@ body.client nav.tabs,body.client .tag{display:none}
     <a class="logo" href="#" aria-label="RedPen home"><b>Red</b>Pen</a>
     <div class="scrawl">Marks up client requests before work begins</div>
     <nav class="tabs" aria-label="Pages">
-      <a href="#" data-view="desk" >Mark up</a>
-      <a href="#rules" data-view="rules" >My rules</a>
-      <a href="#how" data-view="how" >How it works</a>
-      <a href="#results" data-view="results" >Test results</a>
+      <a href="#" data-view="desk" style="--r:-2deg" >Mark up</a>
+      <a href="#rules" data-view="rules" style="--r:1.5deg" >My rules</a>
+      <a href="#how" data-view="how" style="--r:-1deg" >How it works</a>
+      <a href="#results" data-view="results" style="--r:2deg" >Test results</a>
     </nav>
     <div class="tag" id="aiTag">checking AI…</div>
   </header>
@@ -559,15 +570,22 @@ function route() {
 }
 window.addEventListener("hashchange", route);
 
-fetch("/api/health").then(r => r.json()).then(h => {
-  aiOn = !!h.ai;
-  $("aiTag").innerHTML = h.ai ? 'AI <i>on</i> · every quote checked' : 'AI off · rules only';
-  $("aiTag").classList.toggle("on", !!h.ai);
-  $("howModels").textContent = h.ai ? "on: " + h.models.join(", then ") : "off on this server, so rules only";
-}).catch(() => { $("aiTag").textContent = "offline"; });
+async function checkHealth(tries = 0) {
+  try {
+    const h = await (await fetch("/api/health", {cache:"no-store"})).json();
+    aiOn = !!h.ai;
+    $("aiTag").innerHTML = h.ai ? 'AI <i>on</i> · every quote checked' : 'AI off · rules only';
+    $("aiTag").classList.toggle("on", !!h.ai);
+    $("howModels").textContent = h.ai ? "on: " + h.models.join(", then ") : "off on this server, so rules only";
+  } catch {
+    $("aiTag").textContent = tries < 4 ? "connecting…" : "server asleep, retrying";
+    setTimeout(() => checkHealth(tries + 1), Math.min(2000 * (tries + 1), 10000));
+  }
+}
+checkHealth();
 
 /* ---------- desk ---------- */
-$("pile").innerHTML = PILE.map((p, i) => `<button class="env"  data-i="${i}">
+$("pile").innerHTML = PILE.map((p, i) => `<button class="env" style="--r:${[-2, 1.6, 1.1, -1.4][i]}deg;--i:${i}" data-i="${i}">
   <div class="from">From: ${esc(p.from)}</div><div class="line">${esc(p.text)}</div></button>`).join("");
 $("pile").addEventListener("click", e => { const b = e.target.closest(".env"); if (b) { sampleIdx = +b.dataset.i; $("req").value = PILE[sampleIdx].text; run(); } });
 $("go").addEventListener("click", () => { sampleIdx = PILE.findIndex(p => p.text === $("req").value.trim()); run(); });
@@ -743,6 +761,7 @@ function number() {
 
 function renderGrade() {
   const {g, say, ok, total, clashes} = gradeOf(), f = {length: total};
+  if ($("gradeLetter").textContent !== g) { const gr = $("grade"); gr.style.animation = "none"; gr.offsetHeight; gr.style.animation = ""; }
   $("gradeLetter").textContent = g;
   $("gradeLetter").className = "ring" + (g.startsWith("A") ? " ok" : "");
   $("gradeFrac").textContent = `${ok}/${f.length} decided`;
@@ -786,7 +805,7 @@ function renderLetter(animate) {
     const id = Object.keys(nums).find(k => nums[k] === +s.dataset.n); if (id) flashNote(id);
   }));
   const miss = live().filter(i => i.status === "missing" && !edited(i));
-  $("missingLine").innerHTML = miss.length ? `<span class="lab">Not in the request</span>${miss.map(i => `<span class="chip"><i>${nums[i.id]}</i>${esc(i.label)}</span>`).join("")}` : "";
+  $("missingLine").innerHTML = miss.length ? `<span class="lab">Not in the request</span>${miss.map((i, c) => `<span class="chip" style="--c:${c}"><i>${nums[i.id]}</i>${esc(i.label)}</span>`).join("")}` : "";
   const a = data.ai, h = data.hidden, n = h.emails + h.phones, bits = [];
   if (aiPending) bits.push("AI is reading it for more…");
   else if (a.used) bits.push(`AI kept ${a.kept}, dropped ${a.dropped} (quote not in the message)`);
@@ -813,7 +832,7 @@ function renderNotes() {
     const qs = i.quotes.map(q => `<q class="${q.source === "reply" ? "reply" : ""}">${esc(q.text)}</q>`).join(i.kind === "conflict" ? " vs " : "");
     const ask = c !== "confirmed" && i.question ? `<div class="ask">Ask: ${esc(i.question)}</div>` : "";
     const btn = (s, t) => `<button data-set="${s}" aria-pressed="${i.status === s}" aria-label="Mark ${esc(i.label)} as ${s}">${t}</button>`;
-    return `<li class="note ${c}" data-id="${esc(i.id)}" >
+    return `<li class="note ${c}" data-id="${esc(i.id)}" style="--r:${[.7, -.6, .4, -.8, .5][k % 5]}deg;--k:${Math.min(k, 12)}">
       <span class="num" aria-hidden="true">${nums[i.id]}</span>
       <div class="what">${WHAT[c]}</div>
       <div class="lbl">${esc(i.label)}</div>
