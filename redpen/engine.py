@@ -1,0 +1,335 @@
+"""RedPen review engine.
+
+Pipeline: mask contact details -> detect project type -> check the decision
+checklist -> find features, vague words and contradictions -> (optional) add
+AI proposals that pass the quote check -> build highlight segments and score.
+"""
+
+from __future__ import annotations
+
+import re
+from typing import Callable
+
+from . import llm, rules
+from .privacy import mask
+from .textmatch import find_span
+
+MAX_CHARS = 6000
+SOFTENER = re.compile(r"\b(?:if possible|ideally|hopefully|maybe|around|roughly|approx(?:imately)?|or so)\b", re.I)
+CLAUSE_END = re.compile(r"[.!?;\n]")
+LIST_INTRO = re.compile(r"\bpages?\s+(?:like|such as|including|:)\s*([^.!?\n]+)", re.I)
+
+
+# --------------------------------------------------------------------------
+# small helpers
+# --------------------------------------------------------------------------
+
+def _quote(text: str, start: int, end: int, source: str = "request") -> dict:
+    return {"text": text[start:end], "start": start, "end": end, "source": source}
+
+
+def _overlaps(a: tuple[int, int], b: tuple[int, int]) -> bool:
+    return a[0] < b[1] and b[0] < a[1]
+
+
+def _dedupe_spans(spans: list[tuple[int, int]]) -> list[tuple[int, int]]:
+    """Drop spans contained in or overlapping a longer one."""
+    out: list[tuple[int, int]] = []
+    for s in sorted(spans, key=lambda s: (s[0] - s[1], s[0])):  # longest first
+        if not any(_overlaps(s, o) for o in out):
+            out.append(s)
+    return sorted(out)
+
+
+def _matches(patterns: list[re.Pattern], text: str) -> list[tuple[int, int]]:
+    spans = [(m.start(), m.end()) for p in patterns for m in p.finditer(text) if m.end() > m.start()]
+    return _dedupe_spans(spans)
+
+
+def _clause(text: str, pos: int) -> tuple[int, int]:
+    """Start and end of the clause around ``pos``."""
+    start = max((m.end() for m in CLAUSE_END.finditer(text, 0, pos)), default=0)
+    m = CLAUSE_END.search(text, pos)
+    return start, (m.start() if m else len(text))
+
+
+def _softened(text: str, span: tuple[int, int]) -> tuple[int, int] | None:
+    """If a softener ('if possible', 'around'...) sits in the same clause,
+    return the span widened to include it."""
+    c0, c1 = _clause(text, span[0])
+    m = SOFTENER.search(text, c0, c1)
+    if not m:
+        return None
+    return min(span[0], m.start()), max(span[1], m.end())
+
+
+# --------------------------------------------------------------------------
+# detection steps
+# --------------------------------------------------------------------------
+
+def detect_type(text: str) -> tuple[str, tuple[int, int] | None]:
+    order = ["design", "video", "content", "app", "website"]  # tie-break: most specific first
+    best, best_score, best_span = "general", 0, None
+    for key in order:
+        found = list(rules.PROJECT_TYPES[key]["pattern"].finditer(text))
+        if len(found) > best_score:
+            best, best_score, best_span = key, len(found), (found[0].start(), found[0].end())
+    return best, best_span
+
+
+def _type_quote(text: str, span: tuple[int, int]) -> tuple[int, int]:
+    """Extend 'website' to 'website for our bakery' where the client said so."""
+    stop = r"(?:with|and|that|which|to|but|this|next|by|before|in|on|so|it)\b"
+    tail = re.compile(
+        rf"\s+for\s+(?:my|our|a|an|the)\s+(?:(?!{stop})[\w'&-]+\b\s*){{1,4}}",
+        re.I,
+    ).match(text, span[1])
+    if tail:
+        end = tail.end()
+        while end > span[1] and text[end - 1].isspace():
+            end -= 1
+        return span[0], end
+    return span
+
+
+def check_field(key: str, text: str, source: str = "request") -> dict:
+    spec = rules.FIELDS[key]
+    confirmed = _matches(spec.confirm, text)
+    unclear = _matches(spec.unclear, text)
+    if key in ("deadline", "budget"):
+        firm = []
+        for s in confirmed:
+            soft = _softened(text, s)
+            if soft:
+                unclear.append(soft)
+            else:
+                firm.append(s)
+        confirmed = firm
+        unclear = _dedupe_spans(unclear)
+    # "4-5 pages": a range wins over the single number inside it
+    confirmed = [c for c in confirmed if not any(u[0] <= c[0] and c[1] <= u[1] for u in unclear)]
+    # a span counted as confirmed shouldn't also count as unclear
+    unclear = [u for u in unclear if not any(_overlaps(u, c) for c in confirmed)]
+    if confirmed:
+        status, spans, note = "confirmed", confirmed, ""
+    elif unclear:
+        status, spans, note = "unclear", unclear, spec.unclear_note
+    else:
+        status, spans, note = "missing", [], ""
+    return {
+        "id": f"field-{key}",
+        "kind": "field",
+        "field": key,
+        "status": status,
+        "label": spec.label,
+        "quotes": [_quote(text, a, b, source) for a, b in spans],
+        "note": note,
+        "question": None if status == "confirmed" else spec.question,
+        "options": [],
+        "priority": spec.priority,
+        "source": "rules" if source == "request" else source,
+    }
+
+
+def find_features(text: str, source: str = "request") -> list[dict]:
+    items: dict[str, dict] = {}
+    taken: list[tuple[int, int]] = []
+    for pattern, label in rules.FEATURES:
+        for m in pattern.finditer(text):
+            span = (m.start(), m.end())
+            if any(_overlaps(span, t) for t in taken):
+                continue
+            taken.append(span)
+            item = items.setdefault(label, {
+                "id": f"feature-{re.sub(r'[^a-z0-9]+', '-', label.lower()).strip('-')}",
+                "kind": "feature", "field": "features", "status": "confirmed",
+                "label": label, "quotes": [], "note": "", "question": None,
+                "options": [], "priority": 9, "source": "rules" if source == "request" else source,
+            })
+            item["quotes"].append(_quote(text, *span, source))
+    # named pages: "pages like home, about, listings, contact"
+    for m in LIST_INTRO.finditer(text):
+        base = m.start(1)
+        for part in re.finditer(r"[A-Za-z][A-Za-z '&-]{1,25}", m.group(1)):
+            name = part.group(0).strip()
+            name = re.sub(r"^(?:and|&)\s+", "", name, flags=re.I).strip()
+            if not name or len(name.split()) > 3:
+                continue
+            s = base + m.group(1).find(name, part.start())
+            span = (s, s + len(name))
+            label = f"{name[:1].upper()}{name[1:]} page"
+            if any(_overlaps(span, t) for t in taken):
+                continue
+            taken.append(span)
+            items.setdefault(label, {
+                "id": f"page-{re.sub(r'[^a-z0-9]+', '-', name.lower()).strip('-')}",
+                "kind": "feature", "field": "features", "status": "confirmed",
+                "label": label, "quotes": [_quote(text, *span, source)], "note": "",
+                "question": None, "options": [], "priority": 9,
+                "source": "rules" if source == "request" else source,
+            })
+    return list(items.values())
+
+
+def find_vague(text: str, taken: list[tuple[int, int]]) -> list[dict]:
+    out = []
+    for i, v in enumerate(rules.VAGUE):
+        spans = [(m.start(), m.end()) for m in v.pattern.finditer(text)]
+        spans = [s for s in spans if not any(_overlaps(s, t) for t in taken)]
+        if not spans:
+            continue
+        out.append({
+            "id": f"vague-{i}", "kind": "vague", "field": None, "status": "unclear",
+            "label": v.label, "quotes": [_quote(text, *s) for s in spans],
+            "note": "", "question": v.question, "options": v.options,
+            "priority": v.priority, "source": "rules",
+        })
+    return out
+
+
+def find_conflicts(text: str) -> list[dict]:
+    out = []
+    for i, c in enumerate(rules.CONFLICTS):
+        a = c.a.search(text)
+        b = c.b.search(text)
+        if not a or not b or _overlaps((a.start(), a.end()), (b.start(), b.end())):
+            continue
+        out.append({
+            "id": f"conflict-{i}", "kind": "conflict", "field": None, "status": "unclear",
+            "label": c.label,
+            "quotes": [_quote(text, a.start(), a.end()), _quote(text, b.start(), b.end())],
+            "note": "These two parts of the request pull in different directions.",
+            "question": c.question, "options": [], "priority": 0, "source": "rules",
+        })
+    return out
+
+
+def merge_ai(text: str, proposals: dict, items: list[dict]) -> tuple[list[dict], int]:
+    """Keep AI proposals only when their quote is found in the request."""
+    taken = [(q["start"], q["end"]) for it in items for q in it["quotes"]]
+    known = " ".join(it["label"].lower() for it in items)
+    added, dropped = [], 0
+    for n, p in enumerate(proposals.get("items", [])):
+        status = str(p.get("status", "")).lower()
+        if status not in ("confirmed", "unclear"):
+            dropped += 1
+            continue
+        span = find_span(text, str(p.get("quote", "")))
+        if not span:
+            dropped += 1  # the AI quoted words the client never wrote
+            continue
+        if any(_overlaps(span, t) for t in taken):
+            continue  # already covered by a rule
+        taken.append(span)
+        added.append({
+            "id": f"ai-{n}", "kind": "ai", "field": None, "status": status,
+            "label": str(p.get("label", "AI finding"))[:80],
+            "quotes": [_quote(text, *span)], "note": "",
+            "question": (str(p.get("question") or "")[:200] or None) if status == "unclear" else None,
+            "options": [], "priority": 2, "source": "ai",
+        })
+    for n, m in enumerate(proposals.get("missing", [])[:4]):
+        label = str(m.get("label", "")).strip()[:80]
+        words = {w for w in re.findall(r"[a-z]{4,}", label.lower())}
+        if not label or any(w in known for w in words):
+            continue
+        added.append({
+            "id": f"ai-missing-{n}", "kind": "ai", "field": None, "status": "missing",
+            "label": label, "quotes": [], "note": "",
+            "question": str(m.get("question") or "")[:200] or None,
+            "options": [], "priority": 3, "source": "ai",
+        })
+    return added, dropped
+
+
+def segments(text: str, items: list[dict]) -> list[dict]:
+    """Split the request into pieces, each tagged with the strongest label on it."""
+    rank = {"conflict": 3, "unclear": 2, "confirmed": 1}
+    marks = []
+    for it in items:
+        cls = "conflict" if it["kind"] == "conflict" else it["status"]
+        for q in it["quotes"]:
+            if q.get("source", "request") == "request" and cls in rank:
+                marks.append((q["start"], q["end"], cls, it["id"]))
+    cuts = sorted({0, len(text), *(m[0] for m in marks), *(m[1] for m in marks)})
+    out = []
+    for a, b in zip(cuts, cuts[1:]):
+        cover = [m for m in marks if m[0] <= a and m[1] >= b]
+        cls = max((m[2] for m in cover), key=rank.get) if cover else None
+        piece = {"text": text[a:b], "cls": cls, "ids": [m[3] for m in cover]}
+        if out and out[-1]["cls"] is None and cls is None:
+            out[-1]["text"] += piece["text"]
+        else:
+            out.append(piece)
+    return out
+
+
+# --------------------------------------------------------------------------
+# public API
+# --------------------------------------------------------------------------
+
+def analyse(raw: str, use_ai: bool = True, ai_fn: Callable[[str], tuple[dict | None, str | None]] | None = None) -> dict:
+    text, hidden = mask(raw.strip()[:MAX_CHARS])
+    ptype, type_span = detect_type(text)
+    spec = rules.PROJECT_TYPES.get(ptype)
+    field_keys = spec["fields"] if spec else rules.GENERAL_FIELDS
+
+    items: list[dict] = []
+    if type_span:
+        s = _type_quote(text, type_span)
+        items.append({
+            "id": "project", "kind": "project", "field": None, "status": "confirmed",
+            "label": f"Project: {spec['label']}", "quotes": [_quote(text, *s)], "note": "",
+            "question": None, "options": [], "priority": 9, "source": "rules",
+        })
+
+    features = find_features(text)
+    for key in field_keys:
+        if key == "features":
+            items.append({
+                "id": "field-features", "kind": "field", "field": "features",
+                "status": "confirmed" if features else "missing",
+                "label": rules.FIELDS["features"].label, "quotes": [],
+                "note": f"{len(features)} named in the request" if features else "",
+                "question": None if features else rules.FIELDS["features"].question,
+                "options": [], "priority": 1, "source": "rules",
+            })
+        else:
+            items.append(check_field(key, text))
+    items.extend(features)
+
+    taken = [(q["start"], q["end"]) for it in items if it["kind"] == "field" for q in it["quotes"]]
+    items.extend(find_vague(text, taken))
+    items.extend(find_conflicts(text))
+
+    ai = {"used": False, "kept": 0, "dropped": 0, "error": None}
+    if use_ai and (ai_fn or llm.is_configured()):
+        proposals, error = (ai_fn or llm.extract)(text)
+        if proposals:
+            added, dropped = merge_ai(text, proposals, items)
+            items.extend(added)
+            ai.update(used=True, kept=len(added), dropped=dropped)
+        else:
+            ai["error"] = error
+
+    fields = [it for it in items if it["kind"] == "field"]
+    confirmed = sum(it["status"] == "confirmed" for it in fields)
+    return {
+        "text": text,
+        "hidden": hidden,
+        "project_type": {"key": ptype, "label": spec["label"] if spec else "General project"},
+        "items": items,
+        "segments": segments(text, items),
+        "readiness": {"confirmed": confirmed, "total": len(fields),
+                      "score": round(100 * confirmed / len(fields)) if fields else 0},
+        "ai": ai,
+    }
+
+
+def analyse_reply(raw: str, project_type: str) -> dict:
+    """Read the client's answer and report which checklist fields it settles."""
+    text, hidden = mask(raw.strip()[:MAX_CHARS])
+    spec = rules.PROJECT_TYPES.get(project_type)
+    keys = [k for k in (spec["fields"] if spec else rules.GENERAL_FIELDS) if k != "features"]
+    updates = [f for f in (check_field(k, text, source="reply") for k in keys) if f["status"] != "missing"]
+    return {"text": text, "hidden": hidden, "fields": updates, "features": find_features(text, source="reply")}
