@@ -6,6 +6,8 @@ Paste a request like *"Build a modern website quickly"*. RedPen shows what the c
 
 Built by **Team Pixel** (Akshay Singh) for the BriefReady problem statement.
 
+Live: https://redpen-mauve.vercel.app
+
 ## What it does
 
 - **Marked-up request**: the original text stays visible. Confirmed phrases are underlined green, unclear ones highlighted amber, contradictions get a red wavy underline.
@@ -19,6 +21,10 @@ Built by **Team Pixel** (Akshay Singh) for the BriefReady problem statement.
 - **Client questions**: prioritised, copy-ready as an email or a WhatsApp message.
 - **Client-reply loop**: paste the client's answer and settled points move to Confirmed, quoting the reply.
 - **Human in charge**: change or remove any label, and edit any brief field.
+- **WhatsApp import**: upload an exported chat (.txt), pick who the client is, and only their messages are reviewed.
+- **Hinglish**: understands phrases like *jaldi*, *kal tak*, *budget kam hai* and *simple sa*.
+- **Test results page**: live accuracy numbers on a hand-labelled test set, including 8 held-out requests the rules were never tuned on.
+- **How it works page**: every step, which one uses AI, and honest limitations.
 
 ## How it works
 
@@ -36,9 +42,11 @@ paste → privacy mask → project type → checklist + features + vague words +
 | Checklists, vague words, conflicts | `redpen/rules.py` |
 | Exact-quote matching | `redpen/textmatch.py` |
 | Phone and email masking | `redpen/privacy.py` |
-| Optional Gemini extractor | `redpen/llm.py` |
+| Optional Gemini extractor (two models, falls back to rules) | `redpen/llm.py` |
+| WhatsApp chat parser | `redpen/whatsapp.py` |
+| Test set and live scoring | `redpen/testset.json`, `redpen/evaluate.py` |
 
-API: `POST /api/review {"text": "..."}` and `POST /api/reply {"text": "...", "project_type": "website"}`.
+API: `POST /api/review`, `POST /api/reply`, `POST /api/whatsapp`, `GET /api/results`, `GET /api/health`.
 
 ## Run locally
 
@@ -49,7 +57,7 @@ uvicorn app:app --reload
 
 Open http://localhost:8000.
 
-Optional AI: set `GEMINI_API_KEY` (free key from Google AI Studio). `GEMINI_MODEL` defaults to `gemini-flash-latest`. Without a key, RedPen runs on rules only.
+Optional AI: set `GEMINI_API_KEY` (free key from Google AI Studio). `GEMINI_MODELS` (comma-separated) defaults to `gemini-flash-latest, gemini-flash-lite-latest`; the second is tried if the first fails. Without a key, RedPen runs on rules only.
 
 ## Deploy on Vercel
 
@@ -66,6 +74,15 @@ python -m pytest -q
 ```
 
 The test set includes 12 real project requests shared by four freelancers during our research (names and contact details removed). The tests check that every label quotes the request exactly, that invented AI quotes are dropped, and that replies settle the right fields.
+
+## Accuracy (rules only, computed live at /#results)
+
+| Set | Checks right | Quotes exact | False alarms on clear requests |
+|---|---|---|---|
+| Held out (8 requests, never used to tune the rules) | 50 / 65 (77%) | 39 / 39 | 0 |
+| Built with (16 requests, incl. 12 from interviews) | 136 / 136 | 96 / 96 | 0 |
+
+The held-out misses are real: for example “trendy” and “nothing fancy” are not flagged, and “will pay 500” is not read as a budget.
 
 ## Privacy and responsible design
 
