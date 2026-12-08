@@ -95,7 +95,7 @@ def test_ai_proposals_with_invented_quotes_are_dropped():
         }, None
 
     r = analyse(RESEARCH[7], ai_fn=fake_ai)
-    assert r["ai"] == {"used": True, "kept": 2, "dropped": 1, "error": None}
+    assert (r["ai"]["used"], r["ai"]["kept"], r["ai"]["dropped"]) == (True, 2, 1)
     assert "Five pages" not in labels(r)
     assert "Sales team size" in labels(r, "unclear")
 
@@ -121,3 +121,47 @@ def test_contact_details_are_masked():
 def test_find_span_tolerates_case_and_spacing():
     assert find_span("Need it  ASAP, please", "need it asap") == (0, 13)
     assert find_span("Need it ASAP", "need it tomorrow") is None
+
+
+# --- WhatsApp import -------------------------------------------------------
+
+from redpen.whatsapp import parse as parse_chat  # noqa: E402
+
+ANDROID = """12/08/26, 7:15 pm - Messages and calls are end-to-end encrypted.
+12/08/26, 7:15 pm - Ravi Bakery: Hi! We need a website for our bakery
+12/08/26, 7:16 pm - Ravi Bakery: with online ordering.
+Need it ASAP
+12/08/26, 7:17 pm - Akshay: Sure, a few questions
+12/08/26, 7:18 pm - Ravi Bakery: <Media omitted>"""
+
+IPHONE = """[12/08/26, 7:15:02 PM] Neha Cafe: Need a logo for my cafe
+[12/08/26, 7:16:40 PM] Me: Okay!"""
+
+
+def test_whatsapp_android_export():
+    r = parse_chat(ANDROID)
+    assert r["senders"][0]["name"] == "Ravi Bakery"
+    assert r["messages"]["Ravi Bakery"] == ["Hi! We need a website for our bakery", "with online ordering.\nNeed it ASAP"]
+    assert r["messages"]["Akshay"] == ["Sure, a few questions"]
+
+
+def test_whatsapp_iphone_export():
+    r = parse_chat(IPHONE)
+    assert r["messages"]["Neha Cafe"] == ["Need a logo for my cafe"]
+
+
+# --- Hinglish and test-set invariants ---------------------------------------
+
+def test_hinglish_request():
+    r = analyse("Bhai ek website chahiye, simple sa. Online booking bhi. Kal tak ho jayega? Budget kam hai.", use_ai=False)
+    assert by_id(r, "field-deadline")["status"] == "confirmed"
+    assert by_id(r, "field-budget")["status"] == "unclear"
+
+
+def test_testset_quotes_exact_and_no_false_alarms():
+    from redpen.evaluate import results
+    r = results()
+    for part in ("built", "held_out"):
+        s = r[part]
+        assert s["quotes_exact"] == s["quotes_total"]   # never quotes words the client didn't write
+        assert s["false_alarms"] == 0                   # clear requests stay clean

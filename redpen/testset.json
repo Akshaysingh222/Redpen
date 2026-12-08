@@ -1,0 +1,485 @@
+{
+ "about": "Hand-labelled test set. 'Built with' cases were used while writing the rules: R1-R12 are real requests shared by four freelancers during our research (names and contact details removed), T1-T2 and C1-C2 were written by the team (C1-C2 are clear 'control' requests that should raise no flags). 'Held out' cases H1-H8 were written and labelled before the engine was run on them, and the rules were not changed afterwards, so they show how RedPen does on requests it has never seen.",
+ "cases": [
+  {
+   "id": "R1",
+   "source": "Rohan, web developer",
+   "text": "Hi bro, I need a clean website for my real estate business. Just 4-5 pages like home, about, listings, contact. Need it fast, let me know the price.",
+   "type": "website",
+   "fields": {
+    "pages": "unclear",
+    "deadline": "unclear",
+    "budget": "unclear",
+    "content_owner": "missing",
+    "domain_hosting": "missing"
+   },
+   "vague": [
+    "clean"
+   ],
+   "conflicts": 0,
+   "features": [
+    "Listings"
+   ],
+   "set": "built"
+  },
+  {
+   "id": "R2",
+   "source": "Rohan, web developer",
+   "text": "Hello, we are launching a new clothing brand next month and want an online store like Zara. How much will it cost and how many days?",
+   "type": "website",
+   "fields": {
+    "deadline": "unclear",
+    "budget": "unclear",
+    "pages": "missing",
+    "content_owner": "missing"
+   },
+   "vague": [
+    "like Zara"
+   ],
+   "conflicts": 0,
+   "features": [
+    "Online store"
+   ],
+   "set": "built"
+  },
+  {
+   "id": "R3",
+   "source": "Rohan, web developer",
+   "text": "Hey got your number from a friend. Can you redesign our old company website? It looks very outdated right now.",
+   "type": "website",
+   "fields": {
+    "deadline": "missing",
+    "budget": "missing",
+    "pages": "missing",
+    "features": "confirmed"
+   },
+   "vague": [
+    "outdated"
+   ],
+   "conflicts": 0,
+   "features": [
+    "Redesign"
+   ],
+   "set": "built"
+  },
+  {
+   "id": "R4",
+   "source": "Sneha, designer and video editor",
+   "text": "Need a logo for my cafe. Should look aesthetic and minimalist. Can you send some options by tomorrow?",
+   "type": "design",
+   "fields": {
+    "deadline": "confirmed",
+    "options_count": "unclear",
+    "format_size": "missing",
+    "budget": "missing",
+    "brand_assets": "missing"
+   },
+   "vague": [
+    "aesthetic",
+    "minimalist"
+   ],
+   "conflicts": 0,
+   "features": [
+    "Logo"
+   ],
+   "set": "built"
+  },
+  {
+   "id": "R5",
+   "source": "Sneha, designer and video editor",
+   "text": "Hey I have 10 raw videos from my trip, need them edited for YouTube shorts. Make them viral style with captions.",
+   "type": "video",
+   "fields": {
+    "video_count": "confirmed",
+    "video_platform": "confirmed",
+    "content_owner": "confirmed",
+    "video_length": "missing",
+    "deadline": "missing",
+    "budget": "missing"
+   },
+   "vague": [
+    "viral"
+   ],
+   "conflicts": 0,
+   "features": [
+    "Captions"
+   ],
+   "set": "built"
+  },
+  {
+   "id": "R6",
+   "source": "Sneha, designer and video editor",
+   "text": "Bro need a poster for an event this weekend. Text and details I will send later, just start working on the design.",
+   "type": "design",
+   "fields": {
+    "deadline": "confirmed",
+    "content_owner": "confirmed",
+    "format_size": "missing",
+    "budget": "missing"
+   },
+   "vague": [],
+   "conflicts": 1,
+   "features": [
+    "Poster"
+   ],
+   "set": "built"
+  },
+  {
+   "id": "R7",
+   "source": "Aditya, app developer",
+   "text": "Hi, looking for a developer to build an app similar to Uber but for local bike rentals. What is your best price?",
+   "type": "app",
+   "fields": {
+    "platform": "missing",
+    "budget": "unclear",
+    "deadline": "missing",
+    "admin_panel": "missing"
+   },
+   "vague": [
+    "similar to Uber"
+   ],
+   "conflicts": 0,
+   "features": [],
+   "set": "built"
+  },
+  {
+   "id": "R8",
+   "source": "Aditya, app developer",
+   "text": "We need a custom CRM software for our sales team of 15 people. Should be easy to use and work on mobile also.",
+   "type": "app",
+   "fields": {
+    "platform": "unclear",
+    "deadline": "missing",
+    "budget": "missing",
+    "admin_panel": "missing"
+   },
+   "vague": [
+    "easy to use"
+   ],
+   "conflicts": 0,
+   "features": [
+    "CRM"
+   ],
+   "set": "built"
+  },
+  {
+   "id": "R9",
+   "source": "Aditya, app developer",
+   "text": "Hey, my current developer left the project halfway. Need someone to fix some bugs and finish the app ASAP.",
+   "type": "app",
+   "fields": {
+    "deadline": "unclear",
+    "budget": "missing",
+    "platform": "missing"
+   },
+   "vague": [
+    "some bugs"
+   ],
+   "conflicts": 0,
+   "features": [
+    "Bug fixes"
+   ],
+   "set": "built"
+  },
+  {
+   "id": "R10",
+   "source": "Pooja, content writer",
+   "text": "Hi, we need someone to handle our Instagram page and grow our followers. Monthly package rate?",
+   "type": "content",
+   "fields": {
+    "budget": "unclear",
+    "deadline": "missing",
+    "audience": "missing",
+    "length": "missing"
+   },
+   "vague": [
+    "grow our followers"
+   ],
+   "conflicts": 0,
+   "features": [
+    "Social media management"
+   ],
+   "set": "built"
+  },
+  {
+   "id": "R11",
+   "source": "Pooja, content writer",
+   "text": "Looking for a writer for 10 tech articles. Need good English and zero AI content. Let me know if available.",
+   "type": "content",
+   "fields": {
+    "length": "confirmed",
+    "deadline": "missing",
+    "budget": "missing",
+    "tone": "missing",
+    "audience": "missing"
+   },
+   "vague": [
+    "good English"
+   ],
+   "conflicts": 0,
+   "features": [
+    "Articles"
+   ],
+   "set": "built"
+  },
+  {
+   "id": "R12",
+   "source": "Pooja, content writer",
+   "text": "Hey can you write the text for my landing page? It's an AI tool for students. Need it in 2 days.",
+   "type": "content",
+   "fields": {
+    "deadline": "confirmed",
+    "audience": "confirmed",
+    "budget": "missing",
+    "tone": "missing"
+   },
+   "vague": [],
+   "conflicts": 0,
+   "features": [
+    "Landing page"
+   ],
+   "set": "built"
+  },
+  {
+   "id": "T1",
+   "source": "Team example",
+   "text": "Hi! We need a modern website for our bakery with online ordering and UPI payments, plus a gallery. Keep it simple. My cousin will send the photos. Need it live ASAP, before Christmas if possible.",
+   "type": "website",
+   "fields": {
+    "deadline": "unclear",
+    "pages": "missing",
+    "budget": "missing",
+    "content_owner": "confirmed",
+    "domain_hosting": "missing"
+   },
+   "vague": [
+    "modern",
+    "simple"
+   ],
+   "conflicts": 1,
+   "features": [
+    "Online ordering",
+    "Payments",
+    "Gallery"
+   ],
+   "set": "built"
+  },
+  {
+   "id": "T2",
+   "source": "Team example (Hinglish)",
+   "text": "Bhai ek website chahiye mere gym ke liye, simple sa. Online booking bhi chahiye. Kal tak ho jayega? Budget kam hai.",
+   "type": "website",
+   "fields": {
+    "deadline": "confirmed",
+    "budget": "unclear",
+    "pages": "missing",
+    "content_owner": "missing"
+   },
+   "vague": [
+    "simple"
+   ],
+   "conflicts": 1,
+   "features": [
+    "Booking"
+   ],
+   "set": "built"
+  },
+  {
+   "id": "C1",
+   "source": "Team control (clear request)",
+   "clean": true,
+   "text": "We need a 5 page website for our dental clinic: home, services, doctors, booking and contact. Budget is ₹25,000. Deadline is 15th January. We will provide all the text and photos. We already have a domain and hosting. Two rounds of revisions are included.",
+   "type": "website",
+   "fields": {
+    "pages": "confirmed",
+    "budget": "confirmed",
+    "deadline": "confirmed",
+    "content_owner": "confirmed",
+    "domain_hosting": "confirmed",
+    "revisions": "confirmed"
+   },
+   "vague": [],
+   "conflicts": 0,
+   "features": [
+    "Booking"
+   ],
+   "set": "built"
+  },
+  {
+   "id": "C2",
+   "source": "Team control (clear request)",
+   "clean": true,
+   "text": "Please design a logo for our bakery, Sweet Crumb. We need 3 options as a square file for Instagram. Our brand colours are brown and cream. Budget ₹5,000, deadline 20th December, 2 revisions included.",
+   "type": "design",
+   "fields": {
+    "options_count": "confirmed",
+    "format_size": "confirmed",
+    "brand_assets": "confirmed",
+    "budget": "confirmed",
+    "deadline": "confirmed",
+    "revisions": "confirmed"
+   },
+   "vague": [],
+   "conflicts": 0,
+   "features": [
+    "Logo"
+   ],
+   "set": "built"
+  },
+  {
+   "id": "H1",
+   "source": "Held out",
+   "text": "Hello! I run a yoga studio and want a website where students can see the class schedule and book a trial class. Something calm and minimal. I can send pictures of the studio. Can it be ready by 10th January?",
+   "type": "website",
+   "fields": {
+    "deadline": "confirmed",
+    "content_owner": "confirmed",
+    "pages": "missing",
+    "budget": "missing"
+   },
+   "vague": [
+    "calm",
+    "minimal"
+   ],
+   "conflicts": 0,
+   "features": [
+    "Booking"
+   ],
+   "set": "held_out"
+  },
+  {
+   "id": "H2",
+   "source": "Held out",
+   "text": "Need 3 Instagram reels for my salon's Diwali offer, 30 seconds each. Trendy music, catchy text. Budget around 3k. Need them by Friday.",
+   "type": "video",
+   "fields": {
+    "video_count": "confirmed",
+    "video_length": "confirmed",
+    "video_platform": "confirmed",
+    "deadline": "confirmed",
+    "budget": "unclear"
+   },
+   "vague": [
+    "trendy",
+    "catchy"
+   ],
+   "conflicts": 0,
+   "features": [],
+   "set": "held_out"
+  },
+  {
+   "id": "H3",
+   "source": "Held out",
+   "text": "We want a mobile app for our restaurant chain for Android and iPhone. Customers should order food, pay online and track delivery. We have a designer already. Launch is planned for March.",
+   "type": "app",
+   "fields": {
+    "platform": "confirmed",
+    "integrations": "confirmed",
+    "deadline": "unclear",
+    "budget": "missing",
+    "admin_panel": "missing"
+   },
+   "vague": [],
+   "conflicts": 0,
+   "features": [
+    "Payments",
+    "Tracking"
+   ],
+   "set": "held_out"
+  },
+  {
+   "id": "H4",
+   "source": "Held out",
+   "text": "Can you write 5 blog posts about personal finance for young professionals? Around 1200 words each, friendly tone, SEO keywords I will share. Deadline 30th December.",
+   "type": "content",
+   "fields": {
+    "length": "confirmed",
+    "audience": "confirmed",
+    "tone": "confirmed",
+    "seo": "confirmed",
+    "deadline": "confirmed",
+    "budget": "missing"
+   },
+   "vague": [],
+   "conflicts": 0,
+   "features": [],
+   "set": "held_out"
+  },
+  {
+   "id": "H5",
+   "source": "Held out",
+   "text": "need a banner for my shop asap. nothing fancy. will pay 500",
+   "type": "design",
+   "fields": {
+    "deadline": "unclear",
+    "budget": "confirmed",
+    "format_size": "missing"
+   },
+   "vague": [
+    "nothing fancy"
+   ],
+   "conflicts": 0,
+   "features": [],
+   "set": "held_out"
+  },
+  {
+   "id": "H6",
+   "source": "Held out",
+   "text": "Hi! Looking for someone to manage our LinkedIn page, 3 posts a week, professional tone, for B2B software buyers. Can start next week. Monthly budget ₹12,000.",
+   "type": "content",
+   "fields": {
+    "length": "confirmed",
+    "tone": "confirmed",
+    "audience": "confirmed",
+    "budget": "confirmed",
+    "deadline": "unclear"
+   },
+   "vague": [],
+   "conflicts": 0,
+   "features": [
+    "Social media management"
+   ],
+   "set": "held_out"
+  },
+  {
+   "id": "H7",
+   "source": "Held out (Hinglish)",
+   "text": "Mujhe apne coaching institute ke liye ek simple website chahiye. 4 pages chahiye, aur ek enquiry form. Rate kya hoga? Jaldi chahiye.",
+   "type": "website",
+   "fields": {
+    "pages": "confirmed",
+    "budget": "unclear",
+    "deadline": "unclear",
+    "content_owner": "missing"
+   },
+   "vague": [
+    "simple"
+   ],
+   "conflicts": 0,
+   "features": [
+    "Contact form"
+   ],
+   "set": "held_out"
+  },
+  {
+   "id": "H8",
+   "source": "Held out (clear request)",
+   "clean": true,
+   "text": "We need a one-page landing page for our app launch on 15th February. We will send the copy and screenshots. Budget is $400. One round of revisions.",
+   "type": "website",
+   "fields": {
+    "pages": "confirmed",
+    "deadline": "confirmed",
+    "content_owner": "confirmed",
+    "budget": "confirmed",
+    "revisions": "confirmed"
+   },
+   "vague": [],
+   "conflicts": 0,
+   "features": [
+    "Landing page"
+   ],
+   "set": "held_out"
+  }
+ ]
+}

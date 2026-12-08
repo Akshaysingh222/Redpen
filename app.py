@@ -6,7 +6,7 @@ from fastapi import FastAPI
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, Field
 
-from redpen import engine, llm
+from redpen import engine, evaluate, llm, whatsapp
 
 app = FastAPI(title="RedPen", docs_url=None, redoc_url=None, openapi_url=None)
 
@@ -23,6 +23,10 @@ class ReplyIn(BaseModel):
     project_type: str = Field(default="general", max_length=20)
 
 
+class ChatIn(BaseModel):
+    text: str = Field(min_length=10, max_length=300_000)
+
+
 @app.get("/", response_class=HTMLResponse)
 def index() -> str:
     return INDEX_HTML
@@ -30,7 +34,7 @@ def index() -> str:
 
 @app.get("/api/health")
 def health() -> dict:
-    return {"ok": True, "ai": llm.is_configured()}
+    return {"ok": True, "ai": llm.is_configured(), "models": llm.models() if llm.is_configured() else []}
 
 
 @app.post("/api/review")
@@ -43,3 +47,15 @@ def review(body: ReviewIn) -> dict:
 def reply(body: ReplyIn) -> dict:
     """Read the client's answer and report which open decisions it settles."""
     return engine.analyse_reply(body.text, body.project_type)
+
+
+@app.post("/api/whatsapp")
+def whatsapp_chat(body: ChatIn) -> dict:
+    """Split an exported WhatsApp chat into each person's messages."""
+    return whatsapp.parse(body.text)
+
+
+@app.get("/api/results")
+def results() -> dict:
+    """Live accuracy numbers on the hand-labelled test set."""
+    return evaluate.results()
