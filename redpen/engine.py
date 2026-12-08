@@ -302,13 +302,13 @@ def analyse(raw: str, use_ai: bool = True, ai_fn: Callable[[str], tuple[dict | N
     items.extend(find_vague(text, taken))
     items.extend(find_conflicts(text))
 
-    ai = {"used": False, "kept": 0, "dropped": 0, "error": None}
+    ai = {"used": False, "kept": 0, "dropped": 0, "error": None, "model": None}
     if use_ai and (ai_fn or llm.is_configured()):
         proposals, error = (ai_fn or llm.extract)(text)
         if proposals:
             added, dropped = merge_ai(text, proposals, items)
             items.extend(added)
-            ai.update(used=True, kept=len(added), dropped=dropped)
+            ai.update(used=True, kept=len(added), dropped=dropped, model=proposals.get("model"))
         else:
             ai["error"] = error
 

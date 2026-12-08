@@ -93,9 +93,10 @@ _f(FieldSpec(
         rx(rf"\b\d{{1,2}}(?:st|nd|rd|th)?\s+{MONTH}\b"),
         rx(rf"\b(?:in|within)\s+{NUM}\s+(?:days?|weeks?)\b"),
         rx(r"\bbefore\s+(?:christmas|diwali|new year|holi|eid|navratri)\b"),
+        rx(r"\bkal tak\b|\baaj (?:hi|tak)\b|\bis (?:hafte|week)\b|\b\d+ din (?:me|mein|main)\b"),
     ],
     unclear=[
-        rx(r"\b(?:asap|a\.s\.a\.p|urgent(?:ly)?|as soon as possible|right away|immediately|jaldi)\b"),
+        rx(r"\b(?:asap|a\.s\.a\.p|urgent(?:ly)?|as soon as possible|right away|immediately|jaldi|jald se jald|turant)\b"),
         rx(r"\b(?:quickly|quick|fast|soon)\b"),
         rx(rf"\bnext\s+(?:week|month|year)\b"),
     ],
@@ -110,6 +111,7 @@ _f(FieldSpec(
     unclear=[
         rx(r"\b(?:budget is flexible|flexible budget|best price|lowest price|cheap(?:est)?|affordable|low budget|small budget|reasonable (?:price|rate)|budget[- ]friendly)\b"),
         rx(r"\b(?:how much|price\?|rate\?|package rate|let me know (?:the |your )?(?:price|rate|cost)|what(?:'s| is) (?:your|the) (?:price|rate|cost)|how much will it cost)\b"),
+        rx(r"\b(?:sasta|saste me|budget kam(?: hai)?|kam budget|kitna (?:lagega|hoga|charge)|rate kya)\b"),
     ],
     unclear_note="The client wants a price but hasn't shared a budget.",
 ))
@@ -120,6 +122,7 @@ _f(FieldSpec(
         rx(r"\b(?:text|content|photos?|images?|pictures?|footage|details|copy)\b[^.;!?\n]{0,30}\b(?:i|we)\s*(?:will|'ll)\s+(?:send|provide|share|give)\b"),
         rx(r"\bi have\s+[^.,;!?\n]{0,25}\b(?:videos?|photos?|footage|images?|clips?)\b"),
         rx(r"\bcan you write\b|\byou (?:will )?write\b"),
+        rx(r"\b(?:main|hum|mai)\s+(?:\w+\s+){0,2}bhej\s+(?:dunga|dungi|denge|dege)\b"),
     ],
 ))
 _f(FieldSpec(
@@ -255,6 +258,8 @@ VAGUE: list[Vague] = [
           ["Corporate and formal", "Clean and friendly", "I'll send examples"], 3),
     Vague(rx(r"\b(?:beautiful|attractive|stunning|eye[- ]catching|catchy|unique|creative|nice)\b"), "Style words with no fixed meaning", "Can you share 2–3 examples of designs you like?",
           ["I'll send links", "Pick for me", "Show me options"], 3),
+    Vague(rx(r"\b(?:accha|achha|acha|badhiya|mast|zabardast|ekdum)\b"), "Hinglish praise word, no fixed meaning", "Can you share 2–3 examples you'd call “accha” or “badhiya”?",
+          ["I'll send links", "Show me options"], 3),
     Vague(rx(r"\buser[- ]friendly\b|\beasy to use\b"), "“easy to use” isn't measurable", "Easy to use for whom? Which tasks must be quick?",
           ["First-time users", "Staff who use it daily", "Both"], 2),
     Vague(rx(r"\bviral\b"), "“viral style” has no fixed meaning", "What does “viral style” mean here?",
@@ -298,13 +303,13 @@ CONFLICTS: list[Conflict] = [
         "You mentioned a simple project but also features that take real work. Which matters more: launching simple first, or having all the features?",
     ),
     Conflict(
-        rx(rf"\b(?:asap|urgent(?:ly)?|today|tonight|tomorrow|quickly|fast|in (?:1|2|3|one|two|three) days?|this weekend)\b"),
+        rx(rf"\b(?:asap|urgent(?:ly)?|today|tonight|tomorrow|quickly|fast|in (?:1|2|3|one|two|three) days?|this weekend|kal tak|jaldi)\b"),
         rx(r"\b(?:online store|e-?commerce|crm|marketplace|like zara|like uber|similar to uber|custom software|app similar)\b"),
         "Tight deadline for a large project",
         "This is a big project for such a short time. Would a smaller first version by your date work, with the rest later?",
     ),
     Conflict(
-        rx(r"\b(?:cheap|low budget|small budget|best price|lowest price|affordable|budget[- ]friendly)\b"),
+        rx(r"\b(?:cheap|low budget|small budget|best price|lowest price|affordable|budget[- ]friendly|sasta|budget kam)\b"),
         rx(r"\b(?:premium|luxury|high[- ]end|like zara|like apple)\b"),
         "Low budget with premium expectations",
         "You'd like a premium result at a low price. Which is the priority if we have to choose?",
