@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RedPen: mark up a client request</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Libre+Baskerville:ital,wght@0,700;1,400&family=Lato:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1C1A17;--muted:#5E5850;--paper:#FFFFFF;--tint:#F1EFEA;--line:#DDD8CF;--red:#D6342C;--green:#2E7D4F;--amber:#F2B33D;--amber-ink:#8A5A00;
+  --head:"Bookman Old Style","Libre Baskerville",Georgia,serif;--mono:"Courier Prime","Courier New",monospace;--body:Lato,Calibri,"Segoe UI",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 var(--body)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+button,select,textarea,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+header.top{background:var(--ink);color:#fff}
+header.top .wrap{display:flex;align-items:baseline;gap:18px;flex-wrap:wrap;padding-top:18px;padding-bottom:18px}
+.logo{font:700 34px/1 var(--head);letter-spacing:-.5px}.logo .r{color:var(--red)}
+.tag{color:#CFCAC2;font-weight:700}
+.ai-badge{margin-left:auto;font-size:13px;font-weight:700;color:#CFCAC2;border:1px solid #4a453e;border-radius:999px;padding:4px 10px}
+.ai-badge b{color:#fff}
+
+/* input */
+.intro{padding:28px 0 8px}
+.intro h1{font:700 clamp(26px,3.4vw,38px)/1.1 var(--head);margin:0 0 6px}
+.intro p{margin:0;color:var(--muted);font-weight:700}
+.paste{margin:18px 0 10px;background:var(--tint);border-radius:12px;padding:16px}
+.paste label{font-weight:900;display:block;margin-bottom:8px}
+textarea{width:100%;border:2px solid var(--line);border-radius:10px;padding:14px;background:#fff;font:17px/1.6 var(--mono);resize:vertical}
+textarea:focus{border-color:var(--ink);outline:none}
+#req{min-height:140px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.btn{border:0;border-radius:10px;padding:12px 20px;font-weight:900;min-height:44px}
+.btn-red{background:var(--red);color:#fff}.btn-red:hover{background:#b92a23}
+.btn-ink{background:var(--ink);color:#fff}
+.btn-line{background:#fff;border:2px solid var(--ink)}
+.btn:disabled{opacity:.55;cursor:wait}
+.chip{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;font-weight:700;font-size:14px;min-height:40px}
+.chip:hover{border-color:var(--ink)}
+.small{font-size:13px;color:var(--muted)}
+.err{color:var(--red);font-weight:700}
+
+/* summary */
+#results{display:none;padding-bottom:40px}
+.summary{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,2fr);gap:16px;align-items:stretch;margin:22px 0 16px}
+.meter{background:var(--ink);color:#fff;border-radius:12px;padding:16px 18px}
+.meter .big{font:700 40px/1 var(--head)}
+.meter .bar{height:10px;background:#3b3731;border-radius:99px;margin:10px 0 8px;overflow:hidden}
+.meter .bar i{display:block;height:100%;background:var(--amber);border-radius:99px;transition:width .4s}
+.meter .sub{color:#CFCAC2;font-weight:700;font-size:14px}
+.counts{display:flex;flex-wrap:wrap;gap:10px;align-content:flex-start}
+.count{background:var(--tint);border-radius:12px;padding:12px 14px;flex:1 1 130px}
+.count b{display:block;font:700 26px/1.1 var(--head)}
+.count span{font-weight:700;font-size:14px}
+.c-ok b{color:var(--green)}.c-un b{color:var(--amber-ink)}.c-mi b{color:var(--red)}.c-cf b{color:var(--red)}
+.meta{grid-column:1/-1;display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--muted);font-weight:700}
+
+/* layout */
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:22px;align-items:start}
+@media(max-width:900px){.cols,.summary{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--tint);border-radius:12px;padding:18px}
+h2{font:700 21px/1.2 var(--head);margin:0 0 12px}
+.markup{font:18px/2 var(--mono);white-space:pre-wrap;word-wrap:break-word;background:#fff;border-radius:10px;padding:16px}
+.m{cursor:pointer;border-radius:2px}
+.m.confirmed{text-decoration:underline;text-decoration-color:var(--green);text-decoration-thickness:3px;text-underline-offset:5px}
+.m.unclear{background:var(--amber)}
+.m.conflict{background:var(--amber);text-decoration:underline wavy var(--red);text-decoration-thickness:2px;text-underline-offset:5px}
+.m.flash{outline:3px solid var(--red)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;font-weight:700;margin-top:10px}
+.legend .k{display:inline-block;width:26px;height:12px;vertical-align:middle;margin-right:4px;border-radius:2px}
+.missing-note{margin-top:14px;font:italic 18px/1.5 var(--head);color:var(--red);transform:rotate(-1deg)}
+.hidden-note{margin-top:8px;font-size:13px;color:var(--muted);font-weight:700}
+
+/* tabs */
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tab{border:0;background:#fff;border-radius:8px;padding:10px 14px;font-weight:900;min-height:44px}
+.tab[aria-selected=true]{background:var(--ink);color:#fff}
+.panel[hidden]{display:none}
+
+/* items */
+.group{margin-bottom:16px}
+.group h3{font-size:15px;margin:0 0 8px;font-weight:900;display:flex;align-items:center;gap:8px}
+.dot{width:12px;height:12px;border-radius:50%;display:inline-block}
+.item{background:#fff;border-radius:10px;padding:12px 14px;margin-bottom:8px;border:2px solid transparent}
+.item.flash{border-color:var(--red)}
+.item .top{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}
+.item .lbl{font-weight:900}
+.st{font-size:12px;font-weight:900;text-transform:uppercase;letter-spacing:.5px;margin-right:6px}
+.st.confirmed{color:var(--green)}.st.unclear{color:var(--amber-ink)}.st.missing{color:var(--red)}
+.q{font:15px/1.5 var(--mono);background:var(--tint);padding:2px 6px;border-radius:4px;display:inline-block;margin:6px 6px 0 0;cursor:pointer}
+.q.reply{background:#E3F1E8}
+.note{font-size:14px;color:var(--muted);margin-top:6px}
+.ask{font-size:15px;margin-top:6px;font-weight:700}
+.src{font-size:11px;font-weight:900;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:1px 7px;white-space:nowrap}
+select{border:1.5px solid var(--line);border-radius:8px;padding:6px 8px;background:#fff;font-size:14px;min-height:36px}
+
+/* brief */
+.brief-row{display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr);gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+@media(max-width:600px){.brief-row{grid-template-columns:minmax(0,1fr)}}
+.brief-row label{font-weight:900;font-size:15px}
+.brief-row input{width:100%;border:1.5px solid var(--line);border-radius:8px;padding:10px;background:#fff;font-size:16px}
+.brief-row input::placeholder{color:var(--red);font-style:italic;opacity:1}
+.tbc{font-size:12px;font-weight:900;color:var(--red)}
+.ok{font-size:12px;font-weight:900;color:var(--green)}
+ul.deliv{list-style:none;padding:0;margin:8px 0}
+ul.deliv li{padding:6px 0;font-weight:700}
+.preview{white-space:pre-wrap;background:#fff;border-radius:10px;padding:14px;font-size:15px;border:1.5px solid var(--line);max-height:340px;overflow:auto}
+.qrow{display:flex;gap:10px;align-items:flex-start;background:#fff;border-radius:10px;padding:10px 12px;margin-bottom:8px}
+.qrow input{width:20px;height:20px;margin-top:3px;flex:none}
+footer{border-top:1px solid var(--line);padding:18px 0 30px;color:var(--muted);font-size:13px}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="logo" aria-label="RedPen"><span class="r">Red</span>Pen</div>
+    <div class="tag">Marks up every project request before work begins.</div>
+    <div class="ai-badge" id="aiBadge">Checking AI…</div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="intro">
+    <h1>Paste the client's message. See what's actually agreed.</h1>
+    <p>RedPen never fills gaps with guesses. Every point it marks quotes the client's own words.</p>
+  </section>
+
+  <section class="paste">
+    <label for="req">Client request</label>
+    <textarea id="req" placeholder="e.g. Hi! We need a modern website for our bakery… Need it ASAP." maxlength="6000"></textarea>
+    <div class="row">
+      <button class="btn btn-red" id="go">Mark it up</button>
+      <span class="small">Try a sample:</span>
+      <button class="chip" data-sample="0">Bakery website</button>
+      <button class="chip" data-sample="1">Café logo</button>
+      <button class="chip" data-sample="2">Bike-rental app</button>
+      <button class="chip" data-sample="3">Event poster</button>
+    </div>
+    <div class="row"><span id="status" class="small" role="status" aria-live="polite"></span></div>
+  </section>
+
+  <section id="results" aria-label="Review">
+    <div class="summary">
+      <div class="meter">
+        <div class="big" id="score">0%</div>
+        <div class="bar"><i id="bar" style="width:0"></i></div>
+        <div class="sub" id="scoreSub"></div>
+      </div>
+      <div class="counts">
+        <div class="count c-ok"><b id="nOk">0</b><span>✓ Confirmed</span></div>
+        <div class="count c-un"><b id="nUn">0</b><span>? Unclear</span></div>
+        <div class="count c-mi"><b id="nMi">0</b><span>✗ Missing</span></div>
+        <div class="count c-cf"><b id="nCf">0</b><span>⚡ Conflicts</span></div>
+      </div>
+      <div class="meta"><span id="ptype"></span><span id="aiInfo"></span></div>
+    </div>
+
+    <div class="cols">
+      <div class="card">
+        <h2>The request, marked up</h2>
+        <div class="markup" id="markup"></div>
+        <div class="legend">
+          <span><i class="k" style="border-bottom:3px solid var(--green)"></i>✓ Confirmed</span>
+          <span><i class="k" style="background:var(--amber)"></i>? Unclear</span>
+          <span><i class="k" style="background:var(--amber);border-bottom:3px dotted var(--red)"></i>⚡ Conflict</span>
+        </div>
+        <div class="missing-note" id="missingNote"></div>
+        <div class="hidden-note" id="hiddenNote"></div>
+      </div>
+
+      <div>
+        <div class="tabs" role="tablist">
+          <button class="tab" role="tab" aria-selected="true" data-tab="review">Review</button>
+          <button class="tab" role="tab" aria-selected="false" data-tab="brief">Brief</button>
+          <button class="tab" role="tab" aria-selected="false" data-tab="questions">Questions</button>
+          <button class="tab" role="tab" aria-selected="false" data-tab="reply">Client reply</button>
+        </div>
+
+        <div class="panel card" id="p-review" role="tabpanel"></div>
+
+        <div class="panel card" id="p-brief" role="tabpanel" hidden>
+          <h2>Project brief (draft)</h2>
+          <p class="small">Filled from confirmed details only. Anything else says “To be confirmed”. You can edit every field.</p>
+          <div id="briefRows"></div>
+          <h3 style="margin:16px 0 4px">Deliverables checklist</h3>
+          <ul class="deliv" id="deliv"></ul>
+          <div class="row"><button class="btn btn-ink" id="copyBrief">Copy brief</button><span class="small" id="briefMsg" role="status"></span></div>
+        </div>
+
+        <div class="panel card" id="p-questions" role="tabpanel" hidden>
+          <h2>Questions for the client</h2>
+          <div class="row" style="margin:0 0 12px">
+            <label for="tone" class="small" style="font-weight:900">Send as</label>
+            <select id="tone"><option value="email">Email</option><option value="whatsapp">WhatsApp</option></select>
+          </div>
+          <div id="qList"></div>
+          <h3 style="margin:14px 0 6px">Message preview</h3>
+          <div class="preview" id="qPreview"></div>
+          <div class="row"><button class="btn btn-ink" id="copyQ">Copy message</button><span class="small" id="qMsg" role="status"></span></div>
+        </div>
+
+        <div class="panel card" id="p-reply" role="tabpanel" hidden>
+          <h2>Paste the client's reply</h2>
+          <p class="small">RedPen reads the answer and moves settled points to Confirmed, quoting the reply.</p>
+          <textarea id="replyText" style="min-height:120px" placeholder="e.g. We need 5 pages. Deadline is 20th December. Budget ₹15,000."></textarea>
+          <div class="row"><button class="btn btn-red" id="goReply">Update the brief</button><span class="small" id="replyMsg" role="status"></span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer><div class="wrap">RedPen by Team Pixel · Nothing you paste is stored. Phone numbers and emails are hidden before any AI sees the text.</div></footer>
+
+<script>
+{
+const SAMPLES = [
+  "Hi! We need a modern website for our bakery with online ordering and UPI payments, plus a gallery. Keep it simple. My cousin will send the photos. Need it live ASAP, before Christmas if possible.",
+  "Need a logo for my cafe. Should look aesthetic and minimalist. Can you send some options by tomorrow?",
+  "Hi, looking for a developer to build an app similar to Uber but for local bike rentals. What is your best price?",
+  "Bro need a poster for an event this weekend. Text and details I will send later, just start working on the design."
+];
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ICON = {confirmed:"✓", unclear:"?", missing:"✗"};
+const WORD = {confirmed:"Confirmed", unclear:"Unclear", missing:"Missing"};
+const SRC = {rules:"rule", ai:"AI, quote checked", reply:"from reply", user:"you"};
+let data = null, items = [], edits = {}, skipQ = new Set();
+
+fetch("/api/health").then(r => r.json()).then(h => {
+  $("aiBadge").innerHTML = h.ai ? "AI: <b>on</b> · quotes checked" : "AI: <b>off</b> · rules only";
+}).catch(() => { $("aiBadge").textContent = "Offline"; });
+
+document.querySelectorAll("[data-sample]").forEach(b => b.addEventListener("click", () => {
+  $("req").value = SAMPLES[+b.dataset.sample]; run();
+}));
+$("go").addEventListener("click", run);
+$("req").addEventListener("keydown", e => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) run(); });
+
+async function post(url, body) {
+  const r = await fetch(url, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)});
+  if (!r.ok) throw new Error(r.status === 422 ? "Please paste between 3 and 6000 characters." : "Server error " + r.status);
+  return r.json();
+}
+
+async function run() {
+  const text = $("req").value.trim();
+  if (text.length < 3) { $("status").innerHTML = '<span class="err">Paste a client request first.</span>'; return; }
+  $("go").disabled = true; $("status").textContent = "Reading the request…";
+  try {
+    data = await post("/api/review", {text});
+    items = data.items.map(i => ({...i, removed:false}));
+    edits = {}; skipQ = new Set();
+    $("results").style.display = "block";
+    renderAll();
+    $("status").textContent = "Done. Tap any marked phrase to see why.";
+    $("results").scrollIntoView({behavior:"smooth", block:"start"});
+  } catch (e) {
+    $("status").innerHTML = '<span class="err">' + esc(e.message) + "</span>";
+  } finally { $("go").disabled = false; }
+}
+
+const live = () => items.filter(i => !i.removed);
+const fieldItems = () => live().filter(i => i.kind === "field");
+const isSettled = i => i.status === "confirmed" || (i.kind === "field" && (edits[i.field] || "").trim());
+
+function renderAll() { renderSummary(); renderMarkup(); renderReview(); renderBrief(); renderQuestions(); }
+
+function renderSummary() {
+  const f = fieldItems(), ok = f.filter(isSettled).length;
+  const pct = f.length ? Math.round(100 * ok / f.length) : 0;
+  $("score").textContent = pct + "% ready";
+  $("bar").style.width = pct + "%";
+  const open = f.length - ok;
+  $("scoreSub").textContent = open ? `${open} of ${f.length} key decisions still open` : "All key decisions confirmed";
+  const L = live();
+  $("nOk").textContent = L.filter(i => i.status === "confirmed" && i.kind !== "project").length;
+  $("nUn").textContent = L.filter(i => i.status === "unclear" && i.kind !== "conflict").length;
+  $("nMi").textContent = L.filter(i => i.status === "missing").length;
+  $("nCf").textContent = L.filter(i => i.kind === "conflict" && i.status === "unclear").length;
+  $("ptype").textContent = "Project type: " + data.project_type.label;
+  const a = data.ai;
+  $("aiInfo").textContent = a.used ? `AI suggestions: ${a.kept} kept, ${a.dropped} dropped because their quote wasn't in the request`
+    : a.error && a.error !== "no key" ? "AI unavailable, so this review uses rules only" : "";
+}
+
+function segClass(ids) {
+  let best = null, rank = {conflict:3, unclear:2, confirmed:1};
+  for (const id of ids) {
+    const it = items.find(i => i.id === id);
+    if (!it || it.removed || it.status === "missing" || it.source === "reply") continue;
+    const c = it.kind === "conflict" ? (it.status === "unclear" ? "conflict" : null) : it.status;
+    if (c && (!best || rank[c] > rank[best])) best = c;
+  }
+  return best;
+}
+
+function renderMarkup() {
+  $("markup").innerHTML = data.segments.map(s => {
+    const c = s.cls ? segClass(s.ids) : null;
+    return c ? `<span class="m ${c}" tabindex="0" role="button" data-ids="${esc(s.ids.join(" "))}" title="${esc(WORD[c] || "Conflict")}">${esc(s.text)}</span>` : esc(s.text);
+  }).join("");
+  $("markup").querySelectorAll(".m").forEach(el => {
+    const go = () => focusItem(el.dataset.ids.split(" ")[0]);
+    el.addEventListener("click", go);
+    el.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
+  });
+  const miss = live().filter(i => i.status === "missing" && !(i.kind === "field" && (edits[i.field] || "").trim()));
+  $("missingNote").textContent = miss.length ? "Not in the request: " + miss.map(i => i.label.toLowerCase() + "?").join("  ") : "";
+  const h = data.hidden, n = h.emails + h.phones;
+  $("hiddenNote").textContent = n ? `${n} contact detail${n > 1 ? "s" : ""} hidden before review.` : "";
+}
+
+function focusItem(id) {
+  selectTab("review");
+  const el = document.querySelector(`.item[data-id="${CSS.escape(id)}"]`);
+  if (!el) return;
+  el.scrollIntoView({behavior:"smooth", block:"center"});
+  el.classList.add("flash"); setTimeout(() => el.classList.remove("flash"), 1400);
+}
+
+function flashSpan(id) {
+  document.querySelectorAll(".m").forEach(m => {
+    if (m.dataset.ids.split(" ").includes(id)) { m.classList.add("flash"); setTimeout(() => m.classList.remove("flash"), 1400); }
+  });
+}
+
+function itemCard(i) {
+  const quotes = i.quotes.map(q => `<span class="q ${q.source === "reply" ? "reply" : ""}" data-id="${esc(i.id)}" title="${q.source === "reply" ? "From the client's reply" : "From the request"}">“${esc(q.text)}”</span>`).join(i.kind === "conflict" ? "<span class=small> vs </span>" : "");
+  const ask = i.status !== "confirmed" && i.question ? `<div class="ask">Ask: ${esc(i.question)}</div>` : "";
+  const opts = i.status !== "confirmed" && i.options && i.options.length ? `<div class="note">Options: ${i.options.map(esc).join(" · ")}</div>` : "";
+  return `<div class="item" data-id="${esc(i.id)}">
+    <div class="top"><div><span class="st ${i.status}">${ICON[i.status]} ${WORD[i.status]}</span><span class="lbl">${esc(i.label)}</span></div>
+    <span class="src">${esc(SRC[i.source] || i.source)}</span></div>
+    ${quotes ? `<div>${quotes}</div>` : ""}
+    ${i.note ? `<div class="note">${esc(i.note)}</div>` : ""}${ask}${opts}
+    <div class="row" style="margin-top:8px"><label class="small" for="ov-${esc(i.id)}">Change label</label>
+      <select id="ov-${esc(i.id)}" data-ov="${esc(i.id)}">
+        ${["confirmed","unclear","missing"].map(s => `<option value="${s}" ${s === i.status ? "selected" : ""}>${WORD[s]}</option>`).join("")}
+        <option value="remove">Remove</option>
+      </select></div>
+  </div>`;
+}
+
+function renderReview() {
+  const L = live().filter(i => i.kind !== "field" || i.field !== "features" || i.status !== "confirmed");
+  const conflicts = L.filter(i => i.kind === "conflict" && i.status === "unclear");
+  const groups = [
+    ["⚡ Conflicts", "var(--red)", conflicts],
+    ["? Unclear", "var(--amber)", L.filter(i => i.status === "unclear" && !conflicts.includes(i))],
+    ["✗ Missing", "var(--red)", L.filter(i => i.status === "missing")],
+    ["✓ Confirmed", "var(--green)", L.filter(i => i.status === "confirmed")],
+  ];
+  $("p-review").innerHTML = groups.filter(g => g[2].length).map(([t, c, list]) =>
+    `<div class="group"><h3><span class="dot" style="background:${c}"></span>${t} · ${list.length}</h3>${list.map(itemCard).join("")}</div>`).join("");
+  $("p-review").querySelectorAll("[data-ov]").forEach(sel => sel.addEventListener("change", () => {
+    const it = items.find(i => i.id === sel.dataset.ov);
+    if (sel.value === "remove") it.removed = true; else { it.status = sel.value; it.source = "user"; }
+    renderAll(); focusItem(it.id);
+  }));
+  $("p-review").querySelectorAll(".q").forEach(q => q.addEventListener("click", () => flashSpan(q.dataset.id)));
+}
+
+function fieldValue(i) {
+  if ((edits[i.field] || "").trim()) return edits[i.field];
+  if (i.status !== "confirmed") return "";
+  if (i.field === "features") return live().filter(f => f.kind === "feature" && f.status === "confirmed").map(f => f.label).join(", ");
+  const qs = i.source === "reply" ? i.quotes.filter(q => q.source === "reply") : i.quotes;
+  return qs.map(q => q.text).join("; ");
+}
+
+function renderBrief() {
+  const proj = items.find(i => i.id === "project");
+  const rows = [`<div class="brief-row"><label>Project</label><div><b>${esc(data.project_type.label)}</b>${proj ? ` <span class="small">“${esc(proj.quotes[0].text)}”</span>` : ""}</div></div>`];
+  for (const i of fieldItems()) {
+    const v = fieldValue(i), mine = (edits[i.field] || "").trim();
+    const tag = mine ? '<span class="ok">Added by you</span>' : i.status === "confirmed" ? '<span class="ok">✓ Confirmed</span>' : '<span class="tbc">To be confirmed</span>';
+    rows.push(`<div class="brief-row"><label for="b-${esc(i.field)}">${esc(i.label)} ${tag}</label>
+      <input id="b-${esc(i.field)}" data-field="${esc(i.field)}" value="${esc(v)}" placeholder="To be confirmed"></div>`);
+  }
+  $("briefRows").innerHTML = rows.join("");
+  $("briefRows").querySelectorAll("input").forEach(inp => inp.addEventListener("change", () => {
+    edits[inp.dataset.field] = inp.value; renderAll(); selectTab("brief");
+  }));
+  const del = live().filter(f => f.kind === "feature" && f.status === "confirmed");
+  $("deliv").innerHTML = del.length ? del.map(f => `<li>☐ ${esc(f.label)} <span class="small">“${esc(f.quotes[0].text)}”</span></li>`).join("")
+    : '<li class="tbc">No deliverables confirmed yet. To be confirmed.</li>';
+}
+
+function briefMarkdown() {
+  const lines = [`# Project brief (draft)`, ``, `**Project:** ${data.project_type.label}`];
+  for (const i of fieldItems()) lines.push(`**${i.label}:** ${fieldValue(i) || "To be confirmed"}`);
+  const del = live().filter(f => f.kind === "feature" && f.status === "confirmed");
+  lines.push(``, `## Deliverables`, ...(del.length ? del.map(f => `- [ ] ${f.label}`) : ["- To be confirmed"]));
+  const open = openQuestions();
+  if (open.length) lines.push(``, `## Open questions`, ...open.map((q, n) => `${n + 1}. ${q.text}`));
+  return lines.join("\n");
+}
+
+function openQuestions() {
+  const order = {conflict:0, field:1, vague:2, ai:3};
+  const L = live().filter(i => (i.status === "unclear" || i.status === "missing") && i.question && !(i.kind === "field" && (edits[i.field] || "").trim()));
+  L.sort((a, b) => a.priority - b.priority || (order[a.kind] ?? 9) - (order[b.kind] ?? 9));
+  const seen = new Set(), out = [];
+  for (const i of L) {
+    if (seen.has(i.question)) continue;
+    seen.add(i.question); out.push({id:i.id, text:i.question, options:i.options || []});
+    if (out.length === 8) break;
+  }
+  return out;
+}
+
+function renderQuestions() {
+  const qs = openQuestions();
+  $("qList").innerHTML = qs.length ? qs.map(q => `<label class="qrow"><input type="checkbox" data-q="${esc(q.id)}" ${skipQ.has(q.id) ? "" : "checked"}><span>${esc(q.text)}${q.options.length ? `<br><span class="small">e.g. ${q.options.map(esc).join(" / ")}</span>` : ""}</span></label>`).join("")
+    : '<p class="ok">No open questions. Everything important is confirmed.</p>';
+  $("qList").querySelectorAll("[data-q]").forEach(cb => cb.addEventListener("change", () => {
+    cb.checked ? skipQ.delete(cb.dataset.q) : skipQ.add(cb.dataset.q); renderPreview();
+  }));
+  renderPreview();
+}
+
+function renderPreview() {
+  const qs = openQuestions().filter(q => !skipQ.has(q.id));
+  const wa = $("tone").value === "whatsapp";
+  const list = qs.map((q, n) => `${n + 1}. ${q.text}${q.options.length && !wa ? ` (for example: ${q.options.join(", ")})` : ""}`).join("\n");
+  $("qPreview").textContent = !qs.length ? "No questions selected." : wa
+    ? `Hi! Quick questions before I start so I build exactly what you need 🙂\n\n${list}\n\nThanks!`
+    : `Hi,\n\nThanks for reaching out. Before I start, I'd like to confirm a few details so the result matches what you have in mind:\n\n${list}\n\nOnce I have these, I'll send you a clear plan and timeline.\n\nBest regards`;
+}
+$("tone").addEventListener("change", renderPreview);
+
+async function copy(text, msgEl) {
+  try { await navigator.clipboard.writeText(text); $(msgEl).textContent = "Copied."; }
+  catch { const t = document.createElement("textarea"); t.value = text; document.body.appendChild(t); t.select();
+    try { document.execCommand("copy"); $(msgEl).textContent = "Copied."; } catch { $(msgEl).textContent = "Select the text and copy it manually."; } t.remove(); }
+  setTimeout(() => { $(msgEl).textContent = ""; }, 2500);
+}
+$("copyBrief").addEventListener("click", () => copy(briefMarkdown(), "briefMsg"));
+$("copyQ").addEventListener("click", () => copy($("qPreview").textContent, "qMsg"));
+
+$("goReply").addEventListener("click", async () => {
+  const text = $("replyText").value.trim();
+  if (!data || text.length < 2) { $("replyMsg").innerHTML = '<span class="err">Paste the client\'s reply first.</span>'; return; }
+  $("goReply").disabled = true; $("replyMsg").textContent = "Reading the reply…";
+  try {
+    const r = await post("/api/reply", {text, project_type: data.project_type.key});
+    let n = 0;
+    for (const f of r.fields) {
+      const it = items.find(i => i.id === f.id && !i.removed);
+      if (!it || it.status === "confirmed") continue;
+      it.status = f.status; it.quotes = it.quotes.concat(f.quotes); it.source = "reply";
+      it.note = f.status === "confirmed" ? "Settled by the client's reply." : (f.note || it.note);
+      n++;
+    }
+    for (const f of r.features) {
+      if (items.some(i => i.label === f.label && !i.removed)) continue;
+      items.push({...f, removed:false}); n++;
+    }
+    const feat = items.find(i => i.id === "field-features");
+    if (feat && feat.status !== "confirmed" && items.some(i => i.kind === "feature" && !i.removed)) { feat.status = "confirmed"; feat.source = "reply"; }
+    renderAll(); selectTab("brief");
+    $("replyMsg").textContent = n ? `Updated ${n} point${n > 1 ? "s" : ""} from the reply.` : "The reply didn't settle any open points.";
+  } catch (e) { $("replyMsg").innerHTML = '<span class="err">' + esc(e.message) + "</span>"; }
+  finally { $("goReply").disabled = false; }
+});
+
+function selectTab(name) {
+  document.querySelectorAll(".tab").forEach(t => t.setAttribute("aria-selected", t.dataset.tab === name));
+  document.querySelectorAll(".panel").forEach(p => { p.hidden = p.id !== "p-" + name; });
+}
+document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () => selectTab(t.dataset.tab)));
+}
+</script>
+</body>
+</html>
