@@ -1,0 +1,108 @@
+[
+ {
+  "id": "P1",
+  "type": "website",
+  "reply": "We need 5 pages: home, menu, order, gallery and contact. Deadline is 20th December. Budget is ₹15,000. We already have a domain.",
+  "expect": {
+   "pages": "confirmed",
+   "deadline": "confirmed",
+   "budget": "confirmed",
+   "domain_hosting": "confirmed"
+  }
+ },
+ {
+  "id": "P2",
+  "type": "design",
+  "reply": "Please send 3 options, square for Instagram. Our brand colours are green and cream. Budget ₹4,000.",
+  "expect": {
+   "options_count": "confirmed",
+   "format_size": "confirmed",
+   "brand_assets": "confirmed",
+   "budget": "confirmed"
+  }
+ },
+ {
+  "id": "P3",
+  "type": "app",
+  "reply": "Android first. We need an admin panel and Razorpay payments. Budget ₹1,50,000, launch by 31st March.",
+  "expect": {
+   "platform": "confirmed",
+   "admin_panel": "confirmed",
+   "integrations": "confirmed",
+   "budget": "confirmed",
+   "deadline": "confirmed"
+  }
+ },
+ {
+  "id": "P4",
+  "type": "website",
+  "reply": "Theek hai, 3 pages chahiye. Budget ₹8,000. Photos main bhej dunga.",
+  "expect": {
+   "pages": "confirmed",
+   "budget": "confirmed",
+   "content_owner": "confirmed"
+  }
+ },
+ {
+  "id": "P5",
+  "type": "video",
+  "reply": "Each short should be around 30 seconds, vertical 9:16 for YouTube Shorts. Need all 10 by 15th January.",
+  "expect": {
+   "video_length": "confirmed",
+   "video_platform": "confirmed",
+   "deadline": "confirmed"
+  }
+ },
+ {
+  "id": "P6",
+  "type": "content",
+  "reply": "Audience is students. Each article 1000 words, casual tone. ₹1,500 per article.",
+  "expect": {
+   "audience": "confirmed",
+   "length": "confirmed",
+   "tone": "confirmed",
+   "budget": "confirmed"
+  }
+ },
+ {
+  "id": "P7",
+  "type": "website",
+  "reply": "Maybe 4 or 5 pages, not sure yet. Budget around 20k. ASAP please.",
+  "expect": {
+   "pages": "unclear",
+   "budget": "unclear",
+   "deadline": "unclear"
+  }
+ },
+ {
+  "id": "P8",
+  "type": "design",
+  "reply": "A4 size for print. We will send the text by Friday. Two revisions are fine.",
+  "expect": {
+   "format_size": "confirmed",
+   "content_owner": "confirmed",
+   "revisions": "confirmed"
+  }
+ },
+ {
+  "id": "P9",
+  "type": "app",
+  "reply": "Both Android and iOS. No admin panel needed for now. Deadline 1st February.",
+  "expect": {
+   "platform": "confirmed",
+   "deadline": "confirmed",
+   "admin_panel": "confirmed"
+  }
+ },
+ {
+  "id": "P10",
+  "type": "content",
+  "reply": "Write for small business owners, friendly tone, 5 posts a week. SEO not needed.",
+  "expect": {
+   "audience": "confirmed",
+   "tone": "confirmed",
+   "length": "confirmed",
+   "seo": "confirmed"
+  }
+ }
+]

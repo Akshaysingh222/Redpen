@@ -511,6 +511,10 @@ body.client nav.tabs,body.client .tag{display:none}
       <p class="setnote">Includes your interview requests. A high score here shows consistency, not accuracy on new requests.</p>
       <div class="bigs" id="bigBuilt"></div>
 
+      <h2>Client replies</h2>
+      <p class="setnote">10 client replies, labelled before testing: does each reply settle the right open decisions?</p>
+      <div class="bigs" id="bigReply"></div>
+
       <h2>Every request, every check</h2>
       <div class="cases" id="cases"></div>
     </article>
@@ -785,7 +789,7 @@ function renderLetter(animate) {
   $("missingLine").innerHTML = miss.length ? `<span class="lab">Not in the request</span>${miss.map((i, c) => `<span class="chip" style="--c:${c}"><i>${nums[i.id]}</i>${esc(i.label)}</span>`).join("")}` : "";
   const a = data.ai, h = data.hidden, n = h.emails + h.phones, bits = [];
   if (aiPending) bits.push("AI is reading it for more…");
-  else if (a.used) bits.push(`AI kept ${a.kept}, dropped ${a.dropped} (quote not in the message)`);
+  else if (a.used) bits.push(!a.kept && !a.dropped ? "AI found nothing extra" : `AI added ${a.kept}` + (a.dropped ? `, dropped ${a.dropped} whose quote wasn't in the message` : ""));
   else if (a.error && a.error !== "no key") bits.push("AI unavailable, so rules only");
   if (n) bits.push(`${n} contact detail${n > 1 ? "s" : ""} hidden`);
   $("meta").textContent = bits.join(" · ");
@@ -1047,6 +1051,8 @@ async function loadResults() {
   $("resAbout").textContent = "Every number here is computed by code each time the server starts. Rules only, no AI, so it's repeatable.";
   $("bigHeld").innerHTML = bigs(results.held_out);
   $("bigBuilt").innerHTML = bigs(results.built);
+  const rp = results.replies;
+  if (rp) $("bigReply").innerHTML = `<div class="big"><b>${pc(rp.passed, rp.total)}%</b><span>${rp.passed} of ${rp.total} decisions settled correctly</span></div><div class="big"><b>${rp.conversations}</b><span>client replies</span></div>`;
   $("barsHeld").innerHTML = Object.entries(results.held_out.by_kind).map(([k, v]) =>
     `<div class="bar"><span>${KIND[k] || k}</span><span class="track" role="img" aria-label="${v.passed} of ${v.total}"><i style="width:${pc(v.passed, v.total)}%"></i></span><span class="v">${v.passed}/${v.total}</span></div>`).join("");
   $("cases").innerHTML = results.cases.map(c => `<details class="case">

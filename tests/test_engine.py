@@ -158,6 +158,12 @@ def test_hinglish_request():
     assert by_id(r, "field-budget")["status"] == "unclear"
 
 
+def test_reply_loop_meets_round1_target():
+    from redpen.evaluate import reply_results
+    r = reply_results()
+    assert r["passed"] / r["total"] >= 0.9   # Round 1 target: 90%+ fields updated correctly
+
+
 def test_testset_quotes_exact_and_no_false_alarms():
     from redpen.evaluate import results
     r = results()

@@ -80,4 +80,4 @@ def whatsapp_chat(body: ChatIn) -> dict:
 @app.get("/api/results")
 def results() -> dict:
     """Live accuracy numbers on the hand-labelled test set."""
-    return evaluate.results()
+    return {**evaluate.results(), "replies": evaluate.reply_results()}

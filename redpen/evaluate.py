@@ -87,3 +87,20 @@ def results() -> dict:
         "built": _summary([c for c in cases if c["set"] == "built"]),
         "held_out": _summary([c for c in cases if c["set"] == "held_out"]),
     }
+
+
+REPLYSET = Path(__file__).with_name("replyset.json")
+
+
+@lru_cache(maxsize=1)
+def reply_results() -> dict:
+    """Client-reply loop: does a reply settle the right open decisions?"""
+    from .engine import analyse_reply
+    cases = []
+    for c in json.loads(REPLYSET.read_text(encoding="utf-8")):
+        got = {f["field"]: f["status"] for f in analyse_reply(c["reply"], c["type"])["fields"]}
+        checks = [{"field": k, "expected": v, "got": got.get(k, "missing"), "ok": got.get(k, "missing") == v} for k, v in c["expect"].items()]
+        cases.append({"id": c["id"], "reply": c["reply"], "checks": checks})
+    passed = sum(ch["ok"] for c in cases for ch in c["checks"])
+    total = sum(len(c["checks"]) for c in cases)
+    return {"conversations": len(cases), "passed": passed, "total": total, "cases": cases}
