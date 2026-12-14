@@ -10,7 +10,11 @@ Live: https://redpen-mauve.vercel.app
 
 ## Try it in one minute
 
-1. Open the live site and tap a sample request on the right.
+Fastest: open the live site and tap **▶ Watch it run (2 min)**. It plays the whole journey in 8 steps, with Pause, Next and Stop.
+
+Or by hand:
+
+1. Open the live site and tap a sample request on the right. The last one, *Salon owner (hard case)*, shows what the AI adds.
 2. Click a marked phrase to see its note. Change a label, or select any words to mark them yourself.
 3. Under **Client reply**, tap **Use a sample reply**, then **Update the brief**. Watch the grade rise.
 4. Tap **Ask client to approve**, open the link in another tab, type a name and tap **Approve**. Open the link it gives back: the brief is stamped *Approved*.
@@ -44,12 +48,17 @@ Live: https://redpen-mauve.vercel.app
 **Learns from your corrections**
 - Remove a vague-word note and RedPen offers to **stop flagging that word** in future reviews.
 - Select words in the message to mark them Unclear or Confirmed yourself. RedPen offers to **always flag** those words.
+- **Insights**: what your clients leave out most, their vaguest words, and what you correct most. RedPen suggests rules (e.g. "you removed 'modern' 3 times: stop flagging it?") with a preview of how many flags that removes across your past reviews. A one-tap "first reply" message asks the things clients usually forget.
 - **My rules**: your own checklist items, vague words, and words you never want flagged, with undo. These are kept in your browser.
 
 **Reliability**
 - A refresh reopens the review you were working on.
 - Double clicks don't send twice. Errors are explained in plain words with a way to retry, and slow requests time out cleanly.
 - If the AI fails, RedPen carries on with rules only. Broken links show a message instead of a blank page.
+
+**Demo and developers**
+- **Watch it run**: a guided demo that drives the real app, from client message to approved brief.
+- **API**: every feature is an HTTP endpoint (see below and the How it works page), so other tools and AI assistants can use RedPen.
 
 ## How it works
 
@@ -115,10 +124,10 @@ Open http://localhost:8000.
 
 ```bash
 pip install pytest
-python -m pytest -q                         # 37 unit tests
+python -m pytest -q                         # 39 unit tests
 pip install playwright && playwright install chromium
 uvicorn app:app &                           # in another terminal on Windows
-python tests/e2e/journeys.py http://localhost:8000   # 24 end-to-end checks
+python tests/e2e/journeys.py http://localhost:8000   # 26 end-to-end checks
 ```
 
 - **Unit tests** check:
@@ -131,7 +140,7 @@ python tests/e2e/journeys.py http://localhost:8000   # 24 end-to-end checks
   - Empty input, a sample request, refresh restore, type switch.
   - Learn-from-correction, select-to-mark, client reply.
   - The full approval round trip, broken links, iPhone zip import, screenshot and voice note.
-  - Double click, My rules undo, the results page, and no JavaScript errors.
+  - Double click, My rules undo, the results page, Insights, the full Watch it run demo, and no JavaScript errors.
 
 The voice-note and screenshot journeys use a stand-in for Gemini when run offline; on the live site they use Gemini.
 
@@ -139,13 +148,17 @@ The voice-note and screenshot journeys use a stand-in for Gemini when run offlin
 
 | Set | Checks right | Quotes exact | False alarms |
 |---|---|---|---|
-| **New requests** (15, written and labelled after Round 2, rules not tuned on them), rules only | 88 / 108 (81%) | 86 / 86 | 0 |
-| **New requests, AI on** (same 15, live with Gemini) | 92 / 108 (85%) | 99 / 99 | 0 |
+| **New requests** (15, written and labelled after Round 2, rules not tuned on them), rules only | 88 / 108 (81%, 95% range 73–88%) | 86 / 86 | 0 |
+| **New requests, AI on** (same 15, live with Gemini) | 92 / 108 (85%, 95% range 77–91%) | 99 / 99 | 0 |
 | Tester messages (10, collected by Akshay; used to build the feedback checklist) | 50 / 51 | 39 / 39 | 0 |
 | Used while building (36 requests: 12 from interviews, plus the Round 2 held-out set) | 284 / 296 | 226 / 226 | 0 |
 | Client replies (10 replies, 36 decisions) | 33 / 36 (92%) | | |
 
 On new requests the rules still miss some things. For example, "homeowners" is not read as an audience, "Budget flexible" is not flagged, and two requests get the wrong project type (the new dropdown lets you fix that). With the AI on, Gemini filled 32 points the rules missed and none of its quotes had to be dropped. The **Run with AI on** button on the Results page reruns this live.
+
+**Privacy leak test** (`evaluate.privacy_results`, also on the Results page and in the unit tests): 8 kinds of personal detail (email, mobile, landline, UPI ID, PAN, Aadhaar, card, bank account) are each planted in 3 requests, and every prompt that would go to the AI is searched for them. Result: **0 leaks in 24 prompts**. Its first run found a real leak, a UPI ID at the end of a sentence, which was fixed.
+
+**Hard case**: on the *Salon owner* sample, rules alone find neither the deadline nor the budget. With the AI on, both are marked Unclear with exact quotes ("before the wedding season rush", "around what a phone costs"), and the booking feature is found.
 
 **Screenshot reading** was tested live on 6 WhatsApp-style chat screenshots made from the new requests (one in Hinglish): 132 of 132 words were read exactly, the client was named correctly in all 6, and each took about 3 seconds.
 
@@ -160,7 +173,7 @@ On new requests the rules still miss some things. For example, "homeowners" is n
 
 ## Privacy and responsible design
 
-- Phone numbers and email addresses are replaced before any AI sees the text. Voice notes and screenshots are sent to Gemini only when you choose to upload them.
+- Phone numbers, emails, UPI IDs, PAN, Aadhaar, card and bank details are replaced before any AI sees the text, and a leak test checks it. Voice notes and screenshots are sent to Gemini only when you choose to upload them.
 - Nothing is stored on a server: there is no database and no accounts.
 - The AI can only propose. Code decides, and nothing is labelled without a verified quote. AI transcripts are always shown to you to check first.
 - An approval is a record of who tapped Approve and when. It is not a legal e-signature.
