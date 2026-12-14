@@ -1,5 +1,5 @@
 {
- "about": "Hand-labelled test set. 'Built with' (16) and 'Round 2 held-out' (20) requests were used while improving the rules after Round 2, so they show consistency. 'Tester messages' (10) are mid-project client messages provided by Akshay from his testers, also used to build the approval rules. 'Fresh' requests (15 after Round 2, 20 more on the final day) were written and labelled before RedPen was run on them, and the rules were not changed afterwards: this is the honest score on new requests.",
+ "about": "Hand-labelled test set. 'Built with' (16) and 'Round 2 held-out' (20) requests were used while improving the rules after Round 2, so they show consistency. 'Tester messages' (10) are mid-project client messages provided by Akshay from his testers, also used to build the approval rules. 'Fresh' requests (15 after Round 2, 20 more on the final day) were written and labelled before RedPen was run on them, and the rules were not changed afterwards: this is the honest score on new requests. 'Final' (12) requests were written and labelled at the very end, after every rule and prompt change, and committed before RedPen ran on them: the cleanest measure of all.",
  "cases": [
   {
    "id": "R1",
@@ -1509,6 +1509,222 @@
     "Admin panel"
    ],
    "set": "fresh",
+   "clean": true
+  },
+  {
+   "id": "N36",
+   "source": "Final held-out test (written and labelled before running, after all changes)",
+   "text": "Need a website for my dental clinic, 6 pages, appointment booking and WhatsApp chat button. Should feel fresh and trustworthy. Budget ₹30,000, live by 28th February. We'll give the photos.",
+   "type": "website",
+   "fields": {
+    "pages": "confirmed",
+    "budget": "confirmed",
+    "deadline": "confirmed",
+    "content_owner": "confirmed"
+   },
+   "vague": [
+    "fresh",
+    "trustworthy"
+   ],
+   "conflicts": 0,
+   "features": [
+    "Booking"
+   ],
+   "set": "final"
+  },
+  {
+   "id": "N37",
+   "source": "Final held-out test (written and labelled before running, after all changes)",
+   "text": "Logo for my organic tea brand, earthy vibe, something like Starbucks but desi. 3 concepts. Budget 5000. Need in 4 days.",
+   "type": "design",
+   "fields": {
+    "options_count": "confirmed",
+    "budget": "confirmed",
+    "deadline": "confirmed",
+    "format_size": "missing"
+   },
+   "vague": [
+    "earthy",
+    "like Starbucks"
+   ],
+   "conflicts": 0,
+   "features": [
+    "Logo"
+   ],
+   "set": "final"
+  },
+  {
+   "id": "N38",
+   "source": "Final held-out test (written and labelled before running, after all changes)",
+   "text": "Make a 5 minute documentary-style video about our NGO with interviews and animation. We have only ₹3,000 and need it by tomorrow.",
+   "type": "video",
+   "fields": {
+    "video_length": "confirmed",
+    "budget": "confirmed",
+    "deadline": "confirmed"
+   },
+   "vague": [],
+   "conflicts": 1,
+   "features": [],
+   "set": "final"
+  },
+  {
+   "id": "N39",
+   "source": "Final held-out test (written and labelled before running, after all changes)",
+   "text": "Write a product description for 20 skincare items on our Shopify store, luxurious tone, 80 words each. Budget ₹4,000. By next Friday.",
+   "type": "content",
+   "fields": {
+    "length": "confirmed",
+    "budget": "confirmed",
+    "deadline": "confirmed"
+   },
+   "vague": [
+    "luxurious"
+   ],
+   "conflicts": 0,
+   "features": [],
+   "set": "final"
+  },
+  {
+   "id": "N40",
+   "source": "Final held-out test (written and labelled before running, after all changes)",
+   "text": "Hi, need a 4 page website for my bakery. Budget ₹10,000.\nAlso add online ordering.\nSorry, budget is now ₹8,000 only. Need it by 10th March.",
+   "type": "website",
+   "fields": {
+    "pages": "confirmed",
+    "deadline": "confirmed",
+    "budget": "unclear"
+   },
+   "vague": [],
+   "conflicts": 1,
+   "features": [
+    "Online ordering"
+   ],
+   "set": "final"
+  },
+  {
+   "id": "N41",
+   "source": "Final held-out test (written and labelled before running, after all changes)",
+   "text": "Checked the logo. The colours look good, but the font feels too heavy. Can you try a lighter one and share by Monday?",
+   "type": "approval",
+   "fields": {
+    "approved_scope": "confirmed",
+    "changes": "confirmed",
+    "deadline": "confirmed"
+   },
+   "vague": [],
+   "conflicts": 0,
+   "features": [],
+   "set": "final",
+   "clean": true
+  },
+  {
+   "id": "N42",
+   "source": "Final held-out test (written and labelled before running, after all changes)",
+   "text": "Need a web app for our hostel to track room allotment and fee payments, with an admin login for the warden. Budget ₹60,000, deliver by 30th April.",
+   "type": "app",
+   "fields": {
+    "platform": "confirmed",
+    "admin_panel": "confirmed",
+    "budget": "confirmed",
+    "deadline": "confirmed"
+   },
+   "vague": [],
+   "conflicts": 0,
+   "features": [
+    "Payments",
+    "Tracking"
+   ],
+   "set": "final",
+   "clean": true
+  },
+  {
+   "id": "N43",
+   "source": "Final held-out test (written and labelled before running, after all changes)",
+   "text": "Shaadi ka highlight video chahiye, 3-4 minute ka, filmy feel ke saath. Footage hamare paas hai. Budget 15k.",
+   "type": "video",
+   "fields": {
+    "video_length": "unclear",
+    "content_owner": "confirmed",
+    "budget": "confirmed",
+    "deadline": "missing"
+   },
+   "vague": [
+    "filmy"
+   ],
+   "conflicts": 0,
+   "features": [],
+   "set": "final"
+  },
+  {
+   "id": "N44",
+   "source": "Final held-out test (written and labelled before running, after all changes)",
+   "text": "Go ahead and build the site, we'll finalize the menu items and prices later. 5 pages. Budget ₹18,000. Live by 1st April.",
+   "type": "website",
+   "fields": {
+    "pages": "confirmed",
+    "budget": "confirmed",
+    "deadline": "confirmed"
+   },
+   "vague": [],
+   "conflicts": 1,
+   "features": [],
+   "set": "final"
+  },
+  {
+   "id": "N45",
+   "source": "Final held-out test (written and labelled before running, after all changes)",
+   "text": "Write 3 blog posts of 800 words on home gardening for beginners. Friendly tone. ₹600 per post. Deadline 25th January.",
+   "type": "content",
+   "fields": {
+    "length": "confirmed",
+    "audience": "confirmed",
+    "tone": "confirmed",
+    "budget": "confirmed",
+    "deadline": "confirmed"
+   },
+   "vague": [],
+   "conflicts": 0,
+   "features": [],
+   "set": "final",
+   "clean": true
+  },
+  {
+   "id": "N46",
+   "source": "Final held-out test (written and labelled before running, after all changes)",
+   "text": "Poster for our college fest, A3 size, colourful and eye-catching. Content in the attached doc. Need it sometime next week. Budget 1500.",
+   "type": "design",
+   "fields": {
+    "format_size": "confirmed",
+    "content_owner": "confirmed",
+    "budget": "confirmed",
+    "deadline": "unclear"
+   },
+   "vague": [
+    "colourful",
+    "eye-catching"
+   ],
+   "conflicts": 0,
+   "features": [
+    "Poster"
+   ],
+   "set": "final"
+  },
+  {
+   "id": "N47",
+   "source": "Final held-out test (written and labelled before running, after all changes)",
+   "text": "Please convert my Word resume into a 2 page PDF CV with my photo. I will share the file. ₹700, by Wednesday.",
+   "type": "design",
+   "fields": {
+    "format_size": "confirmed",
+    "content_owner": "confirmed",
+    "budget": "confirmed",
+    "deadline": "confirmed"
+   },
+   "vague": [],
+   "conflicts": 0,
+   "features": [],
+   "set": "final",
    "clean": true
   }
  ]
