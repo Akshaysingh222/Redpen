@@ -1,6 +1,7 @@
 """RedPen web app (FastAPI). Vercel runs the `app` object in this file."""
 
 import base64
+import json
 import binascii
 from pathlib import Path
 
@@ -154,7 +155,8 @@ def transcribe(body: MediaIn) -> dict:
 @app.get("/api/results")
 def results() -> dict:
     """Live accuracy numbers on the hand-labelled test set (rules only)."""
-    return {**evaluate.results(), "replies": evaluate.reply_results(), "privacy": evaluate.privacy_results()}
+    measured = json.loads((Path(__file__).parent / "redpen" / "ai_measured.json").read_text(encoding="utf-8"))
+    return {**evaluate.results(), "replies": evaluate.reply_results(), "privacy": evaluate.privacy_results(), "ai_measured": measured}
 
 
 @app.post("/api/score")

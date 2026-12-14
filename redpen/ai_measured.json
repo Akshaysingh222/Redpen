@@ -1,0 +1,6 @@
+{
+ "about": "Measured on the live deployment (redpen-mauve.vercel.app) with gemini-flash-latest on 14 Dec 2026, 7:47 PM IST, using the 'Run with AI on' button. Rerun it any time.",
+ "at": 1797257820185,
+ "final": {"passed": 77, "total": 82, "flags": 3, "clean": 4, "quotes": 88, "exact": 88, "failed": 0, "pr": 11, "pn": 14, "rr": 13, "rn": 16},
+ "fresh": {"passed": 226, "total": 253, "flags": 6, "clean": 12, "quotes": 252, "exact": 252, "failed": 0, "pr": 34, "pn": 43, "rr": 52, "rn": 64}
+}

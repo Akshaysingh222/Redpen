@@ -617,15 +617,17 @@ pre.api{background:#1C1A17;color:#F3EBDD;border-radius:6px;padding:12px 14px;fon
       <p class="setnote">12 requests written and labelled at the very end, after every rule and AI-prompt change, and committed before RedPen ran on them.</p>
       <div class="bigs" id="bigFinal"></div>
 
-      <h2>On brand-new requests</h2>
-      <p class="setnote">35 requests (15 written after Round 2, 20 more on the final day), each labelled before RedPen ever ran on it; the labels are in the commit history before the results. The rules were not changed after seeing these results. <b>Precision</b> = flags that were real problems (few false alarms). <b>Recall</b> = problems caught (few misses).</p>
-      <div class="bigs" id="bigFresh"></div>
-      <div class="bars" id="barsFresh"></div>
+      <h2>Rules only vs AI on</h2>
       <div class="aiRun">
         <p class="setnote" id="aiRunNote">Run the final set and the new requests (47) with the AI on, to compare. Takes about a minute; uses this server's Gemini key.</p>
         <div class="btnrow" style="margin-top:0"><button class="btn" id="aiRunBtn">Run with AI on</button><span class="done" id="aiRunMsg" role="status"></span></div>
         <div class="runbar" id="aiRunBar" hidden><i></i></div>
         <div class="cmp" id="aiCmp" hidden></div>
+
+      <h2>On brand-new requests</h2>
+      <p class="setnote">35 requests (15 written after Round 2, 20 more on the final day), each labelled before RedPen ever ran on it; the labels are in the commit history before the results. The rules were not changed after seeing these results. <b>Precision</b> = flags that were real problems (few false alarms). <b>Recall</b> = problems caught (few misses).</p>
+      <div class="bigs" id="bigFresh"></div>
+      <div class="bars" id="barsFresh"></div>
       </div>
 
       <h2>Tester messages</h2>
@@ -1576,19 +1578,20 @@ async function loadResults() {
     <table><thead><tr><th>Check</th><th>Expected</th><th>RedPen</th><th class="r">Result</th></tr></thead><tbody>
     ${c.checks.map(x => `<tr><td>${esc(x.label)}</td><td>${esc(x.expected)}</td><td>${esc(x.got)}</td><td class="r">${x.ok ? '<span class="okx">✓ right</span>' : '<span class="nox">✗ miss</span>'}</td></tr>`).join("")}
     </tbody></table></details>`).join("");
-  const last = store.get("redpen.airun4", null); if (last && last.fresh) showAiRun(last);
+  const last = store.get("redpen.airun4", null);
+  if (last && last.fresh) showAiRun(last); else if (results.ai_measured) showAiRun(results.ai_measured, results.ai_measured.about);
 }
 function wilson(k, n) {
   if (!n) return [0, 0];
   const z = 1.96, p = k / n, d = 1 + z * z / n, c = (p + z * z / (2 * n)) / d, h = z * Math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / d;
   return [Math.round(100 * Math.max(0, c - h)), Math.round(100 * Math.min(1, c + h))];
 }
-function showAiRun(all) {
+function showAiRun(all, about) {
   const row = (name, off, r) => !r || !r.total ? "" : `<div class="big"><b>${pc(off.checks_passed, off.checks_total)}%</b><span>${name}, AI off: ${off.checks_passed} of ${off.checks_total} checks · precision ${pc(...off.precision)}% · recall ${pc(...off.recall)}% · ${off.false_alarms} false alarms</span></div>
     <div class="big"><b class="ok">${pc(r.passed, r.total)}%</b><span>${name}, AI on: ${r.passed} of ${r.total} checks (95% range ${wilson(r.passed, r.total).join("–")}%) · precision ${pc(r.pr, r.pn)}% · recall ${pc(r.rr, r.rn)}% · ${r.flags} false alarms on ${r.clean} clear requests · ${r.exact} of ${r.quotes} quotes exact${r.failed ? ` · ${r.failed} fell back to rules` : ""}</span></div>`;
   $("aiCmp").innerHTML = row("Final set", results.final, all.final) + row("New requests", results.fresh, all.fresh);
   $("aiCmp").hidden = false;
-  $("aiRunNote").textContent = `Last AI run: ${new Date(all.at).toLocaleString()}. AI suggestions only count if their quote is really in the message.`;
+  $("aiRunNote").textContent = (about || `Last AI run in this browser: ${new Date(all.at).toLocaleString()}.`) + " AI suggestions only count if their quote is really in the message.";
 }
 $("aiRunBtn").addEventListener("click", async () => {
   if (!results || $("aiRunBtn").disabled) return;
