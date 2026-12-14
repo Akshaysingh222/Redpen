@@ -69,6 +69,14 @@ def _softened(text: str, span: tuple[int, int]) -> tuple[int, int] | None:
 # detection steps
 # --------------------------------------------------------------------------
 
+def _nice(label: str) -> str:
+    """'admin_panel' -> 'Admin panel'; leaves normal labels alone."""
+    if "_" in label or label == label.lower():
+        label = label.replace("_", " ").strip()
+        return label[:1].upper() + label[1:]
+    return label
+
+
 def detect_type(text: str) -> tuple[str, tuple[int, int] | None]:
     order = ["design", "video", "content", "app", "website", "approval"]  # ties go to new-project types
     best, best_score, best_span = "general", 0, None
@@ -264,13 +272,13 @@ def merge_ai(text: str, proposals: dict, items: list[dict]) -> tuple[list[dict],
             continue
         added.append({
             "id": f"ai-{n}", "kind": "ai", "field": None, "status": status,
-            "label": str(p.get("label", "AI finding"))[:80],
+            "label": _nice(str(p.get("label", "AI finding")))[:80],
             "quotes": [_quote(text, *span)], "note": "",
             "question": (str(p.get("question") or "")[:200] or None) if status == "unclear" else None,
             "options": [], "priority": 2, "source": "ai",
         })
     for n, m in enumerate(proposals.get("missing", [])[:4]):
-        label = str(m.get("label", "")).strip()[:80]
+        label = _nice(str(m.get("label", "")).strip())[:80]
         words = {w for w in re.findall(r"[a-z]{4,}", label.lower())}
         if not label or any(w in known for w in words):
             continue

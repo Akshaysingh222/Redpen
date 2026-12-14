@@ -65,13 +65,19 @@ def _post(model: str, key: str, body: dict, timeout: float) -> dict:
         return json.loads(resp.read().decode("utf-8"))
 
 
+def request_body(text: str) -> dict:
+    """Exactly what is sent to Gemini for a review (used by the privacy leak test too)."""
+    config = {"responseMimeType": "application/json", "temperature": 0.1,
+              "thinkingConfig": {"thinkingLevel": "low"}}
+    return {"contents": [{"role": "user", "parts": [{"text": PROMPT.replace("{text}", text)}]}],
+            "generationConfig": config}
+
+
 def _call(model: str, key: str, text: str, timeout: float) -> dict:
     """Ask for low thinking: RedPen's task is simple and speed matters.
     If a model rejects that setting (HTTP 400), retry once without it."""
-    config = {"responseMimeType": "application/json", "temperature": 0.1,
-              "thinkingConfig": {"thinkingLevel": "low"}}
-    body = {"contents": [{"role": "user", "parts": [{"text": PROMPT.replace("{text}", text)}]}],
-            "generationConfig": config}
+    body = request_body(text)
+    config = body["generationConfig"]
     try:
         payload = _post(model, key, body, timeout)
     except urllib.error.HTTPError as e:

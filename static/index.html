@@ -299,6 +299,22 @@ body.client nav.tabs,body.client .tag{display:none}
 .apv input,.apv textarea{width:100%;max-width:520px;border:1.5px solid #D9D3C7;border-radius:6px;padding:10px 12px;background:#fff;font:400 16px/1.4 var(--ui)}
 .runbar{height:10px;background:#EDE8DE;border-radius:99px;overflow:hidden;margin-top:8px}.runbar i{display:block;height:100%;width:0;background:#5B3FA6;transition:width .3s}
 .cmp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:10px}
+.ins-table{width:100%;border-collapse:collapse;margin-top:6px}
+.ins-table td{padding:6px 8px;border-bottom:1px solid #E5DFD3;font:400 15px/1.5 var(--ui);vertical-align:middle}
+.ins-table td.n{text-align:right;font-weight:700;white-space:nowrap;width:1%}
+.ins-table .meter{display:inline-block;height:10px;border-radius:99px;background:var(--redpen);vertical-align:middle;margin-right:8px;opacity:.75}
+.suggest{border:2px dashed #B9AE6A;background:#FFFBE0;border-radius:6px;padding:12px 14px;margin:10px 0;font:400 15px/1.5 var(--ui)}
+.suggest b{font-weight:700}.suggest .btnrow{margin-top:8px}
+.demobar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;width:min(760px,96vw);background:#1C1A17;color:#fff;border-radius:12px;padding:12px 14px;box-shadow:0 14px 40px #000a;display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center;animation:rise .3s ease-out both}
+.demobar[hidden]{display:none}
+.demo-step{grid-column:1/-1;font:700 11px/1 var(--type);letter-spacing:1.5px;color:#F2B33D}
+.demo-text{font:500 15px/1.45 var(--ui)}
+.demo-btns{display:flex;gap:6px}
+.demo-btns button{border:0;border-radius:6px;font:700 13px/1 var(--ui);padding:9px 12px;min-height:36px;background:#fff;color:var(--ink)}
+.demo-btns button.no{background:transparent;color:#C9D5DB;text-decoration:underline}
+.demo-hi{outline:4px solid #F2B33D!important;outline-offset:4px;border-radius:6px;transition:outline-color .3s}
+@media (max-width:640px){.demobar{grid-template-columns:1fr}.demo-btns{justify-content:flex-end}}
+pre.api{background:#1C1A17;color:#F3EBDD;border-radius:6px;padding:12px 14px;font:400 13px/1.6 var(--type);overflow-x:auto;white-space:pre}
 .foot{margin-top:46px;color:#9FB0B8;font-size:13px;text-align:center}
 .foot b{color:#C9D5DB}
 #after{display:none}
@@ -312,6 +328,7 @@ body.client nav.tabs,body.client .tag{display:none}
     <nav class="tabs" aria-label="Pages">
       <a href="#" data-view="desk" style="--r:-2deg" >Mark up</a>
       <a href="#rules" data-view="rules" style="--r:1.5deg" >My rules</a>
+      <a href="#insights" data-view="insights" style="--r:-1.2deg" >Insights</a>
       <a href="#how" data-view="how" style="--r:-1deg" >How it works</a>
       <a href="#results" data-view="results" style="--r:2deg" >Test results</a>
     </nav>
@@ -378,13 +395,15 @@ body.client nav.tabs,body.client .tag{display:none}
 
       <aside class="margin" aria-label="Margin">
         <div class="guide" id="guide">
-          <b>Judges: try this in one minute</b>
+          <button class="btn" id="demoBtn" style="margin-bottom:10px">▶ Watch it run (2 min)</button><br>
+          <b>Or try it yourself in one minute</b>
           <ol>
             <li>Open a sample request.</li>
             <li>Click a marked phrase to see its note.</li>
             <li>Change a label, or select words to mark them yourself.</li>
             <li>Use a sample reply under “Client reply”.</li>
             <li>At grade A+, send the brief for client sign-off.</li>
+            <li>The last sample is a <b>hard case</b>: rules alone miss its deadline and budget; the AI finds them.</li>
           </ol>
         </div>
         <h2 id="marginTitle">Sample requests</h2>
@@ -483,6 +502,16 @@ body.client nav.tabs,body.client .tag{display:none}
     </article>
   </section>
 
+  <!-- ===================== INSIGHTS ===================== -->
+  <section class="view report" id="v-insights" hidden>
+    <article class="sheet">
+      <div class="sheet-head"><span>Insights · from your saved reviews, in this browser</span></div>
+      <h1>What your clients keep leaving out</h1>
+      <p class="sub">RedPen looks across every request you've marked up, and every correction you've made, to show patterns and suggest better rules.</p>
+      <div id="insBody"></div>
+    </article>
+  </section>
+
   <!-- ===================== CLIENT ANSWER PAGE ===================== -->
   <section class="view report" id="v-answer" hidden>
     <article class="sheet">
@@ -532,7 +561,7 @@ body.client nav.tabs,body.client .tag{display:none}
       <p class="sub">The AI can only suggest. Code checks every suggestion word for word.</p>
       <ol class="pipe">
         <li><span class="k">0</span><div><h3>Get the text in</h3><p>Paste it, import an exported WhatsApp chat (.txt from Android, .zip from iPhone; read by code), or add a voice note or screenshot. Voice notes and screenshots are turned into text by Gemini <em>USES AI</em>, and you check and fix that text before anything is marked.</p></div></li>
-        <li><span class="k">1</span><div><h3>Hide contact details</h3><p>Phone numbers and email addresses are replaced in code before anything else happens, so no AI service ever sees them.</p></div></li>
+        <li><span class="k">1</span><div><h3>Hide contact details</h3><p>Phone numbers, emails, UPI IDs, PAN, Aadhaar, card and bank details are replaced in code before anything else happens, so no AI service ever sees them. A leak test plants 24 of them and checks every AI prompt (see Test results).</p></div></li>
         <li><span class="k">2</span><div><h3>Work out the project type</h3><p>Website, app, graphic design, video, writing, or client feedback on work in progress. If the guess is wrong, switch it from the top of the sheet. Each type has its own fixed checklist of decisions a brief needs, such as pages, platform, format, word count, deadline, budget and who provides content.</p></div></li>
         <li><span class="k">3</span><div><h3>Rule checks</h3><p>Code looks for each decision, every named feature, vague words (<i>modern</i>, <i>simple</i>, <i>viral</i>, <i>like Zara</i>, plus Hinglish like <i>jaldi</i> and <i>budget kam hai</i>) and contradictions (<i>simple</i> next to <i>UPI payments</i>; <i>send details later</i> next to <i>just start</i>). Ranges such as “4-5 pages” and conditions such as “if possible” are marked Unclear, never Confirmed.</p></div></li>
         <li><span class="k ai">4</span><div><h3>AI suggestions <em>USES AI</em></h3><p>If a Gemini key is set, the AI proposes extra points and can fill a checklist item the rules missed. Each one must quote the client. If the first model fails, a second model is tried; if both fail, RedPen carries on with rules only.</p></div></li>
@@ -552,6 +581,18 @@ body.client nav.tabs,body.client .tag{display:none}
         <li>Saved reviews and your own rules stay in this browser only. Nothing is stored on a server.</li>
         <li>Answer and approval links carry their content inside the link itself, so anyone with the link can read them.</li>
         <li>An approval link that comes back must be opened in the same browser that made the brief.</li>
+      </ul>
+
+      <h2>Use RedPen from your own tools (API)</h2>
+      <p>Everything on this page is also an API, so another app or an AI assistant can mark up a request. No key is needed for this demo.</p>
+      <pre class="api">curl -X POST https://redpen-mauve.vercel.app/api/review \
+  -H "Content-Type: application/json" \
+  -d '{"text": "Need a logo for my cafe by Friday, budget 3k", "use_ai": true}'</pre>
+      <ul>
+        <li><code>POST /api/review</code>: mark up a request; returns every item with its status and exact quotes</li>
+        <li><code>POST /api/reply</code>: which open decisions a client's reply settles</li>
+        <li><code>POST /api/whatsapp</code> and <code>/api/transcribe</code>: chat exports, voice notes and screenshots to text</li>
+        <li><code>GET /api/results</code>: the live test results</li>
       </ul>
 
       <h2>Services and data</h2>
@@ -591,6 +632,10 @@ body.client nav.tabs,body.client .tag{display:none}
       <p class="setnote">Interview requests and the older test set (held out at Round 2, used to improve the rules after it). A high score here shows consistency, not accuracy on new requests.</p>
       <div class="bigs" id="bigBuilt"></div>
 
+      <h2>Privacy leak test</h2>
+      <p class="setnote">Personal and payment details are planted in requests, and every prompt that would go to the AI is searched for them.</p>
+      <div class="bigs" id="bigPrivacy"></div>
+
       <h2>Client replies</h2>
       <p class="setnote">10 client replies, labelled before testing: does each reply settle the right open decisions?</p>
       <div class="bigs" id="bigReply"></div>
@@ -605,6 +650,11 @@ body.client nav.tabs,body.client .tag{display:none}
 
 <section id="printBrief" aria-hidden="true"></section>
 <div id="toastHost" aria-live="polite"></div>
+<div class="demobar" id="demoBar" hidden role="region" aria-label="Guided demo">
+  <div class="demo-step" id="demoStep"></div>
+  <div class="demo-text" id="demoText" aria-live="polite"></div>
+  <div class="demo-btns"><button id="demoPause">Pause</button><button id="demoNext">Next</button><button id="demoStop" class="no">Stop</button></div>
+</div>
 
 <script>
 {
@@ -617,6 +667,8 @@ const PILE = [
    reply:"Android first. We need an admin panel and Razorpay payments. Budget ₹1,50,000, launch by 31st March."},
   {from:"Gym owner (Hinglish)", text:"Bhai ek website chahiye mere gym ke liye, simple sa. Online booking bhi chahiye. Kal tak ho jayega? Budget kam hai.",
    reply:"Theek hai, 3 pages chahiye. Budget ₹8,000. Photos main bhej dunga."},
+  {from:"Salon owner (hard case)", text:"Our salon needs something like what Lakme has online, where people can pick a stylist and a slot. Should be done before the wedding season rush. Last guy charged us around what a phone costs, so similar is fine.",
+   reply:"A website with online booking. Live by 15th January. Budget ₹25,000. We will send photos of the salon."},
 ];
 const GENERIC_REPLY = "We need 5 pages. Deadline is 20th December. Budget is ₹15,000. We will send the text and photos.";
 const $ = id => document.getElementById(id);
@@ -637,14 +689,15 @@ const TYPE_LABEL = {website:"Website", app:"App or software", design:"Graphic de
 /* ---------- routing ---------- */
 function route() {
   const h = location.hash;
-  let v = {"#how":"how", "#results":"results", "#rules":"rules"}[h] || "desk";
+  let v = {"#how":"how", "#results":"results", "#rules":"rules", "#insights":"insights"}[h] || "desk";
   if (h.startsWith("#answer=")) v = "answer";
   if (h.startsWith("#approve=")) v = "approve";
-  for (const id of ["desk", "how", "results", "rules", "answer", "approve"]) $("v-" + id).hidden = id !== v;
+  for (const id of ["desk", "how", "results", "rules", "insights", "answer", "approve"]) $("v-" + id).hidden = id !== v;
   document.body.classList.toggle("client", v === "answer" || v === "approve");
   document.querySelectorAll("nav.tabs a").forEach(a => { if (a.dataset.view === v) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
   if (v === "results") loadResults();
   if (v === "rules") renderRules();
+  if (v === "insights") renderInsights();
   if (v === "answer") showAnswer(h.slice(8));
   if (v === "approve") showApprove(h.slice(9));
   if (h.startsWith("#signed=")) { const p = h.slice(8); history.replaceState(null, "", here()); applySigned(p); }
@@ -668,7 +721,7 @@ async function checkHealth(tries = 0) {
 checkHealth();
 
 /* ---------- desk ---------- */
-$("pile").innerHTML = PILE.map((p, i) => `<button class="env" style="--r:${[-2, 1.6, 1.1, -1.4][i]}deg;--i:${i}" data-i="${i}">
+$("pile").innerHTML = PILE.map((p, i) => `<button class="env" style="--r:${[-2, 1.6, 1.1, -1.4, .8][i]}deg;--i:${i}" data-i="${i}">
   <div class="from">From: ${esc(p.from)}</div><div class="line">${esc(p.text)}</div></button>`).join("");
 $("pile").addEventListener("click", e => { const b = e.target.closest(".env"); if (b && !busy) { sampleIdx = +b.dataset.i; $("req").value = PILE[sampleIdx].text; run(); } });
 $("go").addEventListener("click", () => { sampleIdx = PILE.findIndex(p => p.text === $("req").value.trim()); run(); });
@@ -951,11 +1004,11 @@ function renderLetter(animate) {
   }));
   const miss = live().filter(i => i.status === "missing" && !edited(i));
   $("missingLine").innerHTML = miss.length ? `<span class="lab">Not in the request</span>${miss.map((i, c) => `<span class="chip" style="--c:${c}"><i>${nums[i.id]}</i>${esc(i.label)}</span>`).join("")}` : "";
-  const a = data.ai, h = data.hidden, n = h.emails + h.phones, bits = [];
+  const a = data.ai, h = data.hidden || {}, n = Object.values(h).reduce((x, y) => x + (+y || 0), 0), bits = [];
   if (aiPending) bits.push("AI is reading it for more…");
   else if (a.used) bits.push(!a.kept && !a.dropped ? "AI found nothing extra" : `AI added ${a.kept}` + (a.dropped ? `, dropped ${a.dropped} whose quote wasn't in the message` : ""));
   else if (a.error && a.error !== "no key") bits.push("AI unavailable, so rules only");
-  if (n) bits.push(`${n} contact detail${n > 1 ? "s" : ""} hidden`);
+  if (n) bits.push(`${n} personal detail${n > 1 ? "s" : ""} hidden from the AI`);
   $("meta").textContent = bits.join(" · ");
 }
 
@@ -990,6 +1043,7 @@ function renderNotes() {
   $("notes").querySelectorAll(".note").forEach(n => n.addEventListener("click", e => {
     const b = e.target.closest("button[data-set]"), it = items.find(x => x.id === n.dataset.id);
     if (b) {
+      if (!("orig" in it)) it.orig = it.status;
       if (b.dataset.set === "remove") it.removed = true; else { it.status = b.dataset.set; it.source = "user"; }
       renderAll(false); addVersion("edited by you");
       learnFrom(it, b.dataset.set); return;
@@ -1101,7 +1155,8 @@ $("goReply").addEventListener("click", async () => {
 function learnFrom(it, action) {
   const word = (it.quotes[0] || {}).text || "", r = myRules();
   if (it.kind === "vague" && (action === "remove" || action === "confirmed") && word && word.length <= 40 && !r.ignore.includes(word.toLowerCase())) {
-    toast(`Stop flagging <b>“${esc(word)}”</b> in future reviews?`, [["Yes, remember", () => { r.ignore.push(word.toLowerCase()); store.set("redpen.rules", r); toast("Remembered. You can undo this under My rules."); }], ["No", null, "no"]]);
+    const im = flagImpact(word);
+    toast(`Stop flagging <b>“${esc(word)}”</b> in future reviews?${im.reviews > 1 ? ` It raised ${im.flags} flags across ${im.reviews} of your saved reviews.` : ""}`, [["Yes, remember", () => { r.ignore.push(word.toLowerCase()); store.set("redpen.rules", r); toast("Remembered. You can undo this under My rules."); }], ["No", null, "no"]]);
   }
 }
 const selbar = document.createElement("div"); selbar.className = "selbar"; selbar.hidden = true;
@@ -1138,6 +1193,150 @@ selbar.addEventListener("click", e => {
   if (unclear && words.length <= 40 && !r.vague.some(v => v.word.toLowerCase() === words.toLowerCase()))
     toast(`Always flag <b>“${esc(words)}”</b> in future reviews?`, [["Yes, remember", () => { r.vague.push({word:words, question:`What exactly do you mean by “${words}”?`}); store.set("redpen.rules", r); toast("Added to My rules."); }], ["No", null, "no"]]);
 });
+
+/* ---------- watch it run: a guided demo that drives the real app ---------- */
+const demo = {on:false, paused:false, skip:null};
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+async function dwait(ms) {
+  let left = ms;
+  while (left > 0) {
+    if (!demo.on) throw new Error("stopped");
+    if (demo.skip) { demo.skip = null; return; }
+    await sleep(100); if (!demo.paused) left -= 100;
+  }
+}
+function hi(el) { document.querySelectorAll(".demo-hi").forEach(e => e.classList.remove("demo-hi")); if (el) { el.classList.add("demo-hi"); el.scrollIntoView({behavior:"smooth", block:"center"}); } }
+async function until(fn, ms = 20000) { const t = Date.now(); while (!fn()) { if (!demo.on) throw new Error("stopped"); if (Date.now() - t > ms) return false; await sleep(100); } return true; }
+const DEMO = [
+  ["A client's WhatsApp message arrives. RedPen marks it up in under a second: green underline = confirmed, amber = unclear, red line = a clash, red tags = missing.", async () => {
+    if (location.hash) { location.hash = ""; await sleep(200); }
+    if ($("after").style.display === "block") $("again").click();
+    $("req").value = PILE[0].text; sampleIdx = 0; run(); await until(() => $("notes").querySelector(".note")); hi($("sheet")); }],
+  ["Every note quotes the client's exact words, says why it matters and what to ask. The AI can add notes too, but only if its quote really is in the message.", async () => {
+    const n = $("notes").querySelector(".note.unclear") || $("notes").querySelector(".note"); hi(n); }],
+  ["You're in charge. Change any label, or select words to mark them yourself. RedPen offers to remember your fix for next time.", async () => {
+    hi($("letter"));
+    const w = document.createTreeWalker($("letter"), NodeFilter.SHOW_TEXT); let nd;
+    while ((nd = w.nextNode())) { const k = nd.data.indexOf("gallery"); if (k >= 0) { const r = document.createRange(); r.setStart(nd, k); r.setEnd(nd, k + 7); getSelection().removeAllRanges(); getSelection().addRange(r); break; } }
+    await sleep(1600); const b = selbar.querySelector("button.u"); if (!selbar.hidden && b) b.click();
+    await sleep(1800); const no = $("toastHost").querySelector("button.no"); if (no) no.click(); }],
+  ["The brief is built only from confirmed points. Everything else says “To be confirmed”, so nobody quotes on a guess.", async () => { hi($("briefRows").closest(".card")); }],
+  ["Questions for the client, most important first. Send them as WhatsApp text, an email, or a link the client taps through.", async () => { hi($("qs").closest(".pad")); }],
+  ["The client replies. RedPen reads the reply and settles the open points: watch the grade go up.", async () => {
+    hi($("replyText").closest(".envelope")); await sleep(900); $("sampleReply").click(); await sleep(700); $("goReply").click();
+    await until(() => !/Reading/.test($("replyMsg").textContent) && $("replyMsg").textContent); await sleep(500); hi($("grade")); }],
+  ["When the brief is ready, the client approves it from their phone. They type their name and tap Approve.", async () => {
+    hi($("askSign")); await sleep(1000); $("askSign").click(); if ($("signBox").hidden) { await sleep(400); $("askSign").click(); }
+    await sleep(1500); location.hash = $("signOut").value.split("#")[1]; await sleep(800); hi($("apvForm"));
+    for (const ch of "Riya Sharma") { $("apvName").value += ch; await sleep(90); }
+    await sleep(600); $("apvForm").querySelector("button[data-ok='1']").click(); await sleep(1200); hi($("apvDone")); }],
+  ["Their link comes back and stamps the brief “Approved by Riya Sharma” with the date. It's in the brief history and on the PDF. That's RedPen: try your own message next.", async () => {
+    const back = $("apvText").textContent.split("Open to record this: ")[1]; if (back) location.hash = back.trim().split("#")[1];
+    await until(() => $("approvalStamp").textContent.includes("APPROVED"), 5000); hi($("approvalStamp")); }],
+];
+async function startDemo() {
+  if (demo.on) return;
+  Object.assign(demo, {on:true, paused:false, skip:null}); $("demoBar").hidden = false; $("demoPause").textContent = "Pause";
+  try {
+    for (let k = 0; k < DEMO.length; k++) {
+      $("demoStep").textContent = `WATCH IT RUN · STEP ${k + 1} OF ${DEMO.length}`; $("demoText").textContent = DEMO[k][0];
+      await DEMO[k][1](); await dwait(k === DEMO.length - 1 ? 9000 : 6500);
+    }
+  } catch {}
+  stopDemo();
+}
+function stopDemo() { demo.on = false; $("demoBar").hidden = true; hi(null); }
+$("demoBtn").addEventListener("click", startDemo);
+$("demoPause").addEventListener("click", () => { demo.paused = !demo.paused; $("demoPause").textContent = demo.paused ? "Play" : "Pause"; });
+$("demoNext").addEventListener("click", () => { demo.skip = true; });
+$("demoStop").addEventListener("click", stopDemo);
+document.addEventListener("keydown", e => { if (demo.on && e.key === "Escape") stopDemo(); });
+
+/* ---------- insights ---------- */
+function allReviews() { return store.get("redpen.reviews", []).filter(r => r && r.data && Array.isArray(r.items)); }
+function flagImpact(word, list = allReviews()) {
+  // how many vague-word flags this word raised across saved reviews
+  let flags = 0, reviews = 0, keptByYou = 0;
+  const w = word.toLowerCase();
+  for (const r of list) {
+    const hits = r.items.filter(i => i.kind === "vague" && i.quotes.some(q => q.text.toLowerCase() === w));
+    if (hits.length) { reviews++; flags += hits.length; keptByYou += hits.filter(i => !i.removed && i.orig !== undefined && i.status === "unclear").length; }
+  }
+  return {flags, reviews, keptByYou};
+}
+function renderInsights() {
+  const list = allReviews(), r = myRules();
+  if (!list.length) {
+    $("insBody").innerHTML = `<p>No saved reviews yet. Mark up a few client messages and come back, or fill this page from the 4 sample requests.</p>
+      <div class="btnrow"><button class="btn" id="insSamples">Use the sample requests</button><a class="btn ghost" href="#">Mark up a message</a></div><div class="status" id="insMsg"></div>`;
+    $("insSamples").onclick = insightsFromSamples; return;
+  }
+  const n = list.length, count = (map, key) => map.set(key, (map.get(key) || 0) + 1);
+  const missing = new Map(), vague = new Map(), corrected = new Map(), types = new Map();
+  let first = 0, last = 0, approved = 0;
+  for (const rv of list) {
+    count(types, rv.data.project_type?.label || "Project");
+    const vs = rv.versions || [];
+    if (vs.length) { first += vs[0].ok / Math.max(1, vs[0].total); last += vs[vs.length - 1].ok / Math.max(1, vs[vs.length - 1].total); }
+    if (rv.data.approval && rv.data.approval.ok) approved++;
+    for (const i of rv.items) {
+      if (i.kind === "field" && (i.orig ?? i.status) === "missing") count(missing, i.label);
+      if (i.kind === "vague") count(vague, (i.quotes[0]?.text || "").toLowerCase());
+      if (i.removed) count(corrected, i.kind === "vague" ? `Removed vague word “${i.quotes[0]?.text}”` : `Removed “${i.label}”`);
+      else if (i.orig !== undefined && i.orig !== i.status) count(corrected, `${i.label}: ${i.orig} → ${i.status}`);
+      if (i.kind === "user") count(corrected, `Marked “${i.quotes[0]?.text}” yourself (${i.status})`);
+    }
+  }
+  const top = (m, k = 6) => [...m.entries()].sort((a, b) => b[1] - a[1]).slice(0, k);
+  const table = (rows, of) => rows.length ? `<table class="ins-table">${rows.map(([l, c]) => `<tr><td>${esc(l)}</td><td class="n"><span class="meter" style="width:${Math.round(80 * c / of)}px"></span>${c}${of > 1 ? ` of ${of}` : ""}</td></tr>`).join("")}</table>` : "<p class='setnote'>Nothing yet.</p>";
+  const topMissing = top(missing, 6);
+  // suggestions: vague words you removed 2+ times and haven't told RedPen to ignore
+  const removedWords = new Map();
+  for (const rv of list) for (const i of rv.items) if (i.kind === "vague" && i.removed) count(removedWords, (i.quotes[0]?.text || "").toLowerCase());
+  const sugg = [...removedWords.entries()].filter(([w, c]) => c >= 2 && !r.ignore.includes(w));
+  const pct = x => Math.round(100 * x / n);
+  $("insBody").innerHTML = `
+    <div class="bigs">
+      <div class="big"><b>${n}</b><span>requests reviewed</span></div>
+      <div class="big"><b>${pct(first)}%</b><span>of key decisions settled in the first message</span></div>
+      <div class="big"><b class="ok">${pct(last)}%</b><span>settled after replies and edits</span></div>
+      <div class="big"><b class="ok">${approved}</b><span>brief${approved === 1 ? "" : "s"} approved by the client</span></div>
+    </div>
+    <h2>What clients leave out most</h2>
+    <p class="setnote">Checklist decisions that were missing from the client's first message.</p>
+    ${table(topMissing, n)}
+    ${topMissing.length ? `<div class="suggest">Ask these up front next time. <b>Your first reply</b> could already cover the ${Math.min(4, topMissing.length)} things clients forget most.
+      <div class="btnrow"><button class="btn" id="insCopy">Copy a first-reply message</button><span class="done" id="insCopyMsg" role="status"></span></div></div>` : ""}
+    <h2>Vague words your clients use most</h2>
+    ${table(top(vague, 8), n)}
+    <h2>What you correct most</h2>
+    <p class="setnote">Labels you changed or removed. Frequent corrections mean a rule should change.</p>
+    ${table(top(corrected, 8), 1)}
+    ${sugg.map(([w, c]) => { const im = flagImpact(w, list); return `<div class="suggest">You removed <b>“${esc(w)}”</b> ${c} times. <b>Stop flagging it?</b> Preview on your past reviews: it raised ${im.flags} flag${im.flags === 1 ? "" : "s"} in ${im.reviews} review${im.reviews === 1 ? "" : "s"}; you kept ${im.keptByYou} of them as Unclear.
+      <div class="btnrow"><button class="btn" data-ignore="${esc(w)}">Stop flagging “${esc(w)}”</button></div></div>`; }).join("")}
+    <h2>Rules RedPen learned from you</h2>
+    ${r.ignore.length || r.vague.length ? `<table class="ins-table">${r.ignore.map(w => `<tr><td>Never flag “${esc(w)}”</td><td class="n">${flagImpact(w, list).flags} flags avoided</td></tr>`).join("")}${r.vague.map(v => `<tr><td>Always flag “${esc(v.word)}”</td><td class="n">your rule</td></tr>`).join("")}${r.fields.map(f => `<tr><td>Checklist item “${esc(f.label)}”</td><td class="n">your rule</td></tr>`).join("")}</table><p class="setnote"><a href="#rules">Change or undo them under My rules</a>.</p>`
+      : "<p class='setnote'>None yet. Remove a vague-word note or select words in a message, and RedPen offers to remember it.</p>"}
+    <h2>Project types</h2>
+    ${table(top(types, 7), n)}`;
+  const qFor = l => { for (const rv of list) { const i = rv.items.find(x => x.label === l && x.question); if (i) return i.question; } return `What is the ${l.toLowerCase()}?`; };
+  if ($("insCopy")) $("insCopy").onclick = () => copy("Thanks for reaching out! Before I quote, could you tell me:\n" + topMissing.slice(0, 4).map(([l], k) => `${k + 1}. ${qFor(l)}`).join("\n"), "insCopyMsg");
+  $("insBody").querySelectorAll("[data-ignore]").forEach(b => b.onclick = () => { const rr = myRules(); rr.ignore.push(b.dataset.ignore); store.set("redpen.rules", rr); toast(`RedPen won't flag “${esc(b.dataset.ignore)}” any more. Undo under My rules.`); renderInsights(); });
+}
+async function insightsFromSamples() {
+  $("insSamples").disabled = true; $("insMsg").textContent = "Marking up the sample requests…";
+  try {
+    const list = allReviews();
+    for (const [k, p] of PILE.entries()) {
+      const d = await post("/api/review", {text:p.text, use_ai:false, custom:myRules()});
+      const its = d.items.map(i => ({...i, removed:false}));
+      const g = its.filter(i => i.kind === "field"), ok = g.filter(i => i.status === "confirmed").length;
+      list.push({id:"s" + k + Date.now().toString(36), at:Date.now(), title:p.text.slice(0, 70), data:d, items:its, edits:{}, skip:[],
+        versions:[{at:Date.now(), label:"from the request", g:"", ok, total:g.length, f:g.map(i => [i.label, i.status === "confirmed" ? "yes" : ""])}]});
+    }
+    store.set("redpen.reviews", list.slice(0, 20)); renderInsights();
+  } catch (e) { $("insMsg").innerHTML = '<span class="err">' + esc(e.message) + "</span>"; $("insSamples").disabled = false; }
+}
 
 /* ---------- client sign-off ---------- */
 function briefSnapshot() {
@@ -1305,7 +1504,7 @@ $("preset").addEventListener("click", () => {
 const KIND = {type:"Project type", field:"Checklist decisions", vague:"Vague words flagged", conflict:"Contradictions", feature:"Features found"};
 const pc = (a, b) => b ? Math.round(100 * a / b) : 0;
 function bigs(s) {
-  return `<div class="big"><b>${pc(s.checks_passed, s.checks_total)}%</b><span>${s.checks_passed} of ${s.checks_total} checks right</span></div>
+  return `<div class="big"><b>${pc(s.checks_passed, s.checks_total)}%</b><span>${s.checks_passed} of ${s.checks_total} checks right${s.range95 ? ` · 95% range ${s.range95[0]}–${s.range95[1]}%` : ""}</span></div>
     <div class="big"><b class="ok">${s.quotes_exact}/${s.quotes_total}</b><span>quotes are the client's exact words</span></div>
     <div class="big"><b class="${s.false_alarms ? "" : "ok"}">${s.false_alarms}</b><span>false alarms on ${s.clean_requests} clear request${s.clean_requests === 1 ? "" : "s"}</span></div>
     <div class="big"><b>${s.requests}</b><span>requests</span></div>`;
@@ -1319,6 +1518,8 @@ async function loadResults() {
   const sum = (x, y) => ({requests:x.requests + y.requests, checks_passed:x.checks_passed + y.checks_passed, checks_total:x.checks_total + y.checks_total,
     quotes_exact:x.quotes_exact + y.quotes_exact, quotes_total:x.quotes_total + y.quotes_total, false_alarms:x.false_alarms + y.false_alarms, clean_requests:x.clean_requests + y.clean_requests});
   $("bigFresh").innerHTML = bigs(results.fresh);
+  const pv = results.privacy;
+  if (pv) $("bigPrivacy").innerHTML = `<div class="big"><b class="${pv.leaks ? "" : "ok"}">${pv.leaks}</b><span>leaks in ${pv.prompts} AI prompts</span></div><div class="big"><b>${pv.planted}</b><span>details planted: ${esc(pv.kinds.join(", "))}, each in 3 requests</span></div>`;
   $("bigTesters").innerHTML = bigs(results.testers);
   $("bigBuilt").innerHTML = bigs(sum(results.built, results.held_out));
   const rp = results.replies;
@@ -1335,10 +1536,15 @@ async function loadResults() {
     </tbody></table></details>`).join("");
   const last = store.get("redpen.airun2", null); if (last) showAiRun(last);
 }
+function wilson(k, n) {
+  if (!n) return [0, 0];
+  const z = 1.96, p = k / n, d = 1 + z * z / n, c = (p + z * z / (2 * n)) / d, h = z * Math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / d;
+  return [Math.round(100 * Math.max(0, c - h)), Math.round(100 * Math.min(1, c + h))];
+}
 function showAiRun(r) {
   const off = results.fresh;
-  $("aiCmp").innerHTML = `<div class="big"><b>${pc(off.checks_passed, off.checks_total)}%</b><span>AI off: ${off.checks_passed} of ${off.checks_total} checks · ${off.false_alarms} false alarms on ${off.clean_requests} clear requests</span></div>
-    <div class="big"><b>${pc(r.passed, r.total)}%</b><span>AI on: ${r.passed} of ${r.total} checks · ${r.flags} false alarms on ${r.clean || 0} clear requests · ${r.exact} of ${r.quotes} quotes exact${r.failed ? ` · ${r.failed} requests fell back to rules` : ""}</span></div>`;
+  $("aiCmp").innerHTML = `<div class="big"><b>${pc(off.checks_passed, off.checks_total)}%</b><span>AI off: ${off.checks_passed} of ${off.checks_total} checks (95% range ${off.range95[0]}–${off.range95[1]}%) · ${off.false_alarms} false alarms on ${off.clean_requests} clear requests</span></div>
+    <div class="big"><b>${pc(r.passed, r.total)}%</b><span>AI on: ${r.passed} of ${r.total} checks (95% range ${wilson(r.passed, r.total).join("–")}%) · ${r.flags} false alarms on ${r.clean || 0} clear requests · ${r.exact} of ${r.quotes} quotes exact${r.failed ? ` · ${r.failed} requests fell back to rules` : ""}</span></div>`;
   $("aiCmp").hidden = false;
   $("aiRunNote").textContent = `Last AI run: ${new Date(r.at).toLocaleString()}. AI suggestions only count if their quote is really in the message.`;
 }

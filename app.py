@@ -147,7 +147,7 @@ def transcribe(body: MediaIn) -> dict:
 @app.get("/api/results")
 def results() -> dict:
     """Live accuracy numbers on the hand-labelled test set (rules only)."""
-    return {**evaluate.results(), "replies": evaluate.reply_results()}
+    return {**evaluate.results(), "replies": evaluate.reply_results(), "privacy": evaluate.privacy_results()}
 
 
 @app.post("/api/score")

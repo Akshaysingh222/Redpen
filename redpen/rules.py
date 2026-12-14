@@ -52,7 +52,7 @@ PROJECT_TYPES: dict[str, dict] = {
 }
 PROJECT_TYPES["approval"] = {
     "label": "Client feedback or approval",
-    "pattern": rx(r"\b(?:approved?|looks? (?:good|fine)|(?:is|are) (?:fine|correct|okay|ok)|happy with|seems? (?:okay|ok|fine)|go ahead|proceed|move forward|start working|reviewed|checked the|received the|feedback)\b"),
+    "pattern": rx(r"\b(?:approved?|looks? (?:good|fine)|(?:changes?|design|draft|version|page|layout|logo|video|edit|work|copy|everything|section|result|overall \w+) (?:is|are) (?:fine|correct|okay|ok)|happy with|seems? (?:okay|ok|fine)|go ahead|proceed|move forward|start working|reviewed|checked the|received the|feedback)\b"),
     "fields": ["approved_scope", "changes", "next_step", "deadline", "budget"],
 }
 GENERAL_FIELDS = ["features", "deadline", "budget", "content_owner", "done"]

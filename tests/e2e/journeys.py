@@ -113,6 +113,21 @@ with sync_playwright() as p:
     pg.goto(BASE + "/#results"); pg.wait_for_selector("#cases tr, #cases .case", timeout=8000)
     check("results page loads", "%" in pg.inner_text("#v-results"))
 
+    # 15. insights page: empty state -> samples -> patterns
+    c3 = b.new_context(viewport={"width": 1280, "height": 900}); ip = c3.new_page(); ip.on("pageerror", lambda e: errs.append(str(e)))
+    ip.goto(BASE + "/#insights"); ip.wait_for_selector("#insSamples"); ip.click("#insSamples")
+    ip.wait_for_selector("#insCopy", timeout=15000)
+    check("insights show what clients leave out", "Budget" in ip.inner_text("#insBody") and "requests reviewed" in ip.inner_text("#insBody"))
+
+    # 16. watch it run: all 8 steps end with an approved brief
+    ip.goto(BASE + "/"); ip.wait_for_timeout(500); ip.click("#demoBtn")
+    for _ in range(8):
+        ip.wait_for_timeout(2500)
+        if ip.locator("#demoBar").is_visible(): ip.click("#demoNext")
+    ip.wait_for_selector("#demoBar", state="hidden", timeout=30000)
+    check("watch it run ends with an approved brief", "APPROVED by Riya Sharma" in ip.inner_text("#approvalStamp"))
+    c3.close()
+
     check("no JavaScript errors", not errs, "; ".join(errs[:3]))
     b.close()
 

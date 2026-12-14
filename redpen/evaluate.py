@@ -6,6 +6,7 @@ Every number on the Results page is computed here, live, from testset.json.
 from __future__ import annotations
 
 import json
+import re
 from functools import lru_cache
 from pathlib import Path
 
@@ -57,6 +58,17 @@ def score_case(case: dict, use_ai: bool = False) -> dict:
     }
 
 
+def wilson(k: int, n: int, z: float = 1.96) -> list[int]:
+    """95% range for a success rate k/n (Wilson score interval), in whole percent."""
+    if not n:
+        return [0, 0]
+    p = k / n
+    d = 1 + z * z / n
+    c = (p + z * z / (2 * n)) / d
+    h = z * ((p * (1 - p) / n + z * z / (4 * n * n)) ** 0.5) / d
+    return [round(100 * max(0, c - h)), round(100 * min(1, c + h))]
+
+
 def _summary(cases: list[dict]) -> dict:
     clean = [c for c in cases if c["clean"]]
     by_kind: dict[str, list[int]] = {}
@@ -69,6 +81,7 @@ def _summary(cases: list[dict]) -> dict:
         "requests": len(cases),
         "checks_passed": sum(c["passed"] for c in cases),
         "checks_total": sum(c["total"] for c in cases),
+        "range95": wilson(sum(c["passed"] for c in cases), sum(c["total"] for c in cases)),
         "quotes_exact": sum(c["exact_quotes"] for c in cases),
         "quotes_total": sum(c["quotes"] for c in cases),
         "clean_requests": len(clean),
@@ -115,3 +128,41 @@ def score_one(case_id: str, use_ai: bool) -> dict:
     if case is None:
         raise KeyError(case_id)
     return score_case(case, use_ai=use_ai)
+
+
+# --- privacy leak test --------------------------------------------------------
+# Personal and payment details are planted in real-looking requests. Every prompt
+# that would be sent to the AI is built exactly as llm.request_body builds it and
+# searched for each planted value (also with spaces and dashes removed).
+PLANTS = [
+    ("email", "Mail the invoice to riya.sharma@gmail.com"),
+    ("mobile", "Call me on +91 98450 12345"),
+    ("landline", "Office number 080-4123-5678"),
+    ("UPI ID", "Pay the advance to riya.s@okaxis"),
+    ("PAN", "My PAN is ABCPS1234K for the bill"),
+    ("Aadhaar", "Aadhaar 2345 6789 0123 for KYC"),
+    ("card", "Use card 4111 1111 1111 1111"),
+    ("bank account", "A/c no: 50100234567891, IFSC HDFC0001234"),
+]
+
+
+@lru_cache(maxsize=1)
+def privacy_results() -> dict:
+    from . import engine, llm
+    data = json.loads(TESTSET.read_text(encoding="utf-8"))
+    bases = [c["text"] for c in data["cases"] if c.get("set") == "fresh"][:9]
+    prompts, planted, leaks = [], 0, []
+    for k, (kind, sentence) in enumerate(PLANTS):
+        for j in range(3):                       # each detail planted in 3 different requests
+            text = bases[(k + j * 3) % len(bases)] + " " + sentence + "."
+            captured = []
+            engine.analyse(text, ai_fn=lambda t: (captured.append(t), ({"items": [], "missing": []}, None))[1])
+            body = json.dumps(llm.request_body(captured[0]), ensure_ascii=False)
+            prompts.append(body)
+            planted += 1
+            secret = re.findall(r"[\w.+-]+@[\w.-]+|[A-Z]{4,5}\d[\dA-Z]{4,6}|\+?\d[\d -]{7,}\d", sentence)
+            flat = re.sub(r"[\s-]", "", body)
+            for s_ in secret:
+                if s_ in body or re.sub(r"[\s-]", "", s_) in flat:
+                    leaks.append({"kind": kind, "value": s_})
+    return {"kinds": [k for k, _ in PLANTS], "planted": planted, "prompts": len(prompts), "leaks": len(leaks), "leaked": leaks}

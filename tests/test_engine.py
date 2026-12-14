@@ -115,7 +115,7 @@ def test_reply_settles_open_fields():
 def test_contact_details_are_masked():
     text, counts = mask("Call +91 98765 43210 or mail ravi.k@gmail.com. Budget ₹15,000 for 5 pages.")
     assert "98765" not in text and "ravi.k" not in text and "₹15,000" in text
-    assert counts == {"emails": 1, "phones": 1}
+    assert (counts["emails"], counts["phones"]) == (1, 1) and sum(counts.values()) == 2
 
 
 def test_find_span_tolerates_case_and_spacing():
@@ -257,3 +257,15 @@ def test_fresh_set_has_no_false_alarms_and_exact_quotes():
     from redpen.evaluate import results
     s = results()["fresh"]
     assert s["quotes_exact"] == s["quotes_total"] and s["false_alarms"] == 0
+
+
+def test_privacy_no_leaks_to_ai():
+    from redpen.evaluate import privacy_results
+    r = privacy_results()
+    assert r["planted"] == 24 and r["leaks"] == 0, r["leaked"]
+
+
+def test_mask_kinds():
+    from redpen.privacy import mask
+    t, c = mask("PAN ABCDE1234F, Aadhaar 2345 6789 0123, card 4111 1111 1111 1111, pay me@okaxis. Budget ₹1,50,000")
+    assert (c["pan"], c["aadhaar"], c["cards"], c["upi"]) == (1, 1, 1, 1) and "1,50,000" in t
