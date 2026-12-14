@@ -24,7 +24,7 @@ Return ONLY JSON in this shape:
   "items": [
     {"status": "confirmed" | "unclear",
      "label": "short name of the requirement",
-     "field": "one of: deadline, budget, pages, platform, audience, tone, length, format_size, video_count, video_length, content_owner, revisions, domain_hosting, admin_panel, seo, options_count, brand_assets, integrations, approved_scope, changes, next_step, or empty",
+     "field": "one of: deadline, budget, pages, platform, audience, tone, length, format_size, video_count, video_length, content_owner, revisions, domain_hosting, admin_panel, seo, options_count, brand_assets, integrations, approved_scope, changes, next_step, style, conflict, or empty",
      "quote": "words copied EXACTLY from the request",
      "question": "question to ask the client (only for unclear)"}
   ],
@@ -35,6 +35,8 @@ Return ONLY JSON in this shape:
 }
 Rules:
 - "confirmed" = the client clearly stated it. "unclear" = vague, a range, conditional ("if possible") or open to different readings.
+- Mark as "unclear" with field "style" EVERY word or phrase about the look, feel, mood or quality that two people could picture differently (adjectives such as stylish, classy, vibrant, bold), and every comparison to another brand, product, person or work ("like X", "similar to X", "X but better"). One item per word or comparison; quote only those words.
+- If two parts of the request pull against each other (a big scope with a tight deadline or a small budget, high expectations with a low budget, starting before the material arrives, extra work within the same agreed budget), add ONE item with status "unclear", field "conflict", a quote of the part that causes the clash, and a question that asks which matters more.
 - Every item MUST include a quote of 2 to 12 words copied character for character from the request. If you cannot quote it, leave it out.
 - Never add requirements, numbers or dates the client did not write.
 - The request may mix English and Hindi (Hinglish). Quote it exactly as written.

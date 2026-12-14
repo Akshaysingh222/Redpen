@@ -24,15 +24,18 @@ Or by hand:
 **Getting the request in**
 - Paste text (up to 6,000 characters).
 - Import an exported WhatsApp chat: `.txt` (Android) or `.zip` (iPhone). Pick whose messages are the client's.
+- **PDF or Word brief**: Word (.docx) files are read in code; PDFs are read by Gemini. Either way you check the text first.
 - **Voice note or screenshot**: Gemini turns it into text (Hinglish is kept in Latin letters, and unclear words are marked `[unclear]`). You check and fix the text before anything is marked.
 
 **Marking up**
 - Confirmed phrases get a green underline, unclear ones an amber highlight, and contradictions a red wavy line. Every Confirmed or Unclear point quotes the exact words it came from.
 - There are project-type checklists for website, app, graphic design, video, writing, and **client feedback/approval** (mid-project messages such as "looks good, but needs some changes"). A wrong type can be switched from a dropdown.
 - Contradiction catch: "keep it simple" next to "UPI payments", or "agreed budget" next to "additional features".
+- **The client changed their mind**: in a long WhatsApp chat, a budget, deadline or page count that is stated twice with different values ("Budget ₹15,000" … "budget is now ₹12,000") is flagged, quoting both. Advances, extras and per-item prices are ignored.
 - Vague words such as *modern*, *ASAP*, *like Zara*, *jaldi* and *budget kam hai* become concrete questions with example answers.
 - Ranges and conditions ("4-5 pages", "if possible") are marked Unclear, never Confirmed.
-- Optional AI suggestions (Gemini) can add points and fill checklist items the rules missed. A suggestion is kept only if its quote is found word for word in the message.
+- Optional AI suggestions (Gemini) can add points, fill checklist items the rules missed, and **correct the project type**. The type changes only if the AI's quote is really in the message, and your own choice from the dropdown always wins.
+  A suggestion is kept only if its quote is found word for word in the message.
 
 **Brief and questions**
 - A readiness grade (A+ to F). The editable brief is built from confirmed details only; everything else says *To be confirmed*.
@@ -58,6 +61,7 @@ Or by hand:
 
 **Demo and developers**
 - **Watch it run**: a guided demo that drives the real app, from client message to approved brief.
+- The samples replay a **saved real Gemini run** (its quotes verified by code), so the demo is instant and still works if the AI is slow or over its limit. "Run the AI live" reruns it.
 - **API**: every feature is an HTTP endpoint (see below and the How it works page), so other tools and AI assistants can use RedPen.
 
 ## How it works
@@ -124,10 +128,10 @@ Open http://localhost:8000.
 
 ```bash
 pip install pytest
-python -m pytest -q                         # 39 unit tests
+python -m pytest -q                         # 43 unit tests
 pip install playwright && playwright install chromium
 uvicorn app:app &                           # in another terminal on Windows
-python tests/e2e/journeys.py http://localhost:8000   # 26 end-to-end checks
+python tests/e2e/journeys.py http://localhost:8000   # 27 end-to-end checks
 ```
 
 - **Unit tests** check:

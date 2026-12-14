@@ -295,6 +295,9 @@ def merge_ai(text: str, proposals: dict, items: list[dict]) -> tuple[list[dict],
     """Keep AI proposals only when their quote is found in the request.
     A proposal that settles a checklist item the rules left Missing fills that item."""
     taken = [(q["start"], q["end"]) for it in items for q in it["quotes"]]
+    # an Unclear point may sit inside a confirmed phrase ("cinematic" in "cinematic brand film"),
+    # so for Unclear proposals only spans already marked Unclear count as covered
+    taken_unclear = [(q["start"], q["end"]) for it in items if it["status"] == "unclear" for q in it["quotes"]]
     by_field = {it["field"]: it for it in items if it["kind"] == "field"}
     known = " ".join(it["label"].lower() for it in items)
     added, dropped = [], 0
@@ -307,9 +310,23 @@ def merge_ai(text: str, proposals: dict, items: list[dict]) -> tuple[list[dict],
         if not span:
             dropped += 1  # the AI quoted words the client never wrote
             continue
-        if any(_overlaps(span, t) for t in taken):
+        field_hint = str(p.get("field", "")).strip().lower()
+        if field_hint == "conflict":
+            if status != "unclear" or any(it["kind"] == "conflict" for it in items + [a for a in added if a]):
+                continue  # one clash note is enough; rules already found one
+            added.append({
+                "id": f"ai-conflict-{n}", "kind": "conflict", "field": None, "status": "unclear",
+                "label": _nice(str(p.get("label", "Parts of the request clash")))[:80],
+                "quotes": [_quote(text, *span)], "note": "Found by AI; the quote was checked against the message.",
+                "question": str(p.get("question") or "")[:200] or "Which matters more here?",
+                "options": [], "priority": 0, "source": "ai",
+            })
+            continue
+        if any(_overlaps(span, t) for t in (taken_unclear if status == "unclear" else taken)):
             continue  # already covered by a rule
         taken.append(span)
+        if status == "unclear":
+            taken_unclear.append(span)
         open_fields = {k for k, it in by_field.items() if it["status"] == "missing" and k != "features"}
         f = _field_for(p, open_fields)
         if f:

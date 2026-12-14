@@ -131,6 +131,7 @@ def results() -> dict:
         "held_out": _summary([c for c in cases if c["set"] == "held_out"]),
         "testers": _summary([c for c in cases if c["set"] == "testers"]),
         "fresh": _summary([c for c in cases if c["set"] == "fresh"]),
+        "final": _summary([c for c in cases if c["set"] == "final"]),
     }
 
 

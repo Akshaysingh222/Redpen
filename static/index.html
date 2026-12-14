@@ -613,12 +613,16 @@ pre.api{background:#1C1A17;color:#F3EBDD;border-radius:6px;padding:12px 14px;fon
       <h1>How often RedPen gets it right</h1>
       <p class="sub" id="resAbout">loading…</p>
 
+      <h2>Final held-out set: the cleanest test</h2>
+      <p class="setnote">12 requests written and labelled at the very end, after every rule and AI-prompt change, and committed before RedPen ran on them.</p>
+      <div class="bigs" id="bigFinal"></div>
+
       <h2>On brand-new requests</h2>
       <p class="setnote">35 requests (15 written after Round 2, 20 more on the final day), each labelled before RedPen ever ran on it; the labels are in the commit history before the results. The rules were not changed after seeing these results. <b>Precision</b> = flags that were real problems (few false alarms). <b>Recall</b> = problems caught (few misses).</p>
       <div class="bigs" id="bigFresh"></div>
       <div class="bars" id="barsFresh"></div>
       <div class="aiRun">
-        <p class="setnote" id="aiRunNote">Run the same 35 requests with the AI on, to compare. Takes about a minute; uses this server's Gemini key.</p>
+        <p class="setnote" id="aiRunNote">Run the final set and the new requests (47) with the AI on, to compare. Takes about a minute; uses this server's Gemini key.</p>
         <div class="btnrow" style="margin-top:0"><button class="btn" id="aiRunBtn">Run with AI on</button><span class="done" id="aiRunMsg" role="status"></span></div>
         <div class="runbar" id="aiRunBar" hidden><i></i></div>
         <div class="cmp" id="aiCmp" hidden></div>
@@ -1555,6 +1559,7 @@ async function loadResults() {
   const sum = (x, y) => ({requests:x.requests + y.requests, checks_passed:x.checks_passed + y.checks_passed, checks_total:x.checks_total + y.checks_total,
     quotes_exact:x.quotes_exact + y.quotes_exact, quotes_total:x.quotes_total + y.quotes_total, false_alarms:x.false_alarms + y.false_alarms, clean_requests:x.clean_requests + y.clean_requests});
   $("bigFresh").innerHTML = bigs(results.fresh);
+  if (results.final) $("bigFinal").innerHTML = bigs(results.final);
   const pv = results.privacy;
   if (pv) $("bigPrivacy").innerHTML = `<div class="big"><b class="${pv.leaks ? "" : "ok"}">${pv.leaks}</b><span>leaks in ${pv.prompts} AI prompts</span></div><div class="big"><b>${pv.planted}</b><span>details planted: ${esc(pv.kinds.join(", "))}, each in 3 requests</span></div>`;
   $("bigTesters").innerHTML = bigs(results.testers);
@@ -1571,40 +1576,38 @@ async function loadResults() {
     <table><thead><tr><th>Check</th><th>Expected</th><th>RedPen</th><th class="r">Result</th></tr></thead><tbody>
     ${c.checks.map(x => `<tr><td>${esc(x.label)}</td><td>${esc(x.expected)}</td><td>${esc(x.got)}</td><td class="r">${x.ok ? '<span class="okx">✓ right</span>' : '<span class="nox">✗ miss</span>'}</td></tr>`).join("")}
     </tbody></table></details>`).join("");
-  const last = store.get("redpen.airun3", null); if (last) showAiRun(last);
+  const last = store.get("redpen.airun4", null); if (last && last.fresh) showAiRun(last);
 }
 function wilson(k, n) {
   if (!n) return [0, 0];
   const z = 1.96, p = k / n, d = 1 + z * z / n, c = (p + z * z / (2 * n)) / d, h = z * Math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / d;
   return [Math.round(100 * Math.max(0, c - h)), Math.round(100 * Math.min(1, c + h))];
 }
-function showAiRun(r) {
-  const off = results.fresh;
-  $("aiCmp").innerHTML = `<div class="big"><b>${pc(off.checks_passed, off.checks_total)}%</b><span>AI off: ${off.checks_passed} of ${off.checks_total} checks (95% range ${off.range95[0]}–${off.range95[1]}%) · precision ${pc(...off.precision)}%, recall ${pc(...off.recall)}% · ${off.false_alarms} false alarms on ${off.clean_requests} clear requests</span></div>
-    <div class="big"><b>${pc(r.passed, r.total)}%</b><span>AI on: ${r.passed} of ${r.total} checks (95% range ${wilson(r.passed, r.total).join("–")}%) · ${r.flags} false alarms on ${r.clean || 0} clear requests · ${r.exact} of ${r.quotes} quotes exact${r.failed ? ` · ${r.failed} requests fell back to rules` : ""}</span></div>
-    ${r.pn ? `<div class="big"><b class="ok">${pc(r.pr, r.pn)}%</b><span>AI on, precision: ${r.pr} of ${r.pn} flags were real problems</span></div><div class="big"><b>${pc(r.rr, r.rn)}%</b><span>AI on, recall: ${r.rr} of ${r.rn} problems caught</span></div>` : ""}`;
+function showAiRun(all) {
+  const row = (name, off, r) => !r || !r.total ? "" : `<div class="big"><b>${pc(off.checks_passed, off.checks_total)}%</b><span>${name}, AI off: ${off.checks_passed} of ${off.checks_total} checks · precision ${pc(...off.precision)}% · recall ${pc(...off.recall)}% · ${off.false_alarms} false alarms</span></div>
+    <div class="big"><b class="ok">${pc(r.passed, r.total)}%</b><span>${name}, AI on: ${r.passed} of ${r.total} checks (95% range ${wilson(r.passed, r.total).join("–")}%) · precision ${pc(r.pr, r.pn)}% · recall ${pc(r.rr, r.rn)}% · ${r.flags} false alarms on ${r.clean} clear requests · ${r.exact} of ${r.quotes} quotes exact${r.failed ? ` · ${r.failed} fell back to rules` : ""}</span></div>`;
+  $("aiCmp").innerHTML = row("Final set", results.final, all.final) + row("New requests", results.fresh, all.fresh);
   $("aiCmp").hidden = false;
-  $("aiRunNote").textContent = `Last AI run: ${new Date(r.at).toLocaleString()}. AI suggestions only count if their quote is really in the message.`;
+  $("aiRunNote").textContent = `Last AI run: ${new Date(all.at).toLocaleString()}. AI suggestions only count if their quote is really in the message.`;
 }
 $("aiRunBtn").addEventListener("click", async () => {
   if (!results || $("aiRunBtn").disabled) return;
   if (!aiOn) { $("aiRunMsg").textContent = "The AI is off on this server."; return; }
-  const ids = results.cases.filter(c => c.set === "fresh").map(c => c.id), tot = {passed:0, total:0, flags:0, quotes:0, exact:0, failed:0, pr:0, pn:0, rr:0, rn:0, types:0};
+  const sets = ["final", "fresh"], ids = results.cases.filter(c => sets.includes(c.set)).map(c => [c.id, c.set]);
+  const blank = () => ({passed:0, total:0, flags:0, clean:0, quotes:0, exact:0, failed:0, pr:0, pn:0, rr:0, rn:0});
+  const tot = {final:blank(), fresh:blank()};
   $("aiRunBtn").disabled = true; $("aiRunBar").hidden = false; let done = 0;
-  const one = async id => {
-    for (let t = 0; t < 2; t++) { try { return await post("/api/score", {id, use_ai:true}, 60000); } catch {} }
-    return null;
-  };
+  const one = async id => { for (let t = 0; t < 2; t++) { try { return await post("/api/score", {id, use_ai:true}, 60000); } catch {} } return null; };
   const queue = [...ids];
-  await Promise.all([0, 1, 2].map(async () => { while (queue.length) {
-    const id = queue.shift(), r = await one(id);
-    if (r) { tot.pr += r.flags_right; tot.pn += r.flags_right + r.flags_wrong; tot.rr += r.problems_caught; tot.rn += r.problems; tot.types += r.checks.find(c => c.kind === "type")?.ok ? 1 : 0;
-      tot.passed += r.passed; tot.total += r.total; if (r.clean) { tot.flags += r.flags; tot.clean = (tot.clean || 0) + 1; } tot.quotes += r.quotes; tot.exact += r.exact_quotes; if (!r.ai.used) tot.failed++; }
-    else tot.failed++;
+  await Promise.all([0, 1, 2, 3].map(async () => { while (queue.length) {
+    const [id, set] = queue.shift(), r = await one(id), t = tot[set];
+    if (r) { t.pr += r.flags_right; t.pn += r.flags_right + r.flags_wrong; t.rr += r.problems_caught; t.rn += r.problems;
+      t.passed += r.passed; t.total += r.total; if (r.clean) { t.flags += r.flags; t.clean++; } t.quotes += r.quotes; t.exact += r.exact_quotes; if (!r.ai.used) t.failed++; }
+    else t.failed++;
     done++; $("aiRunBar").firstElementChild.style.width = (100 * done / ids.length) + "%"; $("aiRunMsg").textContent = `${done} of ${ids.length}`;
   } }));
   $("aiRunBtn").disabled = false; $("aiRunMsg").textContent = "Done.";
-  if (tot.total) { tot.at = Date.now(); store.set("redpen.airun3", tot); showAiRun(tot); }
+  if (tot.fresh.total || tot.final.total) { tot.at = Date.now(); store.set("redpen.airun4", tot); showAiRun(tot); }
   else $("aiRunMsg").textContent = "Couldn't reach the AI. Try again in a minute.";
 });
 
