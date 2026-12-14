@@ -1,5 +1,5 @@
 {
- "about": "Hand-labelled test set. 'Built with' (16) and 'Round 2 held-out' (20) requests were used while improving the rules after Round 2, so they show consistency. 'Tester messages' (10) are mid-project client messages provided by Akshay from his testers, also used to build the approval rules. 'Fresh' (15) requests were written and labelled before RedPen was run on them, and the rules were not changed afterwards: this is the honest score on new requests.",
+ "about": "Hand-labelled test set. 'Built with' (16) and 'Round 2 held-out' (20) requests were used while improving the rules after Round 2, so they show consistency. 'Tester messages' (10) are mid-project client messages provided by Akshay from his testers, also used to build the approval rules. 'Fresh' requests (15 after Round 2, 20 more on the final day) were written and labelled before RedPen was run on them, and the rules were not changed afterwards: this is the honest score on new requests.",
  "cases": [
   {
    "id": "R1",
@@ -1141,6 +1141,375 @@
     "Payments"
    ],
    "set": "fresh"
+  },
+  {
+   "id": "N16",
+   "source": "Fresh test, Round 3 (written and labelled before running)",
+   "text": "Need a 3 page website for my CA practice: home, services and contact form. I will write the content. Budget ₹12,000, deadline 10th January. Domain is already bought.",
+   "type": "website",
+   "fields": {
+    "pages": "confirmed",
+    "content_owner": "confirmed",
+    "budget": "confirmed",
+    "deadline": "confirmed",
+    "domain_hosting": "confirmed",
+    "revisions": "missing"
+   },
+   "vague": [],
+   "conflicts": 0,
+   "features": [
+    "Contact form"
+   ],
+   "set": "fresh",
+   "clean": true
+  },
+  {
+   "id": "N17",
+   "source": "Fresh test, Round 3 (written and labelled before running)",
+   "text": "Make a wedding invite card, royal and elegant feel, 2 options. Print size 5x7 inch. Names and date I'll send tonight. Need by Sunday.",
+   "type": "design",
+   "fields": {
+    "format_size": "confirmed",
+    "options_count": "confirmed",
+    "content_owner": "confirmed",
+    "deadline": "confirmed",
+    "budget": "missing"
+   },
+   "vague": [
+    "royal",
+    "elegant"
+   ],
+   "conflicts": 0,
+   "features": [],
+   "set": "fresh"
+  },
+  {
+   "id": "N18",
+   "source": "Fresh test, Round 3 (written and labelled before running)",
+   "text": "Edit 4 YouTube videos of about 10 minutes each from my raw footage. Budget 6000 for all. Thumbnails also. Need first one by Friday.",
+   "type": "video",
+   "fields": {
+    "video_count": "confirmed",
+    "video_length": "unclear",
+    "video_platform": "confirmed",
+    "content_owner": "confirmed",
+    "budget": "confirmed",
+    "deadline": "confirmed"
+   },
+   "vague": [],
+   "conflicts": 0,
+   "features": [],
+   "set": "fresh"
+  },
+  {
+   "id": "N19",
+   "source": "Fresh test, Round 3 (written and labelled before running)",
+   "text": "Write 10 Instagram captions for my handloom saree store. Audience is women 25-45. Tone warm and festive. ₹1,500 total. Deadline 5th Nov.",
+   "type": "content",
+   "fields": {
+    "audience": "confirmed",
+    "tone": "confirmed",
+    "budget": "confirmed",
+    "deadline": "confirmed"
+   },
+   "vague": [],
+   "conflicts": 0,
+   "features": [
+    "Captions"
+   ],
+   "set": "fresh",
+   "clean": true
+  },
+  {
+   "id": "N20",
+   "source": "Fresh test, Round 3 (written and labelled before running)",
+   "text": "Need an Android app for my tuition classes where students see homework and parents get notifications. Admin panel for me to upload. Budget 40k, in 6 weeks.",
+   "type": "app",
+   "fields": {
+    "platform": "confirmed",
+    "admin_panel": "confirmed",
+    "budget": "confirmed",
+    "deadline": "confirmed",
+    "integrations": "missing"
+   },
+   "vague": [],
+   "conflicts": 0,
+   "features": [
+    "Notifications",
+    "Admin panel"
+   ],
+   "set": "fresh",
+   "clean": true
+  },
+  {
+   "id": "N21",
+   "source": "Fresh test, Round 3 (written and labelled before running)",
+   "text": "Got the first draft of the brochure. Colours are fine but the text is too small on page 2. Please fix that and send the final by Thursday.",
+   "type": "approval",
+   "fields": {
+    "approved_scope": "confirmed",
+    "deadline": "confirmed",
+    "budget": "missing"
+   },
+   "vague": [],
+   "conflicts": 0,
+   "features": [],
+   "set": "fresh",
+   "clean": true
+  },
+  {
+   "id": "N22",
+   "source": "Fresh test, Round 3 (written and labelled before running)",
+   "text": "Saw the video. It's okay but something feels off, make it more engaging. Let me know when the next version is ready.",
+   "type": "approval",
+   "fields": {
+    "changes": "unclear",
+    "deadline": "missing"
+   },
+   "vague": [
+    "engaging"
+   ],
+   "conflicts": 0,
+   "features": [],
+   "set": "fresh"
+  },
+  {
+   "id": "N23",
+   "source": "Fresh test, Round 3 (written and labelled before running)",
+   "text": "Bhai mere restaurant ka menu design karna hai, 2 page ka, A4 size. Photos hum denge. Budget 3000. Parso tak chahiye.",
+   "type": "design",
+   "fields": {
+    "format_size": "confirmed",
+    "content_owner": "confirmed",
+    "budget": "confirmed",
+    "deadline": "confirmed",
+    "options_count": "missing"
+   },
+   "vague": [],
+   "conflicts": 0,
+   "features": [],
+   "set": "fresh",
+   "clean": true
+  },
+  {
+   "id": "N24",
+   "source": "Fresh test, Round 3 (written and labelled before running)",
+   "text": "Want a premium looking online store for my jewellery brand with 200 products, payments and delivery tracking. Budget is around 15k. Can you finish in 10 days?",
+   "type": "website",
+   "fields": {
+    "budget": "unclear",
+    "deadline": "confirmed"
+   },
+   "vague": [
+    "premium"
+   ],
+   "conflicts": 1,
+   "features": [
+    "Online store",
+    "Payments",
+    "Tracking"
+   ],
+   "set": "fresh"
+  },
+  {
+   "id": "N25",
+   "source": "Fresh test, Round 3 (written and labelled before running)",
+   "text": "Need 4 SEO blog posts of 1200 words each on home loans for our finance website. Target keywords I will share. Professional tone. ₹800 per post. Deadline 2 weeks.",
+   "type": "content",
+   "fields": {
+    "length": "confirmed",
+    "seo": "confirmed",
+    "tone": "confirmed",
+    "budget": "confirmed",
+    "deadline": "confirmed",
+    "audience": "missing"
+   },
+   "vague": [],
+   "conflicts": 0,
+   "features": [],
+   "set": "fresh",
+   "clean": true
+  },
+  {
+   "id": "N26",
+   "source": "Fresh test, Round 3 (written and labelled before running)",
+   "text": "Fix the bugs in my existing WordPress site: the contact form doesn't send emails and the menu breaks on mobile. Can pay ₹2,000. Need it by tomorrow evening.",
+   "type": "website",
+   "fields": {
+    "budget": "confirmed",
+    "deadline": "confirmed"
+   },
+   "vague": [],
+   "conflicts": 0,
+   "features": [
+    "Bug fixes",
+    "Contact form"
+   ],
+   "set": "fresh",
+   "clean": true
+  },
+  {
+   "id": "N27",
+   "source": "Fresh test, Round 3 (written and labelled before running)",
+   "text": "Please start designing the website now, we will send the logo, text and photos later once finalized. Need it live by 1st Feb. Budget 25,000.",
+   "type": "website",
+   "fields": {
+    "deadline": "confirmed",
+    "budget": "confirmed",
+    "pages": "missing"
+   },
+   "vague": [],
+   "conflicts": 1,
+   "features": [],
+   "set": "fresh"
+  },
+  {
+   "id": "N28",
+   "source": "Fresh test, Round 3 (written and labelled before running)",
+   "text": "Ek 30 second ka reel bana do mere cafe ke liye, Instagram ke liye, trending music ke saath. Kal shaam tak. 1000 rupay.",
+   "type": "video",
+   "fields": {
+    "video_length": "confirmed",
+    "video_platform": "confirmed",
+    "deadline": "confirmed",
+    "budget": "confirmed",
+    "content_owner": "missing"
+   },
+   "vague": [
+    "trending"
+   ],
+   "conflicts": 0,
+   "features": [],
+   "set": "fresh"
+  },
+  {
+   "id": "N29",
+   "source": "Fresh test, Round 3 (written and labelled before running)",
+   "text": "Looking to build a fintech app, something like Paytm but better. Need MVP quickly. Let's discuss budget on call.",
+   "type": "app",
+   "fields": {
+    "deadline": "unclear",
+    "budget": "unclear",
+    "platform": "missing"
+   },
+   "vague": [
+    "like Paytm"
+   ],
+   "conflicts": 0,
+   "features": [],
+   "set": "fresh"
+  },
+  {
+   "id": "N30",
+   "source": "Fresh test, Round 3 (written and labelled before running)",
+   "text": "Need a YouTube banner 2560x1440 and a matching profile picture for my cooking channel 'Masala Mornings'. Colours orange and white. Budget ₹1,200, by Saturday.",
+   "type": "design",
+   "fields": {
+    "format_size": "confirmed",
+    "brand_assets": "confirmed",
+    "budget": "confirmed",
+    "deadline": "confirmed",
+    "options_count": "missing"
+   },
+   "vague": [],
+   "conflicts": 0,
+   "features": [],
+   "set": "fresh",
+   "clean": true
+  },
+  {
+   "id": "N31",
+   "source": "Fresh test, Round 3 (written and labelled before running)",
+   "text": "Happy with the homepage. Can you also add a blog and a booking system within the same agreed budget? We need everything by next Monday.",
+   "type": "approval",
+   "fields": {
+    "approved_scope": "confirmed",
+    "deadline": "confirmed",
+    "budget": "confirmed"
+   },
+   "vague": [],
+   "conflicts": 1,
+   "features": [
+    "Blog",
+    "Booking"
+   ],
+   "set": "fresh"
+  },
+  {
+   "id": "N32",
+   "source": "Fresh test, Round 3 (written and labelled before running)",
+   "text": "Ek simple sa portfolio site chahiye, 4-5 pages, mast dikhna chahiye. Budget 8-10k.",
+   "type": "website",
+   "fields": {
+    "pages": "unclear",
+    "budget": "unclear",
+    "deadline": "missing"
+   },
+   "vague": [
+    "simple",
+    "mast"
+   ],
+   "conflicts": 0,
+   "features": [],
+   "set": "fresh"
+  },
+  {
+   "id": "N33",
+   "source": "Fresh test, Round 3 (written and labelled before running)",
+   "text": "Write my LinkedIn About section and 5 posts for my personal brand as a data analyst. Keep it engaging, not too formal. 300 words for About. Budget 2500. ASAP.",
+   "type": "content",
+   "fields": {
+    "length": "confirmed",
+    "budget": "confirmed",
+    "deadline": "unclear",
+    "audience": "missing"
+   },
+   "vague": [
+    "engaging"
+   ],
+   "conflicts": 0,
+   "features": [],
+   "set": "fresh"
+  },
+  {
+   "id": "N34",
+   "source": "Fresh test, Round 3 (written and labelled before running)",
+   "text": "Need a cinematic brand film for our resort, drone shots, 2 minutes, for website and Instagram. Our budget is tight, maybe 5k.",
+   "type": "video",
+   "fields": {
+    "video_length": "confirmed",
+    "video_platform": "confirmed",
+    "budget": "unclear",
+    "deadline": "missing"
+   },
+   "vague": [
+    "cinematic"
+   ],
+   "conflicts": 1,
+   "features": [],
+   "set": "fresh"
+  },
+  {
+   "id": "N35",
+   "source": "Fresh test, Round 3 (written and labelled before running)",
+   "text": "Build an iOS and Android app for my gym: members book classes, pay monthly fees with Razorpay, and I get an admin panel. Budget ₹1,20,000. Launch by 15th March.",
+   "type": "app",
+   "fields": {
+    "platform": "confirmed",
+    "admin_panel": "confirmed",
+    "integrations": "confirmed",
+    "budget": "confirmed",
+    "deadline": "confirmed"
+   },
+   "vague": [],
+   "conflicts": 0,
+   "features": [
+    "Booking",
+    "Payments",
+    "Admin panel"
+   ],
+   "set": "fresh",
+   "clean": true
   }
  ]
 }
