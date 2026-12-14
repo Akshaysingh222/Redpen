@@ -25,6 +25,8 @@ LIST_INTRO = re.compile(r"\bpages?\s+(?:like|such as|including|:)\s*([^.!?\n]+)"
 # --------------------------------------------------------------------------
 
 def _quote(text: str, start: int, end: int, source: str = "request") -> dict:
+    while start < end and text[start] in " \t\n,;": start += 1       # never quote leading/trailing spaces or commas
+    while end > start and text[end - 1] in " \t\n,;": end -= 1
     return {"text": text[start:end], "start": start, "end": end, "source": source}
 
 
