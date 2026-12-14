@@ -1333,12 +1333,12 @@ async function loadResults() {
     <table><thead><tr><th>Check</th><th>Expected</th><th>RedPen</th><th class="r">Result</th></tr></thead><tbody>
     ${c.checks.map(x => `<tr><td>${esc(x.label)}</td><td>${esc(x.expected)}</td><td>${esc(x.got)}</td><td class="r">${x.ok ? '<span class="okx">✓ right</span>' : '<span class="nox">✗ miss</span>'}</td></tr>`).join("")}
     </tbody></table></details>`).join("");
-  const last = store.get("redpen.airun", null); if (last) showAiRun(last);
+  const last = store.get("redpen.airun2", null); if (last) showAiRun(last);
 }
 function showAiRun(r) {
   const off = results.fresh;
-  $("aiCmp").innerHTML = `<div class="big"><b>${pc(off.checks_passed, off.checks_total)}%</b><span>AI off: ${off.checks_passed} of ${off.checks_total} checks · ${off.false_alarms} false alarms</span></div>
-    <div class="big"><b>${pc(r.passed, r.total)}%</b><span>AI on: ${r.passed} of ${r.total} checks · ${r.flags} false alarms · ${r.exact} of ${r.quotes} quotes exact${r.failed ? ` · ${r.failed} requests fell back to rules` : ""}</span></div>`;
+  $("aiCmp").innerHTML = `<div class="big"><b>${pc(off.checks_passed, off.checks_total)}%</b><span>AI off: ${off.checks_passed} of ${off.checks_total} checks · ${off.false_alarms} false alarms on ${off.clean_requests} clear requests</span></div>
+    <div class="big"><b>${pc(r.passed, r.total)}%</b><span>AI on: ${r.passed} of ${r.total} checks · ${r.flags} false alarms on ${r.clean || 0} clear requests · ${r.exact} of ${r.quotes} quotes exact${r.failed ? ` · ${r.failed} requests fell back to rules` : ""}</span></div>`;
   $("aiCmp").hidden = false;
   $("aiRunNote").textContent = `Last AI run: ${new Date(r.at).toLocaleString()}. AI suggestions only count if their quote is really in the message.`;
 }
@@ -1354,12 +1354,12 @@ $("aiRunBtn").addEventListener("click", async () => {
   const queue = [...ids];
   await Promise.all([0, 1, 2].map(async () => { while (queue.length) {
     const id = queue.shift(), r = await one(id);
-    if (r) { tot.passed += r.passed; tot.total += r.total; tot.flags += r.flags; tot.quotes += r.quotes; tot.exact += r.exact_quotes; if (!r.ai.used) tot.failed++; }
+    if (r) { tot.passed += r.passed; tot.total += r.total; if (r.clean) { tot.flags += r.flags; tot.clean = (tot.clean || 0) + 1; } tot.quotes += r.quotes; tot.exact += r.exact_quotes; if (!r.ai.used) tot.failed++; }
     else tot.failed++;
     done++; $("aiRunBar").firstElementChild.style.width = (100 * done / ids.length) + "%"; $("aiRunMsg").textContent = `${done} of ${ids.length}`;
   } }));
   $("aiRunBtn").disabled = false; $("aiRunMsg").textContent = "Done.";
-  if (tot.total) { tot.at = Date.now(); store.set("redpen.airun", tot); showAiRun(tot); }
+  if (tot.total) { tot.at = Date.now(); store.set("redpen.airun2", tot); showAiRun(tot); }
   else $("aiRunMsg").textContent = "Couldn't reach the AI. Try again in a minute.";
 });
 
