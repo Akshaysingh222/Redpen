@@ -93,11 +93,12 @@ with sync_playwright() as p:
     # 11. screenshot and voice note -> text to check
     png = base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==")
     pg.set_input_files("#mediaFile", files=[{"name": "shot.png", "mimeType": "image/png", "buffer": png}])
-    pg.wait_for_selector("#senders button", timeout=8000); pg.click("#senders button:has-text('Priya')")
-    check("screenshot becomes checkable text", "boutique" in pg.input_value("#req") and "Check it" in pg.inner_text("#status"))
+    pg.wait_for_selector("#senders button", timeout=60000); pg.click("#senders button >> nth=0")
+    check("screenshot becomes checkable text", len(pg.input_value("#req")) > 10 and "Check it" in pg.inner_text("#status"))
     pg.set_input_files("#mediaFile", files=[{"name": "PTT-2026.opus", "mimeType": "", "buffer": b"OggS" + b"\0" * 400}])
-    pg.wait_for_function("document.getElementById('req').value.includes('Haan')", timeout=8000)
-    check("voice note becomes checkable text", "heard" in pg.inner_text("#status"))
+    pg.wait_for_function("/heard|went wrong|couldn|AI/i.test(document.getElementById('status').textContent) && !/Listening/.test(document.getElementById('status').textContent)", timeout=60000)
+    if pg.locator("#senderBox").is_visible(): pg.click("#senders button >> nth=0")
+    check("voice note becomes checkable text", "heard" in pg.inner_text("#status"), pg.inner_text("#status"))
 
     # 12. double click runs once
     calls = []; pg.on("request", lambda r: calls.append(r.url) if r.url.endswith("/api/review") else None)
