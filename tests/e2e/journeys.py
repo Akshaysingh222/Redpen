@@ -100,6 +100,15 @@ with sync_playwright() as p:
     if pg.locator("#senderBox").is_visible(): pg.click("#senders button >> nth=0")
     check("voice note becomes checkable text", "heard" in pg.inner_text("#status"), pg.inner_text("#status"))
 
+    # 11b. Word brief upload is read in code
+    import zipfile as _z
+    dbuf = io.BytesIO()
+    with _z.ZipFile(dbuf, "w") as z:
+        z.writestr("word/document.xml", '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p><w:r><w:t>Need a menu card design, A4, budget 3000</w:t></w:r></w:p></w:body></w:document>')
+    pg.set_input_files("#mediaFile", files=[{"name": "brief.docx", "mimeType": "", "buffer": dbuf.getvalue()}])
+    pg.wait_for_function("document.getElementById('req').value.includes('menu card')", timeout=10000)
+    check("Word brief becomes checkable text", "from the document" in pg.inner_text("#status"))
+
     # 12. double click runs once
     calls = []; pg.on("request", lambda r: calls.append(r.url) if r.url.endswith("/api/review") else None)
     pg.dblclick("#go"); pg.wait_for_selector("#notes .note"); pg.wait_for_timeout(2500)

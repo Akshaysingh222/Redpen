@@ -349,7 +349,7 @@ pre.api{background:#1C1A17;color:#F3EBDD;border-radius:6px;padding:12px 14px;fon
 
           <div id="before">
             <h1 id="sheetTitle">Paste the client's message.<br>I'll mark it up.</h1>
-            <p class="sub">Paste text, import a WhatsApp chat, or add a voice note or screenshot. Every mark quotes their exact words.</p>
+            <p class="sub">Paste text, import a WhatsApp chat, or add a voice note, screenshot, or PDF or Word brief. Every mark quotes their exact words.</p>
             <label for="req" class="sr">Client request</label>
             <textarea id="req" maxlength="6000" placeholder="e.g. Hi! We need a modern website for our bakery… need it ASAP."></textarea>
             <div class="actions">
@@ -364,9 +364,9 @@ pre.api{background:#1C1A17;color:#F3EBDD;border-radius:6px;padding:12px 14px;fon
               <input type="file" id="chatFile" accept=".txt,.zip,text/plain,application/zip" class="sr">
               <label class="filebtn" for="mediaFile">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5B3FA6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
-                Voice note or screenshot
+                Voice note, screenshot or brief
               </label>
-              <input type="file" id="mediaFile" accept="audio/*,image/*,.opus,.ogg,.m4a,.mp3,.wav" class="sr">
+              <input type="file" id="mediaFile" accept="audio/*,image/*,.opus,.ogg,.m4a,.mp3,.wav,.pdf,.docx,application/pdf" class="sr">
             </div>
             <div class="status" id="status" role="status" aria-live="polite"></div>
             <div id="senderBox" hidden>
@@ -614,11 +614,11 @@ pre.api{background:#1C1A17;color:#F3EBDD;border-radius:6px;padding:12px 14px;fon
       <p class="sub" id="resAbout">loading…</p>
 
       <h2>On brand-new requests</h2>
-      <p class="setnote">15 requests written and labelled after Round 2, before RedPen ever ran on them. The rules were not changed after seeing these results.</p>
+      <p class="setnote">35 requests (15 written after Round 2, 20 more on the final day), each labelled before RedPen ever ran on it; the labels are in the commit history before the results. The rules were not changed after seeing these results. <b>Precision</b> = flags that were real problems (few false alarms). <b>Recall</b> = problems caught (few misses).</p>
       <div class="bigs" id="bigFresh"></div>
       <div class="bars" id="barsFresh"></div>
       <div class="aiRun">
-        <p class="setnote" id="aiRunNote">Run the same 15 requests with the AI on, to compare. Takes about a minute; uses this server's Gemini key.</p>
+        <p class="setnote" id="aiRunNote">Run the same 35 requests with the AI on, to compare. Takes about a minute; uses this server's Gemini key.</p>
         <div class="btnrow" style="margin-top:0"><button class="btn" id="aiRunBtn">Run with AI on</button><span class="done" id="aiRunMsg" role="status"></span></div>
         <div class="runbar" id="aiRunBar" hidden><i></i></div>
         <div class="cmp" id="aiCmp" hidden></div>
@@ -670,6 +670,9 @@ const PILE = [
   {from:"Salon owner (hard case)", text:"Our salon needs something like what Lakme has online, where people can pick a stylist and a slot. Should be done before the wedding season rush. Last guy charged us around what a phone costs, so similar is fine.",
    reply:"A website with online booking. Live by 15th January. Budget ₹25,000. We will send photos of the salon."},
 ];
+/* A real Gemini run on each sample, recorded on 14 Dec 2026 (quotes checked above by code), so the
+   samples and the guided demo work instantly even if the AI is slow or over its limit. Edit a sample and the AI runs live. */
+const RECORDED = [{"ai": {"used": true, "kept": 2, "dropped": 0, "error": null, "model": "gemini-flash-latest"}, "items": [{"id": "ai-missing-1", "kind": "ai", "field": null, "status": "missing", "label": "Platform", "quotes": [], "note": "", "question": "Do you have a preferred tech stack or platform (e.g., WordPress/WooCommerce, Shopify, custom)?", "options": [], "priority": 3, "source": "ai"}, {"id": "ai-missing-3", "kind": "ai", "field": null, "status": "missing", "label": "Brand assets", "quotes": [], "note": "", "question": "Do you have existing branding assets like a logo, color palette, and menu copy ready?", "options": [], "priority": 3, "source": "ai"}]}, {"ai": {"used": true, "kept": 2, "dropped": 0, "error": null, "model": "gemini-flash-latest"}, "items": [{"id": "ai-missing-1", "kind": "ai", "field": null, "status": "missing", "label": "Deliverable formats", "quotes": [], "note": "", "question": "Which file formats (e.g., AI, PNG, SVG, PDF) will you need for the final logo?", "options": [], "priority": 3, "source": "ai"}, {"id": "ai-missing-2", "kind": "ai", "field": null, "status": "missing", "label": "Cafe name and details", "quotes": [], "note": "", "question": "What is the exact name of your cafe and any tagline to be included in the logo?", "options": [], "priority": 3, "source": "ai"}]}, {"ai": {"used": true, "kept": 0, "dropped": 0, "error": null, "model": "gemini-flash-latest"}, "items": []}, {"ai": {"used": true, "kept": 2, "dropped": 0, "error": null, "model": "gemini-flash-latest"}, "items": [{"id": "ai-missing-1", "kind": "ai", "field": null, "status": "missing", "label": "Platform", "quotes": [], "note": "", "question": "Do you have a preferred platform or tech stack (e.g., WordPress, custom code)?", "options": [], "priority": 3, "source": "ai"}, {"id": "ai-missing-3", "kind": "ai", "field": null, "status": "missing", "label": "Brand assets", "quotes": [], "note": "", "question": "Do you have existing branding assets, like a logo, photos of the gym, and text content ready?", "options": [], "priority": 3, "source": "ai"}]}, {"ai": {"used": true, "kept": 7, "dropped": 0, "error": null, "model": "gemini-flash-latest"}, "items": [{"id": "field-deadline", "kind": "field", "field": "deadline", "status": "unclear", "label": "Deadline", "quotes": [{"text": "done before the wedding season rush", "start": 108, "end": 143, "source": "request"}], "note": "Found by AI; the quote was checked against the message.", "question": "What is the latest date you can accept for delivery?", "options": [], "priority": 1, "source": "ai"}, {"id": "field-budget", "kind": "field", "field": "budget", "status": "unclear", "label": "Budget", "quotes": [{"text": "around what a phone costs, so similar is fine", "start": 165, "end": 210, "source": "request"}], "note": "Found by AI; the quote was checked against the message.", "question": "What budget range do you have in mind?", "options": [], "priority": 2, "source": "ai"}, {"id": "ai-0", "kind": "ai", "field": null, "status": "unclear", "label": "Core features", "quotes": [{"text": "where people can pick a stylist and a slot", "start": 54, "end": 96, "source": "request"}], "note": "", "question": "Besides selecting a stylist and time slot, what other specific features or pages do you need?", "options": [], "priority": 2, "source": "ai"}, {"id": "ai-missing-0", "kind": "ai", "field": null, "status": "missing", "label": "Platform", "quotes": [], "note": "", "question": "Do you need a standalone website, a web app, or a mobile app for iOS/Android?", "options": [], "priority": 3, "source": "ai"}, {"id": "ai-missing-1", "kind": "ai", "field": null, "status": "missing", "label": "Integrations", "quotes": [], "note": "", "question": "Do you need an online payment gateway integrated, or will clients pay at the salon?", "options": [], "priority": 3, "source": "ai"}, {"id": "ai-missing-2", "kind": "ai", "field": null, "status": "missing", "label": "Admin panel", "quotes": [], "note": "", "question": "Do you require an admin dashboard to manage bookings, staff schedules, and services?", "options": [], "priority": 3, "source": "ai"}, {"id": "ai-missing-3", "kind": "ai", "field": null, "status": "missing", "label": "Domain hosting", "quotes": [], "note": "", "question": "Do you already have a domain and hosting setup, or should that be included in the project?", "options": [], "priority": 3, "source": "ai"}]}];
 const GENERIC_REPLY = "We need 5 pages. Deadline is 20th December. Budget is ₹15,000. We will send the text and photos.";
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -769,6 +772,7 @@ function pickSender(name) {
   if (text.length > 6000) text = text.slice(-6000);  // keep the most recent part
   $("req").value = text; $("senderBox").hidden = true;
   $("status").textContent = chatFrom === "chat" ? `Loaded ${chat.messages[name].length} messages from ${name}. Tap “Mark it up”.`
+    : chatFrom === "doc" ? "This is the text from the document. Check it, cut anything that isn't the client's request, then tap “Mark it up”."
     : `This is what the AI ${chatFrom === "voice" ? "heard" : "read"}. Check it against the ${chatFrom === "voice" ? "voice note" : "screenshot"}, fix anything wrong, then tap “Mark it up”.`;
   chatFrom = "chat"; $("req").focus();
 }
@@ -787,12 +791,15 @@ const AUDIO_EXT = {opus:"audio/ogg", ogg:"audio/ogg", m4a:"audio/mp4", mp3:"audi
 $("mediaFile").addEventListener("change", async () => {
   const f = $("mediaFile").files[0]; $("mediaFile").value = "";
   if (!f || busy) return;
-  const ext = (f.name.split(".").pop() || "").toLowerCase(), isImg = /^image\//.test(f.type), mime = isImg ? "image/jpeg" : (AUDIO_EXT[ext] || f.type);
-  if (!isImg && !/^audio\//.test(mime)) { $("status").innerHTML = '<span class="err">Use a screenshot (JPG, PNG) or a voice note (OPUS, M4A, MP3, WAV).</span>'; return; }
-  if (!aiOn) { $("status").innerHTML = '<span class="err">Reading voice notes and screenshots needs the AI, which is off right now. Paste the text instead.</span>'; return; }
+  const ext = (f.name.split(".").pop() || "").toLowerCase(), isImg = /^image\//.test(f.type);
+  const DOC = {pdf:"application/pdf", docx:"application/vnd.openxmlformats-officedocument.wordprocessingml.document"}, isDoc = !!DOC[ext];
+  const mime = isImg ? "image/jpeg" : isDoc ? DOC[ext] : (AUDIO_EXT[ext] || f.type);
+  if (!isImg && !isDoc && !/^audio\//.test(mime)) { $("status").innerHTML = '<span class="err">Use a screenshot (JPG, PNG), a voice note (OPUS, M4A, MP3, WAV), or a PDF or Word (.docx) brief.</span>'; return; }
+  if (isDoc && f.size > 4000000) { $("status").innerHTML = '<span class="err">That document is over 4 MB. Paste the text instead.</span>'; return; }
+  if (!aiOn && ext !== "docx") { $("status").innerHTML = '<span class="err">Reading voice notes and screenshots needs the AI, which is off right now. Paste the text instead.</span>'; return; }
   if (!isImg && f.size > 4000000) { $("status").innerHTML = '<span class="err">That voice note is over 4 MB. Try a shorter one.</span>'; return; }
-  busy = true; chatFrom = isImg ? "shot" : "voice";
-  $("status").textContent = isImg ? "Reading the screenshot… (a few seconds)" : "Listening to the voice note… (a few seconds)";
+  busy = true; chatFrom = isImg ? "shot" : isDoc ? "doc" : "voice";
+  $("status").textContent = isImg ? "Reading the screenshot… (a few seconds)" : isDoc ? "Reading the document…" : "Listening to the voice note… (a few seconds)";
   try {
     let b64;
     if (isImg) {
@@ -801,11 +808,11 @@ $("mediaFile").addEventListener("change", async () => {
       c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height); b64 = c.toDataURL("image/jpeg", .85).split(",")[1];
     } else b64 = await fileB64(f);
     chat = await post("/api/transcribe", {data:b64, mime}, 60000);
-    showSenders(isImg ? "in this screenshot" : "in this voice note");
+    showSenders(isImg ? "in this screenshot" : isDoc ? "in this document" : "in this voice note");
   } catch (e) { $("status").innerHTML = '<span class="err">' + esc(e.message) + "</span>"; }
   finally { busy = false; }
 });
-let chatFrom = "chat";
+let chatFrom = "chat", liveAiOnce = false;
 $("senders").addEventListener("click", e => {
   const b = e.target.closest("button[data-s]"); if (b) pickSender(chat.senders[+b.dataset.s].name);
 });
@@ -826,19 +833,33 @@ async function run(opts = {}) {
     else { data.approval = opts.keep.approval || null; }
     showAfter();
     renderAll(true);
-    addVersion(opts.keep ? `project type changed to ${TYPE_LABEL[forcedType] || forcedType}` : "from the request");
+    addVersion(opts.label || opts.keep ? opts.label || `project type changed to ${TYPE_LABEL[forcedType] || forcedType}` : "from the request");
     $("status").textContent = ""; $("senderBox").hidden = true;
     if (!opts.keep) $("sheet").scrollIntoView({behavior:"smooth", block:"start"});
-    if (aiOn) addAi(text, myRun);
+    if (aiOn || PILE.some(p => p.text === text)) { aiPending = true; addAi(text, myRun); }
   } catch (e) { $("status").innerHTML = '<span class="err">' + esc(e.message) + "</span>"; if (opts.keep) toast(esc(e.message)); }
   finally { $("go").disabled = false; busy = false; }
 }
 
 /* The AI takes several seconds, so its suggestions are added after the rules' mark-up is already on screen. */
-async function addAi(text, myRun) {
+async function addAi(text, myRun, live = false) {
   try {
-    const r = await post("/api/review", {text, custom: myRules(), project_type: forcedType}, 45000);
+    const k = PILE.findIndex(p => p.text === text);
+    if (liveAiOnce) { live = true; liveAiOnce = false; }
+    const r = !live && k >= 0 && RECORDED[k] && !forcedType ? {items:RECORDED[k].items, ai:{...RECORDED[k].ai, recorded:true}}
+      : await post("/api/review", {text, custom: myRules(), project_type: forcedType}, 45000);
     if (myRun !== runId) return;               // a newer review started meanwhile
+    if (r.ai && r.ai.type_from && r.project_type && r.project_type.key !== data.project_type.key) {
+      // the AI corrected the project type (its quote was checked by code): switch checklist, keep your edits
+      const old = new Map(items.map(i => [i.id, i]));
+      items = r.items.map(i => { const o = old.get(i.id); return o && (o.removed || o.source === "user") ? {...i, removed:o.removed, status:o.status, source:o.source, orig:o.orig} : {...i, removed:false}; })
+        .concat(items.filter(i => i.kind === "user"));
+      const from = data.project_type.label; data.project_type = r.project_type; data.ai = r.ai;
+      toast(`The AI changed the project type from <b>${esc(from)}</b> to <b>${esc(r.project_type.label)}</b>, quoting the client. Wrong? Change it from the dropdown at the top.`);
+      aiPending = false; renderAll(false);
+      if (versions.length) { versions[versions.length - 1] = snapshot(versions[versions.length - 1].label); renderVersions(); }
+      return;
+    }
     const have = new Map(items.map(i => [i.id, i]));
     for (const i of r.items.filter(i => i.source === "ai")) {
       const mine = have.get(i.id);
@@ -878,6 +899,8 @@ function openReview(rec) {
   data = rec.data; items = rec.items; edits = rec.edits || {}; versions = rec.versions || []; skipQ = new Set(rec.skip || []); rid = rec.id;
   aiPending = false; runId++; forcedType = data.forced || null; showAfter(); renderAll(false);
 }
+window.addEventListener("pagehide", () => { if (saveTimer) { clearTimeout(saveTimer); saveTimer = null; save(); } });
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden" && saveTimer) { clearTimeout(saveTimer); saveTimer = null; save(); } });
 function renderDrawer() {
   const list = store.get("redpen.reviews", []);
   $("drawer").hidden = !list.length || $("pile").hidden;
@@ -992,8 +1015,10 @@ function renderLetter(animate) {
     if (ends[end]) html += [...ends[end]].sort((a, b) => a - b).map(n => `<sup class="n" data-n="${n}">${n}</sup>`).join('<sup class="n">,</sup>');
     pos = end;
   }
+  const keepSel = typeof selbar !== "undefined" && !selbar.hidden && selRange ? [...selRange] : null;
   $("letter").innerHTML = html;
   if (typeof selbar !== "undefined") { selbar.hidden = true; $("letter").appendChild(selbar); }
+  if (keepSel) setTimeout(() => selectOffsets(...keepSel), 0);   // an AI update arrived while you were selecting
   $("letter").querySelectorAll(".m").forEach(el => {
     const go = () => { const id = el.dataset.ids.split(" ").find(x => nums[x]); if (id) flashNote(id); };
     el.addEventListener("click", go);
@@ -1006,10 +1031,11 @@ function renderLetter(animate) {
   $("missingLine").innerHTML = miss.length ? `<span class="lab">Not in the request</span>${miss.map((i, c) => `<span class="chip" style="--c:${c}"><i>${nums[i.id]}</i>${esc(i.label)}</span>`).join("")}` : "";
   const a = data.ai, h = data.hidden || {}, n = Object.values(h).reduce((x, y) => x + (+y || 0), 0), bits = [];
   if (aiPending) bits.push("AI is reading it for more…");
-  else if (a.used) bits.push(!a.kept && !a.dropped ? "AI found nothing extra" : `AI added ${a.kept}` + (a.dropped ? `, dropped ${a.dropped} whose quote wasn't in the message` : ""));
+  else if (a.used) bits.push((!a.kept && !a.dropped ? "AI found nothing extra" : `AI added ${a.kept}` + (a.dropped ? `, dropped ${a.dropped} whose quote wasn't in the message` : "")) + (a.recorded ? " (saved real Gemini run)" : ""));
   else if (a.error && a.error !== "no key") bits.push("AI unavailable, so rules only");
   if (n) bits.push(`${n} personal detail${n > 1 ? "s" : ""} hidden from the AI`);
-  $("meta").textContent = bits.join(" · ");
+  $("meta").innerHTML = esc(bits.join(" · ")) + (a.recorded && aiOn ? ' · <button class="linkbtn" id="aiLive">Run the AI live</button>' : "");
+  if ($("aiLive")) $("aiLive").onclick = () => { liveAiOnce = true; run({text:data.text, forceType:forcedType, keep:{approval:data.approval}, label:"AI run live"}); };
 }
 
 function flashNote(id) {
@@ -1170,6 +1196,15 @@ function textOffset(node, off) {
   return -1;
 }
 let selRange = null;
+function selectOffsets(a, b) {
+  const w = document.createTreeWalker($("letter"), NodeFilter.SHOW_TEXT, {acceptNode:n => n.parentElement.closest("sup,.selbar") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT});
+  let pos = 0, n, r = document.createRange(), started = false;
+  while ((n = w.nextNode())) {
+    if (!started && a <= pos + n.length) { r.setStart(n, a - pos); started = true; }
+    if (started && b <= pos + n.length) { r.setEnd(n, b - pos); getSelection().removeAllRanges(); getSelection().addRange(r); return; }
+    pos += n.length;
+  }
+}
 document.addEventListener("selectionchange", () => {
   const sel = getSelection();
   if (!data || !sel.rangeCount || sel.isCollapsed || !$("letter").contains(sel.anchorNode) || !$("letter").contains(sel.focusNode)) { if (!selbar.matches(":hover")) selbar.hidden = true; return; }
@@ -1507,7 +1542,9 @@ function bigs(s) {
   return `<div class="big"><b>${pc(s.checks_passed, s.checks_total)}%</b><span>${s.checks_passed} of ${s.checks_total} checks right${s.range95 ? ` · 95% range ${s.range95[0]}–${s.range95[1]}%` : ""}</span></div>
     <div class="big"><b class="ok">${s.quotes_exact}/${s.quotes_total}</b><span>quotes are the client's exact words</span></div>
     <div class="big"><b class="${s.false_alarms ? "" : "ok"}">${s.false_alarms}</b><span>false alarms on ${s.clean_requests} clear request${s.clean_requests === 1 ? "" : "s"}</span></div>
-    <div class="big"><b>${s.requests}</b><span>requests</span></div>`;
+    <div class="big"><b>${s.requests}</b><span>requests</span></div>
+    ${s.precision ? `<div class="big"><b class="ok">${pc(...s.precision)}%</b><span>precision: ${s.precision[0]} of ${s.precision[1]} flags were real problems · 95% range ${wilson(...s.precision).join("–")}%</span></div>
+    <div class="big"><b>${pc(...s.recall)}%</b><span>recall: ${s.recall[0]} of ${s.recall[1]} problems caught · 95% range ${wilson(...s.recall).join("–")}%</span></div>` : ""}`;
 }
 async function loadResults() {
   if (results) return;
@@ -1534,7 +1571,7 @@ async function loadResults() {
     <table><thead><tr><th>Check</th><th>Expected</th><th>RedPen</th><th class="r">Result</th></tr></thead><tbody>
     ${c.checks.map(x => `<tr><td>${esc(x.label)}</td><td>${esc(x.expected)}</td><td>${esc(x.got)}</td><td class="r">${x.ok ? '<span class="okx">✓ right</span>' : '<span class="nox">✗ miss</span>'}</td></tr>`).join("")}
     </tbody></table></details>`).join("");
-  const last = store.get("redpen.airun2", null); if (last) showAiRun(last);
+  const last = store.get("redpen.airun3", null); if (last) showAiRun(last);
 }
 function wilson(k, n) {
   if (!n) return [0, 0];
@@ -1543,15 +1580,16 @@ function wilson(k, n) {
 }
 function showAiRun(r) {
   const off = results.fresh;
-  $("aiCmp").innerHTML = `<div class="big"><b>${pc(off.checks_passed, off.checks_total)}%</b><span>AI off: ${off.checks_passed} of ${off.checks_total} checks (95% range ${off.range95[0]}–${off.range95[1]}%) · ${off.false_alarms} false alarms on ${off.clean_requests} clear requests</span></div>
-    <div class="big"><b>${pc(r.passed, r.total)}%</b><span>AI on: ${r.passed} of ${r.total} checks (95% range ${wilson(r.passed, r.total).join("–")}%) · ${r.flags} false alarms on ${r.clean || 0} clear requests · ${r.exact} of ${r.quotes} quotes exact${r.failed ? ` · ${r.failed} requests fell back to rules` : ""}</span></div>`;
+  $("aiCmp").innerHTML = `<div class="big"><b>${pc(off.checks_passed, off.checks_total)}%</b><span>AI off: ${off.checks_passed} of ${off.checks_total} checks (95% range ${off.range95[0]}–${off.range95[1]}%) · precision ${pc(...off.precision)}%, recall ${pc(...off.recall)}% · ${off.false_alarms} false alarms on ${off.clean_requests} clear requests</span></div>
+    <div class="big"><b>${pc(r.passed, r.total)}%</b><span>AI on: ${r.passed} of ${r.total} checks (95% range ${wilson(r.passed, r.total).join("–")}%) · ${r.flags} false alarms on ${r.clean || 0} clear requests · ${r.exact} of ${r.quotes} quotes exact${r.failed ? ` · ${r.failed} requests fell back to rules` : ""}</span></div>
+    ${r.pn ? `<div class="big"><b class="ok">${pc(r.pr, r.pn)}%</b><span>AI on, precision: ${r.pr} of ${r.pn} flags were real problems</span></div><div class="big"><b>${pc(r.rr, r.rn)}%</b><span>AI on, recall: ${r.rr} of ${r.rn} problems caught</span></div>` : ""}`;
   $("aiCmp").hidden = false;
   $("aiRunNote").textContent = `Last AI run: ${new Date(r.at).toLocaleString()}. AI suggestions only count if their quote is really in the message.`;
 }
 $("aiRunBtn").addEventListener("click", async () => {
   if (!results || $("aiRunBtn").disabled) return;
   if (!aiOn) { $("aiRunMsg").textContent = "The AI is off on this server."; return; }
-  const ids = results.cases.filter(c => c.set === "fresh").map(c => c.id), tot = {passed:0, total:0, flags:0, quotes:0, exact:0, failed:0};
+  const ids = results.cases.filter(c => c.set === "fresh").map(c => c.id), tot = {passed:0, total:0, flags:0, quotes:0, exact:0, failed:0, pr:0, pn:0, rr:0, rn:0, types:0};
   $("aiRunBtn").disabled = true; $("aiRunBar").hidden = false; let done = 0;
   const one = async id => {
     for (let t = 0; t < 2; t++) { try { return await post("/api/score", {id, use_ai:true}, 60000); } catch {} }
@@ -1560,12 +1598,13 @@ $("aiRunBtn").addEventListener("click", async () => {
   const queue = [...ids];
   await Promise.all([0, 1, 2].map(async () => { while (queue.length) {
     const id = queue.shift(), r = await one(id);
-    if (r) { tot.passed += r.passed; tot.total += r.total; if (r.clean) { tot.flags += r.flags; tot.clean = (tot.clean || 0) + 1; } tot.quotes += r.quotes; tot.exact += r.exact_quotes; if (!r.ai.used) tot.failed++; }
+    if (r) { tot.pr += r.flags_right; tot.pn += r.flags_right + r.flags_wrong; tot.rr += r.problems_caught; tot.rn += r.problems; tot.types += r.checks.find(c => c.kind === "type")?.ok ? 1 : 0;
+      tot.passed += r.passed; tot.total += r.total; if (r.clean) { tot.flags += r.flags; tot.clean = (tot.clean || 0) + 1; } tot.quotes += r.quotes; tot.exact += r.exact_quotes; if (!r.ai.used) tot.failed++; }
     else tot.failed++;
     done++; $("aiRunBar").firstElementChild.style.width = (100 * done / ids.length) + "%"; $("aiRunMsg").textContent = `${done} of ${ids.length}`;
   } }));
   $("aiRunBtn").disabled = false; $("aiRunMsg").textContent = "Done.";
-  if (tot.total) { tot.at = Date.now(); store.set("redpen.airun2", tot); showAiRun(tot); }
+  if (tot.total) { tot.at = Date.now(); store.set("redpen.airun3", tot); showAiRun(tot); }
   else $("aiRunMsg").textContent = "Couldn't reach the AI. Try again in a minute.";
 });
 

@@ -50,11 +50,39 @@ def score_case(case: dict, use_ai: bool = False) -> dict:
     exact = sum(r["text"][q["start"]:q["end"]] == q["text"] for q in quotes)
 
     flags = sum(i["status"] == "unclear" for i in items)
+
+    # Precision and recall on problems (unclear, missing, vague words, clashes).
+    # Recall: labelled problems RedPen caught. Precision: flags RedPen raised that the labels
+    # call a problem; a flag on something labelled fine (or on a clean request) is a false flag.
+    # Flags on things the labels say nothing about are not counted either way.
+    problem_checks = [c for c in checks if c["kind"] in ("field", "vague", "conflict")
+                      and (c["expected"] in ("unclear", "missing", "flagged") or (c["kind"] == "conflict" and c["expected"]))]
+    p_caught = sum(c["ok"] for c in problem_checks)
+    fields_want = case.get("fields", {})
+    terms = [t.lower() for t in case.get("vague", [])]
+    right = wrong = 0
+    for i in items:
+        if i["status"] != "unclear" or i["kind"] == "project":
+            continue
+        qs = " ".join(q["text"].lower() for q in i["quotes"])
+        if case.get("clean"):
+            wrong += 1
+        elif i["kind"] == "conflict":
+            right += 1 if case.get("conflicts", 0) else 0
+            wrong += 0 if case.get("conflicts", 0) else 1
+        elif any(t in qs for t in terms):
+            right += 1
+        elif i.get("field") in fields_want:
+            if fields_want[i["field"]] == "unclear":
+                right += 1
+            else:
+                wrong += 1
     return {
         "id": case["id"], "source": case["source"], "text": r["text"], "clean": bool(case.get("clean")), "ai": r["ai"],
         "set": case.get("set", "built"),
         "checks": checks, "passed": sum(c["ok"] for c in checks), "total": len(checks),
         "quotes": len(quotes), "exact_quotes": exact, "flags": flags,
+        "problems": len(problem_checks), "problems_caught": p_caught, "flags_right": right, "flags_wrong": wrong,
     }
 
 
@@ -82,6 +110,8 @@ def _summary(cases: list[dict]) -> dict:
         "checks_passed": sum(c["passed"] for c in cases),
         "checks_total": sum(c["total"] for c in cases),
         "range95": wilson(sum(c["passed"] for c in cases), sum(c["total"] for c in cases)),
+        "recall": [sum(c["problems_caught"] for c in cases), sum(c["problems"] for c in cases)],
+        "precision": [sum(c["flags_right"] for c in cases), sum(c["flags_right"] + c["flags_wrong"] for c in cases)],
         "quotes_exact": sum(c["exact_quotes"] for c in cases),
         "quotes_total": sum(c["quotes"] for c in cases),
         "clean_requests": len(clean),

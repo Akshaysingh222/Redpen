@@ -19,6 +19,8 @@ DEFAULT_MODELS = ["gemini-flash-latest", "gemini-flash-lite-latest"]
 PROMPT = """You review a client's project request for a freelancer.
 Return ONLY JSON in this shape:
 {
+  "project_type": {"key": "website | app | design | video | content | approval | general",
+                   "quote": "2 to 8 words copied EXACTLY from the request that show the type"},
   "items": [
     {"status": "confirmed" | "unclear",
      "label": "short name of the requirement",
@@ -37,6 +39,7 @@ Rules:
 - Never add requirements, numbers or dates the client did not write.
 - The request may mix English and Hindi (Hinglish). Quote it exactly as written.
 - "missing" lists important decisions the request does not mention at all (max 5).
+- project_type: website (incl. online stores, fixes to a site), app (mobile or web software), design (logos, posters, menus, cards, banners), video (editing, reels, films), content (writing, captions, posts), approval (feedback or sign-off on work already delivered), general (anything else).
 
 Request:
 <<<
@@ -117,7 +120,8 @@ def parse(raw: str) -> dict:
     data = json.loads(raw)
     items = [i for i in data.get("items", []) if isinstance(i, dict)]
     missing = [m for m in data.get("missing", []) if isinstance(m, dict)]
-    return {"items": items, "missing": missing}
+    pt = data.get("project_type")
+    return {"items": items, "missing": missing, "project_type": pt if isinstance(pt, dict) else None}
 
 
 
@@ -132,13 +136,18 @@ Do not summarise, translate, correct or add anything. Mark words you cannot hear
 Return ONLY JSON: {"messages": [{"sender": "Voice note", "text": "the transcript"}]}"""
 
 
+DOC_PROMPT = """This PDF is a project brief or a message from a client.
+Copy its text exactly as written, in reading order, without fixing, summarising or translating. Leave out page numbers and repeated headers.
+Return ONLY JSON: {"messages": [{"sender": "Document", "text": "the full text"}]}"""
+
+
 def transcribe(b64: str, mime: str, timeout: float = 45.0) -> tuple[dict | None, str | None]:
     """Turn a screenshot or a voice note into chat-shaped text with Gemini.
     Returns ({"senders", "messages"}, error). The user checks the text before review."""
     key = os.environ.get("GEMINI_API_KEY")
     if not key:
         return None, "Reading screenshots and voice notes needs the AI, which is off on this server."
-    prompt = AUDIO_PROMPT if mime.startswith("audio/") else IMAGE_PROMPT
+    prompt = AUDIO_PROMPT if mime.startswith("audio/") else DOC_PROMPT if mime == "application/pdf" else IMAGE_PROMPT
     config = {"responseMimeType": "application/json", "temperature": 0, "thinkingConfig": {"thinkingLevel": "low"}}
     body = {"contents": [{"role": "user", "parts": [{"inline_data": {"mime_type": mime, "data": b64}}, {"text": prompt}]}],
             "generationConfig": config}

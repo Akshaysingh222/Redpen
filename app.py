@@ -9,7 +9,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import HTMLResponse, JSONResponse
 from pydantic import BaseModel, Field
 
-from redpen import engine, evaluate, llm, whatsapp
+from redpen import docs, engine, evaluate, llm, whatsapp
 
 app = FastAPI(title="RedPen", docs_url=None, redoc_url=None, openapi_url=None)
 
@@ -17,6 +17,7 @@ INDEX_HTML = (Path(__file__).parent / "static" / "index.html").read_text(encodin
 TYPES = {"website", "app", "design", "video", "content", "approval", "general"}
 AUDIO = {"audio/ogg", "audio/opus", "audio/mpeg", "audio/mp3", "audio/wav", "audio/x-wav", "audio/aac", "audio/mp4", "audio/x-m4a", "audio/flac", "audio/webm"}
 IMAGE = {"image/jpeg", "image/png", "image/webp"}
+DOCX = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
 
 
 class CustomField(BaseModel):
@@ -132,8 +133,14 @@ def transcribe(body: MediaIn) -> dict:
     mime = body.mime.split(";")[0].strip().lower()
     if mime == "audio/opus":
         mime = "audio/ogg"  # WhatsApp voice notes are Opus in an Ogg container
-    if mime not in AUDIO | IMAGE:
-        raise HTTPException(415, "Use a screenshot (JPG, PNG) or a voice note (OPUS, OGG, MP3, M4A, WAV).")
+    if mime == DOCX:   # Word briefs are read in code, no AI needed
+        try:
+            text = docs.docx_text(base64.b64decode(body.data, validate=True))
+        except (binascii.Error, ValueError) as e:
+            raise HTTPException(422, str(e) if "docx" in str(e).lower() or "text" in str(e) or "big" in str(e) else "That file couldn't be read.")
+        return llm.to_chat([{"sender": "Document", "text": text}])
+    if mime not in AUDIO | IMAGE | {"application/pdf"}:
+        raise HTTPException(415, "Use a screenshot (JPG, PNG), a voice note (OPUS, OGG, MP3, M4A, WAV), or a PDF or Word brief.")
     try:
         base64.b64decode(body.data[:1000] + "=" * (-len(body.data[:1000]) % 4), validate=True)
     except binascii.Error:

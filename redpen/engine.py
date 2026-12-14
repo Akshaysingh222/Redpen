@@ -218,6 +218,55 @@ def find_conflicts(text: str) -> list[dict]:
     return out
 
 
+# --- the client changed their mind: two different values for the same decision ---------
+_MONTHS = "jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec"
+_AMOUNT = re.compile(
+    r"(?i)(?:\b(?:budget|pay|paying|price|cost|charge|fee|rate)\b[^.\n?!]{0,25}?|)"
+    r"(?:₹|rs\.?\s?|inr\s?)\s?(\d[\d,]*(?:\.\d+)?)\s?(k|lakh|lac)?\b"
+    r"|\b(?:budget|pay|paying)\b(?:\s+(?:is|of|now|only|max|maximum|around|about|:))*\s*(\d[\d,]*)\s?(k|lakh|lac)\b")
+_DATE = re.compile(rf"(?i)\b(?:by|before|on|deadline(?:\s+is)?|due|till|until)\s+(?:the\s+)?(\d{{1,2}})(?:st|nd|rd|th)?\s+(?:of\s+)?({_MONTHS})[a-z]*\b")
+_PAGES = re.compile(r"(?i)\b(\d{1,2})\s+pages?\b")
+_EACH = re.compile(r"(?i)^\s*(?:per|each|a|an|for each|every|advance|upfront|deposit|token|extra|more|off|discount|now as advance|as advance)\b")
+
+
+def _amount(num: str, unit: str | None) -> int:
+    v = float(num.replace(",", ""))
+    return int(v * {"k": 1_000, "lakh": 100_000, "lac": 100_000}.get((unit or "").lower(), 1))
+
+
+def find_changes(text: str) -> list[dict]:
+    """Flag a decision stated twice with different values, e.g. 'Budget ₹15,000' then 'budget ₹12,000'.
+    Per-unit prices ('₹800 per post') are ignored: they are rates, not a second budget."""
+    found = {"budget": [], "deadline": [], "pages": []}
+    for m in _AMOUNT.finditer(text):
+        num, unit = (m.group(1), m.group(2)) if m.group(1) else (m.group(3), m.group(4))
+        if _EACH.match(text[m.end():m.end() + 12]):
+            continue
+        found["budget"].append((m.start(), m.end(), _amount(num, unit)))
+    for m in _DATE.finditer(text):
+        found["deadline"].append((m.start(), m.end(), (int(m.group(1)), m.group(2).lower()[:3])))
+    for m in _PAGES.finditer(text):
+        found["pages"].append((m.start(), m.end(), int(m.group(1))))
+    out = []
+    labels = {"budget": "The budget changed", "deadline": "The deadline changed", "pages": "The number of pages changed"}
+    for key, hits in found.items():
+        distinct = []
+        for h in hits:
+            if all(h[2] != d[2] for d in distinct):
+                distinct.append(h)
+        if len(distinct) < 2:
+            continue
+        first, last = distinct[0], distinct[-1]
+        out.append({
+            "id": f"change-{key}", "kind": "conflict", "field": key, "status": "unclear",
+            "label": labels[key], "quotes": [_quote(text, first[0], first[1]), _quote(text, last[0], last[1])],
+            "note": "The message gives two different values. Confirm which one is final before quoting.",
+            "question": f"You mentioned {text[first[0]:first[1]].strip()} and later {text[last[0]:last[1]].strip()}. Which one is final?",
+            "options": [], "priority": 0, "source": "rules",
+        })
+    return out
+
+
 FIELD_HINTS = [
     ("deadline", r"deadline|due|date|by when|deliver"), ("budget", r"budget|price|cost|pay|fee|rate|charge"),
     ("pages", r"\bpages?\b"), ("platform", r"platform|android|ios|iphone|mobile"), ("audience", r"audience|target|reader"),
@@ -347,14 +396,8 @@ def _custom_items(text: str, custom: dict | None, source: str = "request") -> tu
     return fields, vague
 
 
-def analyse(raw: str, use_ai: bool = True, ai_fn: Callable[[str], tuple[dict | None, str | None]] | None = None,
-            custom: dict | None = None, force_type: str | None = None) -> dict:
-    text, hidden = mask(raw.strip()[:MAX_CHARS])
-    ptype, type_span = detect_type(text)
-    if force_type and force_type != ptype and (force_type in rules.PROJECT_TYPES or force_type == "general"):
-        ptype = force_type  # the user corrected the project type
-        m = rules.PROJECT_TYPES[ptype]["pattern"].search(text) if ptype in rules.PROJECT_TYPES else None
-        type_span = (m.start(), m.end()) if m else None
+def _rule_items(text: str, ptype: str, type_span, custom: dict | None) -> list[dict]:
+    """Everything the rules find for one project type (no AI)."""
     spec = rules.PROJECT_TYPES.get(ptype)
     field_keys = spec["fields"] if spec else rules.GENERAL_FIELDS
 
@@ -363,7 +406,7 @@ def analyse(raw: str, use_ai: bool = True, ai_fn: Callable[[str], tuple[dict | N
         s = _type_quote(text, type_span)
         items.append({
             "id": "project", "kind": "project", "field": None, "status": "confirmed",
-            "label": f"Project: {spec['label']}", "quotes": [_quote(text, *s)], "note": "",
+            "label": f"Project: {spec['label'] if spec else 'General project'}", "quotes": [_quote(text, *s)], "note": "",
             "question": None, "options": [], "priority": 9, "source": "rules",
         })
 
@@ -389,22 +432,49 @@ def analyse(raw: str, use_ai: bool = True, ai_fn: Callable[[str], tuple[dict | N
     items.extend(find_vague(text, taken))
     items.extend(v for v in c_vague if not any(_overlaps((q["start"], q["end"]), t) for q in v["quotes"] for t in taken))
     items.extend(find_conflicts(text))
+    items.extend(find_changes(text))
 
     # words the user told RedPen to stop flagging
     ignore = {str(w).strip().lower() for w in (custom or {}).get("ignore", [])[:50] if str(w).strip()}
     if ignore:
         items = [it for it in items if not (it["kind"] == "vague" and all(q["text"].lower() in ignore for q in it["quotes"]))]
 
+    return items
+
+
+def analyse(raw: str, use_ai: bool = True, ai_fn: Callable[[str], tuple[dict | None, str | None]] | None = None,
+            custom: dict | None = None, force_type: str | None = None) -> dict:
+    text, hidden = mask(raw.strip()[:MAX_CHARS])
+    ptype, type_span = detect_type(text)
+    if force_type and force_type != ptype and (force_type in rules.PROJECT_TYPES or force_type == "general"):
+        ptype = force_type  # the user corrected the project type
+        m = rules.PROJECT_TYPES[ptype]["pattern"].search(text) if ptype in rules.PROJECT_TYPES else None
+        type_span = (m.start(), m.end()) if m else None
+    items = _rule_items(text, ptype, type_span, custom)
+
     ai = {"used": False, "kept": 0, "dropped": 0, "error": None, "model": None}
     if use_ai and (ai_fn or llm.is_configured()):
         proposals, error = (ai_fn or llm.extract)(text)
         if proposals:
+            # The AI may correct the project type, but only with a quote that is really in the message.
+            pt = proposals.get("project_type") or {}
+            new_type = str(pt.get("key", "")).strip().lower() if isinstance(pt, dict) else ""
+            span = find_span(text, str(pt.get("quote", ""))) if isinstance(pt, dict) else None
+            if (not force_type and new_type != ptype and span
+                    and (new_type in rules.PROJECT_TYPES or new_type == "general")):
+                ai["type_from"] = ptype
+                ptype, type_span = new_type, span
+                items = _rule_items(text, ptype, type_span, custom)
+                for it in items:
+                    if it["kind"] == "project":
+                        it.update(source="ai", note="Project type suggested by AI; the quote was checked against the message.")
             added, dropped, kept = merge_ai(text, proposals, items)
             items.extend(added)
             ai.update(used=True, kept=kept, dropped=dropped, model=proposals.get("model"))
         else:
             ai["error"] = error
 
+    spec = rules.PROJECT_TYPES.get(ptype)
     fields = [it for it in items if it["kind"] == "field"]
     confirmed = sum(it["status"] == "confirmed" for it in fields)
     return {

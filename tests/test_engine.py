@@ -269,3 +269,41 @@ def test_mask_kinds():
     from redpen.privacy import mask
     t, c = mask("PAN ABCDE1234F, Aadhaar 2345 6789 0123, card 4111 1111 1111 1111, pay me@okaxis. Budget ₹1,50,000")
     assert (c["pan"], c["aadhaar"], c["cards"], c["upi"]) == (1, 1, 1, 1) and "1,50,000" in t
+
+
+def test_ai_can_correct_type_only_with_real_quote():
+    text = "Need a cinematic brand film for our resort, drone shots, 2 minutes, for website and Instagram."
+    good = lambda t: ({"items": [], "missing": [], "project_type": {"key": "video", "quote": "brand film for our resort"}}, None)
+    bad = lambda t: ({"items": [], "missing": [], "project_type": {"key": "video", "quote": "a promo video please"}}, None)
+    gen = lambda t: ({"items": [], "missing": [], "project_type": {"key": "general", "quote": "drone shots"}}, None)
+    r = analyse(text, ai_fn=good)
+    assert r["project_type"]["key"] == "video" and r["ai"]["type_from"] == "website"
+    assert any(i["field"] == "video_length" for i in r["items"])
+    assert analyse(text, ai_fn=bad)["project_type"]["key"] == "website"
+    assert analyse(text, ai_fn=gen)["project_type"]["key"] == "general"
+    assert analyse(text, ai_fn=good, force_type="design")["project_type"]["key"] == "design"   # the user's choice wins
+
+
+def test_client_changed_mind_in_chat():
+    r = analyse("Budget ₹15,000. Deadline 20th December.\nActually budget is now ₹12,000 and we need it by 15th December.", use_ai=False)
+    labels = {i["label"] for i in r["items"] if i["kind"] == "conflict"}
+    assert {"The budget changed", "The deadline changed"} <= labels
+    for t in ["₹800 per post, 4 posts. Budget ₹3,200.", "Budget ₹6,000. Pay ₹2,000 advance.", "Budget is 15k. Final budget 15,000."]:
+        assert not [i for i in analyse(t, use_ai=False)["items"] if i["id"].startswith("change-")], t
+
+
+def test_word_brief_is_read_in_code():
+    import io, zipfile
+    from redpen.docs import docx_text
+    x = ('<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>'
+         '<w:p><w:r><w:t>Need a logo</w:t></w:r></w:p><w:p><w:r><w:t>Budget ₹3,000</w:t></w:r></w:p></w:body></w:document>')
+    b = io.BytesIO()
+    with zipfile.ZipFile(b, "w") as z:
+        z.writestr("word/document.xml", x)
+    assert docx_text(b.getvalue()) == "Need a logo\nBudget ₹3,000"
+
+
+def test_precision_recall_reported():
+    from redpen.evaluate import results
+    f = results()["fresh"]
+    assert f["requests"] == 35 and f["precision"][1] > 0 and f["recall"][1] > 0
