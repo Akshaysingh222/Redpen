@@ -150,19 +150,30 @@ The voice-note and screenshot journeys use a stand-in for Gemini when run offlin
 
 ## Accuracy (computed live at /#results)
 
-| Set | Checks right | Quotes exact | False alarms |
-|---|---|---|---|
-| **New requests** (15, written and labelled after Round 2, rules not tuned on them), rules only | 88 / 108 (81%, 95% range 73–88%) | 86 / 86 | 0 |
-| **New requests, AI on** (same 15, live with Gemini) | 92 / 108 (85%, 95% range 77–91%) | 99 / 99 | 0 |
-| Tester messages (10, collected by Akshay; used to build the feedback checklist) | 50 / 51 | 39 / 39 | 0 |
-| Used while building (36 requests: 12 from interviews, plus the Round 2 held-out set) | 284 / 296 | 226 / 226 | 0 |
-| Client replies (10 replies, 36 decisions) | 33 / 36 (92%) | | |
+Every test message is labelled by hand **before** RedPen runs on it; the label commits come before the result commits in the history. Rules-only numbers are recomputed on every server start; AI-on numbers were measured on the live deployment (Gemini `gemini-flash-latest`) and can be rerun with **Run with AI on**.
 
-On new requests the rules still miss some things. For example, "homeowners" is not read as an audience, "Budget flexible" is not flagged, and two requests get the wrong project type (the new dropdown lets you fix that). With the AI on, Gemini filled 32 points the rules missed and none of its quotes had to be dropped. The **Run with AI on** button on the Results page reruns this live.
+- **Precision** = share of RedPen's flags (Unclear, clash) that were real problems. Few false alarms.
+- **Recall** = share of labelled problems (unclear, missing, vague words, clashes) RedPen caught. Few misses.
+
+| Set | | Checks right | Precision | Recall | False alarms on clear requests | Quotes exact |
+|---|---|---|---|---|---|---|
+| **Final held-out** (12, labelled after every rule and prompt change) | rules only | 64/82 (78%) | 3/3 | 5/16 (31%) | 0 of 4 | 65/65 |
+| | **AI on** | **77/82 (94%)** | 11/14 (79%) | **13/16 (81%)** | 3 on 4 | 88/88 |
+| **New requests** (35, labelled before running) | rules only | 190/253 (75%, 95% range 69–80%) | 22/22 (100%) | 41/64 (64%) | 0 of 12 | ✓ |
+| | **AI on** | **226/253 (89%)** | 34/43 (79%) | **52/64 (81%)** | 6 on 12 | 252/252 |
+| Tester messages (10; used to build the feedback checklist) | rules only | 50/51 | 16/16 | 23/23 | – | 39/39 |
+| Used while building (36: 12 interview requests + Round 2 held-out set) | rules only | 284/296 | 54/55 | 110/112 | 0 | 226/226 |
+| Client replies (10 replies, 36 decisions) | rules only | 33/36 (92%) | | | | |
+
+**What the AI adds, honestly:** it roughly doubles recall on brand-new wording (31% → 81% on the final set) and gets the project type right 44 of 47 times (rules alone: 35 of 47). The cost is precision: some AI flags are reasonable extra questions the labels did not expect ("Friendly tone", "a lighter one"), counted here as false alarms. Each one is a single click to remove, and Insights offers to stop flagging it. Every AI quote was the client's exact words, and none had to be dropped.
+
+On the earlier version of the AI prompt, the same 35 new requests scored 223/253 (88%) with recall 69%; the prompt was then changed to flag style words, comparisons and clashes, and the final held-out set was written afterwards to measure that change fairly.
 
 **Privacy leak test** (`evaluate.privacy_results`, also on the Results page and in the unit tests): 8 kinds of personal detail (email, mobile, landline, UPI ID, PAN, Aadhaar, card, bank account) are each planted in 3 requests, and every prompt that would go to the AI is searched for them. Result: **0 leaks in 24 prompts**. Its first run found a real leak, a UPI ID at the end of a sentence, which was fixed.
 
-**Hard case**: on the *Salon owner* sample, rules alone find neither the deadline nor the budget. With the AI on, both are marked Unclear with exact quotes ("before the wedding season rush", "around what a phone costs"), and the booking feature is found.
+**Hard case**: on the *Salon owner* sample, rules alone find neither the deadline nor the budget and can't tell the project type. With the AI on, the type is corrected to Website (quoting "what Lakme has online"), both deadline and budget are marked Unclear with exact quotes ("before the wedding season rush", "around what a phone costs"), and the booking feature is found.
+
+**PDF brief reading** was tested live: a one-page brief came back word for word in 2.7 seconds.
 
 **Screenshot reading** was tested live on 6 WhatsApp-style chat screenshots made from the new requests (one in Hinglish): 132 of 132 words were read exactly, the client was named correctly in all 6, and each took about 3 seconds.
 
