@@ -22,6 +22,7 @@ Return ONLY JSON in this shape:
   "items": [
     {"status": "confirmed" | "unclear",
      "label": "short name of the requirement",
+     "field": "one of: deadline, budget, pages, platform, audience, tone, length, format_size, video_count, video_length, content_owner, revisions, domain_hosting, admin_panel, seo, options_count, brand_assets, integrations, approved_scope, changes, next_step, or empty",
      "quote": "words copied EXACTLY from the request",
      "question": "question to ask the client (only for unclear)"}
   ],
@@ -112,3 +113,64 @@ def parse(raw: str) -> dict:
     missing = [m for m in data.get("missing", []) if isinstance(m, dict)]
     return {"items": items, "missing": missing}
 
+
+
+IMAGE_PROMPT = """This image is a screenshot of a chat or an email about a project.
+Transcribe every message exactly as written, in order, without fixing spelling or translating.
+Return ONLY JSON: {"messages": [{"sender": "name shown, or 'them' / 'me' if no name", "text": "exact text"}]}
+Leave out timestamps, read receipts and app buttons. Do not add anything that is not in the image."""
+
+AUDIO_PROMPT = """This is a voice note from a client about a project.
+Transcribe exactly what is said, in the words used. If the speaker mixes Hindi and English, write the Hindi words in Latin letters as spoken (Hinglish).
+Do not summarise, translate, correct or add anything. Mark words you cannot hear as [unclear].
+Return ONLY JSON: {"messages": [{"sender": "Voice note", "text": "the transcript"}]}"""
+
+
+def transcribe(b64: str, mime: str, timeout: float = 45.0) -> tuple[dict | None, str | None]:
+    """Turn a screenshot or a voice note into chat-shaped text with Gemini.
+    Returns ({"senders", "messages"}, error). The user checks the text before review."""
+    key = os.environ.get("GEMINI_API_KEY")
+    if not key:
+        return None, "Reading screenshots and voice notes needs the AI, which is off on this server."
+    prompt = AUDIO_PROMPT if mime.startswith("audio/") else IMAGE_PROMPT
+    config = {"responseMimeType": "application/json", "temperature": 0, "thinkingConfig": {"thinkingLevel": "low"}}
+    body = {"contents": [{"role": "user", "parts": [{"inline_data": {"mime_type": mime, "data": b64}}, {"text": prompt}]}],
+            "generationConfig": config}
+    errors = []
+    for model in models():
+        try:
+            try:
+                payload = _post(model, key, body, timeout)
+            except urllib.error.HTTPError as e:
+                if e.code != 400 or "thinkingConfig" not in config:
+                    raise
+                config.pop("thinkingConfig")
+                payload = _post(model, key, body, timeout)
+            parts = payload["candidates"][0]["content"]["parts"]
+            raw = next(p["text"] for p in parts if "text" in p and not p.get("thought")).strip()
+            if raw.startswith("```"):
+                raw = raw.strip("`")
+                raw = raw[raw.find("{"):]
+            chat = to_chat(json.loads(raw).get("messages", []))
+            if not chat["senders"]:
+                return None, "No text found. Try a clearer screenshot or voice note."
+            return chat, None
+        except urllib.error.HTTPError as e:
+            errors.append(f"{model}: error {e.code}")
+        except Exception as e:
+            errors.append(f"{model}: {type(e).__name__}")
+    return None, "Couldn't read that file (" + "; ".join(errors) + "). Try again, or paste the text."
+
+
+def to_chat(messages: list) -> dict:
+    """Same shape as whatsapp.parse: {"senders": [...], "messages": {name: [text]}}."""
+    out: dict[str, list[str]] = {}
+    for m in messages:
+        if not isinstance(m, dict):
+            continue
+        name = str(m.get("sender") or "them").strip()[:60] or "them"
+        text = str(m.get("text") or "").strip()
+        if text:
+            out.setdefault(name, []).append(text[:6000])
+    senders = sorted(({"name": n, "count": len(v), "chars": sum(map(len, v))} for n, v in out.items()), key=lambda s: -s["chars"])
+    return {"senders": senders, "messages": out}

@@ -18,8 +18,8 @@ def _check(kind: str, label: str, expected, got, ok: bool) -> dict:
     return {"kind": kind, "label": label, "expected": expected, "got": got, "ok": ok}
 
 
-def score_case(case: dict) -> dict:
-    r = analyse(case["text"], use_ai=False)
+def score_case(case: dict, use_ai: bool = False) -> dict:
+    r = analyse(case["text"], use_ai=use_ai)
     items = r["items"]
     checks = []
 
@@ -31,7 +31,7 @@ def score_case(case: dict) -> dict:
         label = by_field.get(key, {}).get("label", key)
         checks.append(_check("field", label, want, got, got == want))
 
-    vague_quotes = " | ".join(q["text"].lower() for i in items if i["kind"] in ("vague", "field") and i["status"] == "unclear" for q in i["quotes"])
+    vague_quotes = " | ".join(q["text"].lower() for i in items if i["kind"] in ("vague", "field", "ai") and i["status"] == "unclear" for q in i["quotes"])
     for term in case.get("vague", []):
         found = term.lower() in vague_quotes
         checks.append(_check("vague", f"Flags “{term}”", "flagged", "flagged" if found else "not flagged", found))
@@ -50,7 +50,7 @@ def score_case(case: dict) -> dict:
 
     flags = sum(i["status"] == "unclear" for i in items)
     return {
-        "id": case["id"], "source": case["source"], "text": r["text"], "clean": bool(case.get("clean")),
+        "id": case["id"], "source": case["source"], "text": r["text"], "clean": bool(case.get("clean")), "ai": r["ai"],
         "set": case.get("set", "built"),
         "checks": checks, "passed": sum(c["ok"] for c in checks), "total": len(checks),
         "quotes": len(quotes), "exact_quotes": exact, "flags": flags,
@@ -86,6 +86,8 @@ def results() -> dict:
         "cases": cases,
         "built": _summary([c for c in cases if c["set"] == "built"]),
         "held_out": _summary([c for c in cases if c["set"] == "held_out"]),
+        "testers": _summary([c for c in cases if c["set"] == "testers"]),
+        "fresh": _summary([c for c in cases if c["set"] == "fresh"]),
     }
 
 
@@ -104,3 +106,12 @@ def reply_results() -> dict:
     passed = sum(ch["ok"] for c in cases for ch in c["checks"])
     total = sum(len(c["checks"]) for c in cases)
     return {"conversations": len(cases), "passed": passed, "total": total, "cases": cases}
+
+
+def score_one(case_id: str, use_ai: bool) -> dict:
+    """Score one test case, optionally with the AI on (used by the Results page)."""
+    data = json.loads(TESTSET.read_text(encoding="utf-8"))
+    case = next((c for c in data["cases"] if c["id"] == case_id), None)
+    if case is None:
+        raise KeyError(case_id)
+    return score_case(case, use_ai=use_ai)

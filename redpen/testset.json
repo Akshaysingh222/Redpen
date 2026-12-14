@@ -1,5 +1,5 @@
 {
- "about": "Hand-labelled test set. 'Built with' cases were used while writing the rules: R1-R12 are real requests shared by four freelancers during our research (names and contact details removed), T1-T2 and C1-C2 were written by the team (C1-C2 are clear 'control' requests that should raise no flags). 'Held out' cases H1-H20 were written and labelled before the engine was run on them, and the rules were not changed afterwards, so they show how RedPen does on requests it has never seen.",
+ "about": "Hand-labelled test set. 'Built with' (16) and 'Round 2 held-out' (20) requests were used while improving the rules after Round 2, so they show consistency. 'Tester messages' (10) are mid-project client messages provided by Akshay from his testers, also used to build the approval rules. 'Fresh' (15) requests were written and labelled before RedPen was run on them, and the rules were not changed afterwards: this is the honest score on new requests.",
  "cases": [
   {
    "id": "R1",
@@ -708,6 +708,439 @@
    "conflicts": 0,
    "features": [],
    "set": "held_out"
+  },
+  {
+   "id": "A1",
+   "source": "Tester message (Aarav), provided by Akshay",
+   "text": "Yes, the homepage design looks good. The mobile version still needs some changes. We can discuss the remaining things tomorrow.",
+   "type": "approval",
+   "fields": {
+    "approved_scope": "confirmed",
+    "changes": "unclear",
+    "next_step": "unclear",
+    "deadline": "missing"
+   },
+   "vague": [
+    "remaining things"
+   ],
+   "conflicts": 0,
+   "features": [],
+   "set": "testers"
+  },
+  {
+   "id": "A2",
+   "source": "Tester message (Priya), provided by Akshay",
+   "text": "I have checked the latest version. Everything discussed in the last meeting is included. Just make sure the final file is shared before submission.",
+   "type": "approval",
+   "fields": {
+    "approved_scope": "confirmed",
+    "deadline": "missing"
+   },
+   "vague": [
+    "discussed in the last meeting"
+   ],
+   "conflicts": 0,
+   "features": [],
+   "set": "testers"
+  },
+  {
+   "id": "A3",
+   "source": "Tester message (Rahul), provided by Akshay",
+   "text": "The client has approved the initial design. We can move forward with development, but the payment details will be discussed later.",
+   "type": "approval",
+   "fields": {
+    "approved_scope": "confirmed",
+    "budget": "unclear",
+    "next_step": "unclear"
+   },
+   "vague": [],
+   "conflicts": 0,
+   "features": [],
+   "set": "testers"
+  },
+  {
+   "id": "A4",
+   "source": "Tester message (Kavya), provided by Akshay",
+   "text": "Please proceed with the changes we discussed. The overall result is fine, but I want the final version to look more like the reference shared earlier.",
+   "type": "approval",
+   "fields": {
+    "approved_scope": "confirmed",
+    "changes": "unclear"
+   },
+   "vague": [
+    "changes we discussed",
+    "reference shared earlier"
+   ],
+   "conflicts": 0,
+   "features": [],
+   "set": "testers"
+  },
+  {
+   "id": "A5",
+   "source": "Tester message (Ananya), provided by Akshay",
+   "text": "Received the documents. I have reviewed them and everything seems okay. We will confirm the next steps after discussing internally.",
+   "type": "approval",
+   "fields": {
+    "approved_scope": "unclear",
+    "next_step": "unclear"
+   },
+   "vague": [],
+   "conflicts": 0,
+   "features": [],
+   "set": "testers"
+  },
+  {
+   "id": "A6",
+   "source": "Tester message (Vikram), provided by Akshay",
+   "text": "We can complete the project within the agreed budget. The additional features might require some extra time, but that shouldn't be a problem.",
+   "type": "approval",
+   "fields": {
+    "budget": "confirmed"
+   },
+   "vague": [
+    "additional features"
+   ],
+   "conflicts": 1,
+   "features": [],
+   "set": "testers"
+  },
+  {
+   "id": "A7",
+   "source": "Tester message (Rohan), provided by Akshay",
+   "text": "Looks good to me. You can start working on it. We will finalize the remaining details once the first version is ready.",
+   "type": "approval",
+   "fields": {
+    "approved_scope": "confirmed",
+    "next_step": "unclear"
+   },
+   "vague": [
+    "remaining details"
+   ],
+   "conflicts": 0,
+   "features": [],
+   "set": "testers"
+  },
+  {
+   "id": "A8",
+   "source": "Tester message (Sneha), provided by Akshay",
+   "text": "I checked the draft and most of it is correct. The pricing section needs another look. Everything else can remain as it is.",
+   "type": "approval",
+   "fields": {
+    "approved_scope": "confirmed",
+    "changes": "unclear"
+   },
+   "vague": [
+    "most of it"
+   ],
+   "conflicts": 0,
+   "features": [],
+   "set": "testers"
+  },
+  {
+   "id": "A9",
+   "source": "Tester message (Aditya), provided by Akshay",
+   "text": "Yes, the changes are fine. Please share the final version with the team. We might need a few more adjustments depending on their feedback.",
+   "type": "approval",
+   "fields": {
+    "approved_scope": "confirmed",
+    "changes": "unclear"
+   },
+   "vague": [],
+   "conflicts": 0,
+   "features": [],
+   "set": "testers"
+  },
+  {
+   "id": "A10",
+   "source": "Tester message (Pooja), provided by Akshay",
+   "text": "I am happy with the work so far. The overall direction is correct. Let's continue with the same approach and discuss the final delivery once we get the remaining assets.",
+   "type": "approval",
+   "fields": {
+    "approved_scope": "confirmed",
+    "next_step": "unclear"
+   },
+   "vague": [
+    "same approach",
+    "remaining assets"
+   ],
+   "conflicts": 0,
+   "features": [],
+   "set": "testers"
+  },
+  {
+   "id": "N1",
+   "source": "Fresh test (written and labelled before running)",
+   "text": "Hi, need a portfolio website for my photography. 6 pages, dark theme, contact form. I'll send all photos. Budget ₹18,000. Need it by 5th January.",
+   "type": "website",
+   "fields": {
+    "pages": "confirmed",
+    "budget": "confirmed",
+    "deadline": "confirmed",
+    "content_owner": "confirmed",
+    "domain_hosting": "missing"
+   },
+   "vague": [],
+   "conflicts": 0,
+   "features": [
+    "Contact form",
+    "Gallery"
+   ],
+   "set": "fresh",
+   "clean": true
+  },
+  {
+   "id": "N2",
+   "source": "Fresh test (written and labelled before running)",
+   "text": "Need a logo and visiting card for my CA firm. Professional look. Budget around 2k. Need it this week.",
+   "type": "design",
+   "fields": {
+    "budget": "unclear",
+    "deadline": "confirmed",
+    "format_size": "missing"
+   },
+   "vague": [
+    "Professional"
+   ],
+   "conflicts": 0,
+   "features": [
+    "Logo"
+   ],
+   "set": "fresh"
+  },
+  {
+   "id": "N3",
+   "source": "Fresh test (written and labelled before running)",
+   "text": "We need an Android app for our gym members to book slots and pay monthly fees. Admin panel for trainers. Launch in 2 months. Budget 2.5 lakh.",
+   "type": "app",
+   "fields": {
+    "platform": "confirmed",
+    "admin_panel": "confirmed",
+    "integrations": "confirmed",
+    "deadline": "confirmed",
+    "budget": "confirmed"
+   },
+   "vague": [],
+   "conflicts": 0,
+   "features": [
+    "Booking",
+    "Admin panel"
+   ],
+   "set": "fresh"
+  },
+  {
+   "id": "N4",
+   "source": "Fresh test (written and labelled before running)",
+   "text": "Make a 60 second reel for our cafe launch, vertical, energetic music. Footage I will send tomorrow. Need final by Saturday.",
+   "type": "video",
+   "fields": {
+    "video_length": "confirmed",
+    "video_platform": "confirmed",
+    "content_owner": "confirmed",
+    "deadline": "confirmed",
+    "video_count": "confirmed"
+   },
+   "vague": [
+    "energetic"
+   ],
+   "conflicts": 0,
+   "features": [],
+   "set": "fresh"
+  },
+  {
+   "id": "N5",
+   "source": "Fresh test (written and labelled before running)",
+   "text": "Write 3 SEO blog posts for our interior design company, about 1000 words each, for homeowners. Casual tone. ₹4,500 total.",
+   "type": "content",
+   "fields": {
+    "length": "confirmed",
+    "seo": "confirmed",
+    "audience": "confirmed",
+    "tone": "confirmed",
+    "budget": "confirmed",
+    "deadline": "missing"
+   },
+   "vague": [],
+   "conflicts": 0,
+   "features": [],
+   "set": "fresh",
+   "clean": true
+  },
+  {
+   "id": "N6",
+   "source": "Fresh test (written and labelled before running)",
+   "text": "Bhai mera YouTube channel ke liye 5 thumbnails bana do, catchy wale. Kal tak chahiye. 200 rupees per thumbnail.",
+   "type": "design",
+   "fields": {
+    "deadline": "confirmed",
+    "budget": "confirmed",
+    "format_size": "missing"
+   },
+   "vague": [
+    "catchy"
+   ],
+   "conflicts": 0,
+   "features": [],
+   "set": "fresh"
+  },
+  {
+   "id": "N7",
+   "source": "Fresh test (written and labelled before running)",
+   "text": "Our school needs a simple website with admissions form, fee payment and notice board. Should be done before March. We don't have hosting.",
+   "type": "website",
+   "fields": {
+    "deadline": "unclear",
+    "domain_hosting": "confirmed",
+    "pages": "missing",
+    "budget": "missing"
+   },
+   "vague": [
+    "simple"
+   ],
+   "conflicts": 1,
+   "features": [
+    "Payments"
+   ],
+   "set": "fresh"
+  },
+  {
+   "id": "N8",
+   "source": "Fresh test (written and labelled before running)",
+   "text": "Looking for someone to manage our Instagram, 4 posts and 2 reels per week, for young parents. Budget 15k per month. Start from 1st January.",
+   "type": "content",
+   "fields": {
+    "audience": "confirmed",
+    "length": "confirmed",
+    "budget": "confirmed"
+   },
+   "vague": [],
+   "conflicts": 0,
+   "features": [
+    "Social media management"
+   ],
+   "set": "fresh"
+  },
+  {
+   "id": "N9",
+   "source": "Fresh test (written and labelled before running)",
+   "text": "Need landing page copy for our SaaS product. Target audience is HR managers. Tone should be professional but friendly. 500 words. Need it ASAP.",
+   "type": "content",
+   "fields": {
+    "audience": "confirmed",
+    "tone": "confirmed",
+    "length": "confirmed",
+    "deadline": "unclear"
+   },
+   "vague": [],
+   "conflicts": 0,
+   "features": [],
+   "set": "fresh"
+  },
+  {
+   "id": "N10",
+   "source": "Fresh test (written and labelled before running)",
+   "text": "Can you edit my wedding video? Around 2 hours of footage, final film 10-12 minutes, cinematic style. Budget flexible.",
+   "type": "video",
+   "fields": {
+    "video_length": "unclear",
+    "budget": "unclear",
+    "deadline": "missing"
+   },
+   "vague": [
+    "cinematic"
+   ],
+   "conflicts": 0,
+   "features": [],
+   "set": "fresh"
+  },
+  {
+   "id": "N11",
+   "source": "Fresh test (written and labelled before running)",
+   "text": "The new logo looks great. Just make the text a bit bigger and send the final files by Monday.",
+   "type": "approval",
+   "fields": {
+    "approved_scope": "confirmed",
+    "changes": "confirmed",
+    "deadline": "confirmed"
+   },
+   "vague": [],
+   "conflicts": 0,
+   "features": [],
+   "set": "fresh"
+  },
+  {
+   "id": "N12",
+   "source": "Fresh test (written and labelled before running)",
+   "text": "We reviewed the website. Contact page is fine, but the home page needs some changes. Will share the list later.",
+   "type": "approval",
+   "fields": {
+    "approved_scope": "confirmed",
+    "changes": "unclear",
+    "next_step": "unclear"
+   },
+   "vague": [],
+   "conflicts": 0,
+   "features": [],
+   "set": "fresh"
+  },
+  {
+   "id": "N13",
+   "source": "Fresh test (written and labelled before running)",
+   "text": "Need an e-commerce website like Myntra for my clothing brand, 200 products, Razorpay, delivery tracking. Budget is ₹40,000 and I need it in 10 days.",
+   "type": "website",
+   "fields": {
+    "budget": "confirmed",
+    "deadline": "confirmed",
+    "pages": "missing"
+   },
+   "vague": [
+    "like Myntra"
+   ],
+   "conflicts": 0,
+   "features": [
+    "Online store",
+    "Payments",
+    "Tracking"
+   ],
+   "set": "fresh"
+  },
+  {
+   "id": "N14",
+   "source": "Fresh test (written and labelled before running)",
+   "text": "Please design a 1080x1080 Instagram post for our Diwali sale. Text and logo attached. 2 options. Budget ₹800, deadline 30th October.",
+   "type": "design",
+   "fields": {
+    "format_size": "confirmed",
+    "content_owner": "confirmed",
+    "options_count": "confirmed",
+    "budget": "confirmed",
+    "deadline": "confirmed"
+   },
+   "vague": [],
+   "conflicts": 0,
+   "features": [],
+   "set": "fresh",
+   "clean": true
+  },
+  {
+   "id": "N15",
+   "source": "Fresh test (written and labelled before running)",
+   "text": "I want a simple app like Uber for my city's auto drivers, with live tracking and payments. Need it in 1 week. Budget is low.",
+   "type": "app",
+   "fields": {
+    "deadline": "confirmed",
+    "budget": "unclear",
+    "platform": "missing"
+   },
+   "vague": [
+    "like Uber",
+    "simple"
+   ],
+   "conflicts": 2,
+   "features": [
+    "Tracking",
+    "Payments"
+   ],
+   "set": "fresh"
   }
  ]
 }

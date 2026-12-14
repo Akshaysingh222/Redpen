@@ -68,7 +68,7 @@ def _softened(text: str, span: tuple[int, int]) -> tuple[int, int] | None:
 # --------------------------------------------------------------------------
 
 def detect_type(text: str) -> tuple[str, tuple[int, int] | None]:
-    order = ["design", "video", "content", "app", "website"]  # tie-break: most specific first
+    order = ["design", "video", "content", "app", "website", "approval"]  # ties go to new-project types
     best, best_score, best_span = "general", 0, None
     for key in order:
         found = list(rules.PROJECT_TYPES[key]["pattern"].finditer(text))
@@ -96,6 +96,10 @@ def check_field(key: str, text: str, source: str = "request") -> dict:
     spec = rules.FIELDS[key]
     confirmed = _matches(spec.confirm, text)
     unclear = _matches(spec.unclear, text)
+    if key == "deadline":
+        # "we can discuss it tomorrow" is a meeting, not a delivery date
+        talk = re.compile(r"\b(?:discuss|meeting|meet|call|talk|reschedul)", re.I)
+        confirmed = [c for c in confirmed if not talk.search(text, *_clause(text, c[0]))]
     if key in ("deadline", "budget"):
         firm = []
         for s in confirmed:
@@ -204,9 +208,35 @@ def find_conflicts(text: str) -> list[dict]:
     return out
 
 
+FIELD_HINTS = [
+    ("deadline", r"deadline|due|date|by when|deliver"), ("budget", r"budget|price|cost|pay|fee|rate|charge"),
+    ("pages", r"\bpages?\b"), ("platform", r"platform|android|ios|iphone|mobile"), ("audience", r"audience|target|reader"),
+    ("tone", r"\btone\b|voice|style of writing"), ("length", r"word|length|number of (?:posts|articles)|how many posts"),
+    ("format_size", r"format|size|dimension"), ("video_count", r"number of videos|how many videos|episodes|video count"),
+    ("video_length", r"duration|video length|seconds|minutes"), ("content_owner", r"content|photos|text provided|who provides|assets"),
+    ("revisions", r"revision|rounds of changes"), ("domain_hosting", r"domain|hosting"), ("admin_panel", r"admin"),
+    ("seo", r"\bseo\b|keyword"), ("options_count", r"options|concepts"), ("brand_assets", r"brand|colou?r|logo file|font"),
+    ("integrations", r"payment|integration|gateway|api|sms|maps?"), ("approved_scope", r"approv"), ("changes", r"change|adjust|fix"),
+    ("next_step", r"next step"),
+]
+
+
+def _field_for(p: dict, open_fields: set[str]) -> str | None:
+    key = str(p.get("field") or "").strip()
+    if key in open_fields:
+        return key
+    label = str(p.get("label", "")).lower()
+    for f, pat in FIELD_HINTS:
+        if f in open_fields and re.search(pat, label):
+            return f
+    return None
+
+
 def merge_ai(text: str, proposals: dict, items: list[dict]) -> tuple[list[dict], int]:
-    """Keep AI proposals only when their quote is found in the request."""
+    """Keep AI proposals only when their quote is found in the request.
+    A proposal that settles a checklist item the rules left Missing fills that item."""
     taken = [(q["start"], q["end"]) for it in items for q in it["quotes"]]
+    by_field = {it["field"]: it for it in items if it["kind"] == "field"}
     known = " ".join(it["label"].lower() for it in items)
     added, dropped = [], 0
     for n, p in enumerate(proposals.get("items", [])):
@@ -221,6 +251,15 @@ def merge_ai(text: str, proposals: dict, items: list[dict]) -> tuple[list[dict],
         if any(_overlaps(span, t) for t in taken):
             continue  # already covered by a rule
         taken.append(span)
+        open_fields = {k for k, it in by_field.items() if it["status"] == "missing" and k != "features"}
+        f = _field_for(p, open_fields)
+        if f:
+            it = by_field[f]
+            it.update(status=status, quotes=[_quote(text, *span)], source="ai",
+                      note="Found by AI; the quote was checked against the message.",
+                      question=it["question"] if status == "unclear" else None)
+            added.append(None)  # counted as kept, but it updates an existing item
+            continue
         added.append({
             "id": f"ai-{n}", "kind": "ai", "field": None, "status": status,
             "label": str(p.get("label", "AI finding"))[:80],
@@ -239,7 +278,8 @@ def merge_ai(text: str, proposals: dict, items: list[dict]) -> tuple[list[dict],
             "question": str(m.get("question") or "")[:200] or None,
             "options": [], "priority": 3, "source": "ai",
         })
-    return added, dropped
+    kept = len(added)  # includes proposals that filled an existing checklist item
+    return [a for a in added if a], dropped, kept
 
 
 def segments(text: str, items: list[dict]) -> list[dict]:
@@ -298,9 +338,13 @@ def _custom_items(text: str, custom: dict | None, source: str = "request") -> tu
 
 
 def analyse(raw: str, use_ai: bool = True, ai_fn: Callable[[str], tuple[dict | None, str | None]] | None = None,
-            custom: dict | None = None) -> dict:
+            custom: dict | None = None, force_type: str | None = None) -> dict:
     text, hidden = mask(raw.strip()[:MAX_CHARS])
     ptype, type_span = detect_type(text)
+    if force_type and force_type != ptype and (force_type in rules.PROJECT_TYPES or force_type == "general"):
+        ptype = force_type  # the user corrected the project type
+        m = rules.PROJECT_TYPES[ptype]["pattern"].search(text) if ptype in rules.PROJECT_TYPES else None
+        type_span = (m.start(), m.end()) if m else None
     spec = rules.PROJECT_TYPES.get(ptype)
     field_keys = spec["fields"] if spec else rules.GENERAL_FIELDS
 
@@ -330,18 +374,24 @@ def analyse(raw: str, use_ai: bool = True, ai_fn: Callable[[str], tuple[dict | N
     items.extend(c_fields)
     items.extend(features)
 
-    taken = [(q["start"], q["end"]) for it in items if it["kind"] == "field" for q in it["quotes"]]
+    # a vague phrase inside an approval ("most of it is correct") is still worth asking about
+    taken = [(q["start"], q["end"]) for it in items if it["kind"] == "field" and it["field"] != "approved_scope" for q in it["quotes"]]
     items.extend(find_vague(text, taken))
     items.extend(v for v in c_vague if not any(_overlaps((q["start"], q["end"]), t) for q in v["quotes"] for t in taken))
     items.extend(find_conflicts(text))
+
+    # words the user told RedPen to stop flagging
+    ignore = {str(w).strip().lower() for w in (custom or {}).get("ignore", [])[:50] if str(w).strip()}
+    if ignore:
+        items = [it for it in items if not (it["kind"] == "vague" and all(q["text"].lower() in ignore for q in it["quotes"]))]
 
     ai = {"used": False, "kept": 0, "dropped": 0, "error": None, "model": None}
     if use_ai and (ai_fn or llm.is_configured()):
         proposals, error = (ai_fn or llm.extract)(text)
         if proposals:
-            added, dropped = merge_ai(text, proposals, items)
+            added, dropped, kept = merge_ai(text, proposals, items)
             items.extend(added)
-            ai.update(used=True, kept=len(added), dropped=dropped, model=proposals.get("model"))
+            ai.update(used=True, kept=kept, dropped=dropped, model=proposals.get("model"))
         else:
             ai["error"] = error
 

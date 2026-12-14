@@ -204,3 +204,56 @@ def test_llm_asks_for_low_thinking_and_retries_without_it(monkeypatch):
     assert err is None and data["items"] == []
     assert bodies[0]["generationConfig"]["thinkingConfig"] == {"thinkingLevel": "low"}
     assert "thinkingConfig" not in bodies[1]["generationConfig"]
+
+
+# --- Round 3: approvals, AI field filling, ignore list, type override, zip -----
+
+def test_approval_message():
+    r = analyse("Looks good to me. You can start working on it. We will finalize the remaining details once the first version is ready.", use_ai=False)
+    assert r["project_type"]["key"] == "approval"
+    assert by_id(r, "field-approved_scope")["status"] == "confirmed"
+    assert by_id(r, "field-next_step")["status"] == "unclear"
+
+
+def test_meeting_is_not_a_deadline():
+    r = analyse("The homepage looks good. We can discuss the remaining things tomorrow.", use_ai=False)
+    assert by_id(r, "field-deadline")["status"] == "missing"
+
+
+def test_ai_fills_missing_checklist_item_only_with_real_quote():
+    def fake_ai(_t):
+        return {"items": [{"status": "confirmed", "label": "Deadline", "field": "deadline", "quote": "Deadline Friday-ish"},
+                          {"status": "confirmed", "label": "Budget", "field": "budget", "quote": "fifty thousand"}], "missing": []}, None
+    r = analyse("Need a website for my shop, budget fifty thousand.", ai_fn=fake_ai)
+    assert by_id(r, "field-budget")["status"] == "confirmed" and by_id(r, "field-budget")["source"] == "ai"
+    assert by_id(r, "field-deadline")["status"] == "missing"      # invented quote dropped
+    assert (r["ai"]["kept"], r["ai"]["dropped"]) == (1, 1)
+
+
+def test_ignore_list_and_type_override():
+    text = "Need a modern landing page copy for our app. 500 words."
+    r = analyse(text, use_ai=False, custom={"ignore": ["modern"]})
+    assert not any(i["kind"] == "vague" and i["quotes"][0]["text"].lower() == "modern" for i in r["items"])
+    assert analyse(text, use_ai=False, force_type="content")["project_type"]["key"] == "content"
+
+
+def test_iphone_zip_export():
+    import io, zipfile
+    from redpen.whatsapp import from_zip, parse as parse_chat
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as z:
+        z.writestr("_chat.txt", "[12/08/26, 7:15:02 PM] Neha Cafe: Need a logo for my cafe\n")
+    assert parse_chat(from_zip(buf.getvalue()))["messages"]["Neha Cafe"] == ["Need a logo for my cafe"]
+
+
+def test_transcribe_needs_key(monkeypatch):
+    from redpen import llm
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    chat, err = llm.transcribe("x" * 200, "audio/ogg")
+    assert chat is None and "AI" in err
+
+
+def test_fresh_set_has_no_false_alarms_and_exact_quotes():
+    from redpen.evaluate import results
+    s = results()["fresh"]
+    assert s["quotes_exact"] == s["quotes_total"] and s["false_alarms"] == 0

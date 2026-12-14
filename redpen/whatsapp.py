@@ -47,3 +47,19 @@ def parse(chat: str) -> dict:
         key=lambda s: -s["chars"],
     )
     return {"senders": senders, "messages": {n: ms for n, ms in messages.items() if ms}}
+
+
+def from_zip(data: bytes) -> str:
+    """iPhone exports a .zip holding _chat.txt (and maybe media). Return the chat text.
+    Reads at most 2 MB of text, so a huge or malicious zip can't exhaust memory."""
+    import io
+    import zipfile
+
+    with zipfile.ZipFile(io.BytesIO(data)) as z:
+        txts = [i for i in z.infolist() if i.filename.lower().endswith(".txt") and not i.is_dir()]
+        if not txts:
+            raise ValueError("No chat .txt file inside this zip.")
+        best = next((i for i in txts if i.filename.split("/")[-1].lower() == "_chat.txt"), max(txts, key=lambda i: i.file_size))
+        with z.open(best) as f:
+            raw = f.read(2_000_000)
+    return raw.decode("utf-8", errors="replace")

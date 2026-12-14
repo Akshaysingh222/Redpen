@@ -50,6 +50,11 @@ PROJECT_TYPES: dict[str, dict] = {
         "fields": ["features", "audience", "length", "tone", "seo", "deadline", "budget", "revisions", "done"],
     },
 }
+PROJECT_TYPES["approval"] = {
+    "label": "Client feedback or approval",
+    "pattern": rx(r"\b(?:approved?|looks? (?:good|fine)|(?:is|are) (?:fine|correct|okay|ok)|happy with|seems? (?:okay|ok|fine)|go ahead|proceed|move forward|start working|reviewed|checked the|received the|feedback)\b"),
+    "fields": ["approved_scope", "changes", "next_step", "deadline", "budget"],
+}
 GENERAL_FIELDS = ["features", "deadline", "budget", "content_owner", "done"]
 
 
@@ -81,7 +86,7 @@ _f(FieldSpec(
 _f(FieldSpec(
     "pages", "Pages", "How many pages do you need, and which ones?", 1,
     confirm=[rx(rf"\b(?:single|one)[- ]page\b"), rx(rf"\b{NUM}\s+pages?\b")],
-    unclear=[rx(rf"\b{NUM}\s*(?:-|to)\s*{NUM}\s+pages?\b"), rx(r"\b(?:few|some|multiple|several)\s+pages\b")],
+    unclear=[rx(rf"\b{NUM}\s*(?:-|to|or)\s*{NUM}\s+pages?\b"), rx(r"\b(?:few|some|multiple|several)\s+pages\b")],
     unclear_note="A range or rough number, not an exact page count.",
 ))
 _f(FieldSpec(
@@ -94,11 +99,16 @@ _f(FieldSpec(
         rx(rf"\b(?:in|within)\s+{NUM}\s+(?:days?|weeks?)\b"),
         rx(r"\bbefore\s+(?:christmas|diwali|new year|holi|eid|navratri)\b"),
         rx(r"\bkal tak\b|\baaj (?:hi|tak)\b|\bis (?:hafte|week)\b|\b\d+ din (?:me|mein|main)\b"),
+        rx(rf"\b(?:deadline|due)(?: is| date is)?:?\s+(?:{DAY}|today|tomorrow)\b"),
+        rx(rf"\b{NUM}\s+(?:days?|weeks?|months?)\s+from\s+(?:today|now)\b"),
+        rx(rf"\b(?:in|within)\s+{NUM}\s+months?\b"),
     ],
     unclear=[
         rx(r"\b(?:asap|a\.s\.a\.p|urgent(?:ly)?|as soon as possible|right away|immediately|jaldi|jald se jald|turant)\b"),
         rx(r"\b(?:quickly|quick|fast|soon)\b"),
         rx(rf"\bnext\s+(?:week|month|year)\b"),
+        rx(rf"\b(?:by|before|in|till|until)\s+(?:the\s+)?(?:[a-z]+\s+){{0,3}}?{MONTH}\b(?!\s+\d)"),
+        rx(r"\bsooner\b|\bno fixed deadline\b"),
     ],
     unclear_note="Not a firm date.",
 ))
@@ -107,11 +117,14 @@ _f(FieldSpec(
     confirm=[
         rx(r"(?:₹|rs\.?|inr|\$|usd|€|£)\s?\d[\d,]*(?:\.\d+)?\s?(?:k|lakhs?|l)?\b"),
         rx(r"\b\d[\d,]*\s?(?:k|lakhs?)?\s?(?:rupees|rs|inr|dollars|usd)\b"),
+        rx(r"\b(?:budget(?: is| of)?|(?:will |can )?pay|paying)\s+(?:around |about |upto |up to )?\d[\d,]*(?:\.\d+)?\s?(?:k|lakhs?|thousand)?\b"),
+        rx(r"\b(?:within|in) the agreed budget\b|\bagreed (?:budget|price|amount)\b"),
     ],
     unclear=[
         rx(r"\b(?:budget is flexible|flexible budget|best price|lowest price|cheap(?:est)?|affordable|low budget|small budget|reasonable (?:price|rate)|budget[- ]friendly)\b"),
         rx(r"\b(?:how much|price\?|rate\?|package rate|let me know (?:the |your )?(?:price|rate|cost)|what(?:'s| is) (?:your|the) (?:price|rate|cost)|how much will it cost)\b"),
         rx(r"\b(?:sasta|saste me|budget kam(?: hai)?|kam budget|kitna (?:lagega|hoga|charge)|rate kya)\b"),
+        rx(r"\b(?:would|will) you charge\b|\byour charges\b|\bpayment(?: details| terms)? (?:will be |to be )?discussed later\b"),
     ],
     unclear_note="The client wants a price but hasn't shared a budget.",
 ))
@@ -121,19 +134,21 @@ _f(FieldSpec(
         rx(r"\b(?:i|we|my \w+|our \w+)\s*(?:will|'ll|can|shall)\s+(?:send|provide|share|give|supply|write)\b[^.,;!?\n]{0,40}"),
         rx(r"\b(?:text|content|photos?|images?|pictures?|footage|details|copy)\b[^.;!?\n]{0,30}\b(?:i|we)\s*(?:will|'ll)\s+(?:send|provide|share|give)\b"),
         rx(r"\bi have\s+[^.,;!?\n]{0,25}\b(?:videos?|photos?|footage|images?|clips?)\b"),
+        rx(r"\b(?:our |the )?(?:content|text|copy|photos) (?:is|are) ready\b|\bwe have (?:all )?(?:the )?(?:content|text|copy|photos)\b"),
         rx(r"\bcan you write\b|\byou (?:will )?write\b"),
         rx(r"\b(?:main|hum|mai)\s+(?:\w+\s+){0,2}bhej\s+(?:dunga|dungi|denge|dege)\b"),
     ],
 ))
 _f(FieldSpec(
     "domain_hosting", "Domain and hosting", "Do you already have a domain name and hosting?", 3,
-    confirm=[rx(r"\b(?:already have|we have|i have|own)\s+(?:a\s+|the\s+|our\s+)?(?:domain|hosting|website)\b"), rx(r"\b[\w-]+\.(?:com|in|net|org|co|io|shop)\b")],
+    confirm=[rx(r"\b(?:already have|we have|i have|own)\s+(?:a\s+|the\s+|our\s+)?(?:domain|hosting|website)\b"), rx(r"\b[\w-]+\.(?:com|in|net|org|co|io|shop)\b"),
+             rx(r"\b(?:don't|do not|dont) have (?:a |any )?(?:domain|hosting)(?: yet)?\b")],
     unclear=[rx(r"\b(?:domain|hosting|host it|server)\b")],
 ))
 _f(FieldSpec(
     "platform", "Platform", "Should it run on Android, iPhone, the web, or all of them?", 1,
     confirm=[rx(r"\b(?:android|ios|iphone|both platforms|play ?store|app ?store|web app|pwa|cross[- ]platform|flutter|react native)\b")],
-    unclear=[rx(r"\b(?:on mobile|mobile also|work on mobile|mobile)\b")],
+    unclear=[rx(r"\b(?:on mobile|mobile also|work on mobile|mobile|from (?:their |our )?phones?)\b")],
     unclear_note="Mobile could mean a phone-friendly website or an installed app.",
 ))
 _f(FieldSpec(
@@ -146,7 +161,7 @@ _f(FieldSpec(
 ))
 _f(FieldSpec(
     "format_size", "Format and size", "Where will it be used, and at what size (print, Instagram post, story, banner)?", 1,
-    confirm=[rx(r"\b(?:\d+\s?[x×]\s?\d+|a[2-5]|instagram (?:post|story)|story|square|portrait|landscape|print(?:ed)?|banner size|1080p|4k)\b")],
+    confirm=[rx(r"\b(?:\d+\s?[x×]\s?\d+|a[2-5]|instagram (?:post|story)|story|square|portrait|landscape|print(?:ed)?|banner size|1080p|4k|pdf|png|svg|jpe?g)\b")],
 ))
 _f(FieldSpec(
     "brand_assets", "Brand assets", "Do you have a logo, brand colours or fonts already?", 2,
@@ -155,7 +170,7 @@ _f(FieldSpec(
 _f(FieldSpec(
     "options_count", "Number of options", "How many design options should I send?", 3,
     confirm=[rx(rf"\b{NUM}\s+(?:options|concepts|variations|versions)\b")],
-    unclear=[rx(r"\b(?:some|a few|few|multiple)\s+(?:options|concepts|variations|versions)\b")],
+    unclear=[rx(r"\b(?:some|a few|few|multiple)\s+(?:options|concepts|variations|versions)\b"), rx(rf"\b{NUM}\s*(?:-|to|or)\s*{NUM}\s+(?:options|concepts|variations|versions)\b")],
 ))
 _f(FieldSpec(
     "video_platform", "Platform and format", "Where will the videos be posted, and in which format (vertical 9:16 or wide 16:9)?", 1,
@@ -163,7 +178,7 @@ _f(FieldSpec(
 ))
 _f(FieldSpec(
     "video_count", "Number of videos", "How many finished videos do you need?", 1,
-    confirm=[rx(rf"\b{NUM}\s+(?:raw\s+|short\s+|finished\s+)?(?:videos?|clips?|reels?|shorts)\b")],
+    confirm=[rx(rf"\b{NUM}\s+(?:[a-z]+\s+)?(?:videos?|clips?|reels?|shorts|episodes?)\b")],
 ))
 _f(FieldSpec(
     "video_length", "Video length", "How long should each video be?", 2,
@@ -171,7 +186,7 @@ _f(FieldSpec(
 ))
 _f(FieldSpec(
     "audience", "Target audience", "Who is the target audience?", 1,
-    confirm=[rx(r"\b(?:for|targeting|aimed at|audience is)\s+(?:students|parents|developers|small businesses|businesses|b2b|b2c|teens|women|men|kids|professionals|customers|beginners|founders)\b")],
+    confirm=[rx(r"\b(?:for|targeting|aimed at|audience is|write for)\s+(?:[a-z]+\s+){0,2}?(?:students|parents|developers|small businesses|businesses|b2b|b2c|teens|women|men|kids|professionals|customers|beginners|founders|owners|buyers)\b")],
 ))
 _f(FieldSpec(
     "length", "Length and quantity", "How many pieces, and roughly how long should each be?", 1,
@@ -184,6 +199,24 @@ _f(FieldSpec(
 _f(FieldSpec(
     "seo", "SEO keywords", "Should it include SEO keywords? If yes, which?", 3,
     confirm=[rx(r"\bseo\b|\bkeywords?\b")],
+))
+_f(FieldSpec(
+    "approved_scope", "What is approved", "Which parts exactly are approved, so I can mark them final?", 1,
+    confirm=[rx(r"[^.!?\n,;]{0,50}\b(?:looks? (?:good|fine)|(?:is|are) (?:fine|correct)|is included|(?:has |have )?approved|happy with|can (?:proceed|start|move forward)|go ahead|you can start)[^.!?\n,;]{0,40}")],
+    unclear=[rx(r"[^.!?\n,;]{0,30}\bseems? (?:okay|ok|fine|good)\b[^.!?\n,;]{0,20}")],
+    unclear_note="Sounds positive, but it isn't a clear approval.",
+))
+_f(FieldSpec(
+    "changes", "Changes still needed", "What exactly should change? A short list helps.", 1,
+    unclear=[rx(r"[^.!?\n,;]{0,40}\b(?:needs? (?:some |a few )?(?:more )?(?:changes|adjustments|another look|work|fixing)|might need (?:a few )?(?:more )?(?:changes|adjustments)|still needs?)\b[^.!?\n,;]{0,30}"),
+             rx(r"\b(?:the )?changes (?:we )?discussed\b")],
+    unclear_note="A change is asked for, but not described.",
+))
+_f(FieldSpec(
+    "next_step", "Next step and date", "What happens next, and by when will it be decided?", 2,
+    confirm=[rx(rf"\bnext step is\b[^.!?\n]{{0,60}}")],
+    unclear=[rx(r"[^.!?\n,;]{0,40}\b(?:discuss(?:ed)?|finali[sz]e|confirm|decide)\b[^.!?\n]{0,40}?\b(?:later|tomorrow|internally|once|after)\b[^.!?\n,;]{0,40}")],
+    unclear_note="The decision is postponed, with no date.",
 ))
 _f(FieldSpec(
     "revisions", "Revisions", "How many rounds of changes are included?", 3,
@@ -201,7 +234,8 @@ _f(FieldSpec(
 # --------------------------------------------------------------------------
 
 FEATURES: list[tuple[re.Pattern, str]] = [
-    (rx(r"\bcontact (?:form|page)\b"), "Contact form"),
+    (rx(r"\b(?:contact|enquiry|inquiry) (?:form|page)\b"), "Contact form"),
+    (rx(r"\bdonat(?:e|ion|ions)\b"), "Payments"),
     (rx(r"\b(?:booking|appointments?|book (?:a |classes|slots|tables?)|reservations?)\b"), "Booking"),
     (rx(r"\bonline order(?:ing|s)?\b|\border online\b"), "Online ordering"),
     (rx(r"\b(?:upi|razorpay|stripe|paytm)(?:\s+payments?)?\b|\bpayment(?:s| gateway)\b|\bpay (?:online|on the site)\b"), "Payments"),
@@ -211,7 +245,7 @@ FEATURES: list[tuple[re.Pattern, str]] = [
     (rx(r"\blistings?\b"), "Listings"),
     (rx(r"\b(?:log ?in|sign ?up|user accounts?|accounts)\b"), "User accounts"),
     (rx(r"\badmin (?:panel|dashboard)\b"), "Admin panel"),
-    (rx(r"\b(?:live )?tracking\b"), "Tracking"),
+    (rx(r"\b(?:live )?tracking\b|\btrack (?:delivery|deliveries|orders?|attendance|location)\b"), "Tracking"),
     (rx(r"\bnotifications?\b|\bsms\b"), "Notifications"),
     (rx(r"\bchat ?bot\b|\blive chat\b|\bwhatsapp button\b"), "Chat"),
     (rx(r"\bcaptions?\b|\bsubtitles?\b"), "Captions"),
@@ -223,7 +257,7 @@ FEATURES: list[tuple[re.Pattern, str]] = [
     (rx(r"\bcrm\b"), "CRM"),
     (rx(r"\blanding page\b"), "Landing page"),
     (rx(rf"\b{NUM}\s+(?:\w+\s+)?articles?\b"), "Articles"),
-    (rx(r"\bhandle (?:our |my )?instagram\b|\bmanage (?:our |my )?(?:instagram|social media)\b"), "Social media management"),
+    (rx(r"\bhandle (?:our |my )?(?:instagram|linkedin|facebook)\b|\bmanage (?:our |my )?(?:instagram|linkedin|facebook|social media)\b"), "Social media management"),
     (rx(r"\b(?:rental|rentals)\b"), "Rentals"),
 ]
 
@@ -260,6 +294,20 @@ VAGUE: list[Vague] = [
           ["I'll send links", "Pick for me", "Show me options"], 3),
     Vague(rx(r"\b(?:accha|achha|acha|badhiya|mast|zabardast|ekdum)\b"), "Hinglish praise word, no fixed meaning", "Can you share 2–3 examples you'd call “accha” or “badhiya”?",
           ["I'll send links", "Show me options"], 3),
+    Vague(rx(r"\btrendy\b|\bnothing fancy\b|\bfancy\b|\bcalm\b|\bbasic\b"), "Style word with no fixed meaning", "Can you share an example of what you mean?",
+          ["I'll send an example", "Show me options"], 3),
+    Vague(rx(r"\b(?:changes|things|points|details) (?:we )?discussed\b|\bdiscussed in the last meeting\b|\bas discussed\b"), "Refers to an earlier discussion", "Can you list the points from that discussion, so we both have them in writing?",
+          ["I'll send a list", "Let's do a quick call"], 1),
+    Vague(rx(r"\b(?:reference|example|sample)s? (?:shared|sent|given) (?:earlier|before)\b"), "Points to an earlier reference", "Which reference exactly, and what should match it: layout, colours or style?",
+          ["Layout", "Colours", "Overall style"], 2),
+    Vague(rx(r"\bmost of (?:it|the \w+)\b|\bmostly\b"), "Only partly approved", "Which parts are approved, and which still need changes?",
+          [], 1),
+    Vague(rx(r"\bremaining (?:things|details|assets|work|points|items)\b"), "Open items not listed", "What are the remaining items, and who provides them by when?",
+          [], 1),
+    Vague(rx(r"\bsame (?:approach|style|way)\b"), "Unspecified approach", "Which parts of the current approach should stay the same?",
+          [], 3),
+    Vague(rx(r"\badditional features?\b|\bextra (?:features?|work)\b"), "Extra work mentioned", "Which additional features, and are they inside the agreed budget and timeline?",
+          [], 1),
     Vague(rx(r"\buser[- ]friendly\b|\beasy to use\b"), "“easy to use” isn't measurable", "Easy to use for whom? Which tasks must be quick?",
           ["First-time users", "Staff who use it daily", "Both"], 2),
     Vague(rx(r"\bviral\b"), "“viral style” has no fixed meaning", "What does “viral style” mean here?",
@@ -268,7 +316,7 @@ VAGUE: list[Vague] = [
           ["Fast and upbeat", "Calm and professional", "Somewhere in between"], 2),
     Vague(rx(r"\boutdated\b|\bold\b(?=\s+(?:company\s+)?(?:website|site|design|logo|app))"), "“outdated” doesn't say what to change", "What exactly feels outdated: the design, the content, speed or features?",
           ["Design", "Content", "Features", "All of it"], 1),
-    Vague(rx(r"\b(?:like|similar to)\s+(?:zara|uber|amazon|airbnb|swiggy|zomato|apple|netflix|instagram|ola|flipkart|myntra|nike)\b"), "A comparison, not a spec", "Which parts of that do you want: the look, the features, or both?",
+    Vague(rx(r"\b(?:like|similar to)\s+(?:zara|uber|amazon|airbnb|swiggy|zomato|apple|netflix|instagram|ola|flipkart|myntra|nike)\b|(?<=like )[A-Z][\w']+(?:\s+[A-Z][\w']+)?|(?<=similar to )[A-Z][\w']+(?:\s+[A-Z][\w']+)?"), "A comparison, not a spec", "Which parts of that do you want: the look, the features, or both?",
           ["Just the look", "Just the features", "Both"], 1),
     Vague(rx(r"\bgood english\b|\bhigh[- ]quality\b"), "Quality with no measure", "How will quality be judged? Any samples you like?",
           ["I'll send samples", "Grammar-checked", "Native-level"], 3),
@@ -296,6 +344,12 @@ class Conflict:
 
 
 CONFLICTS: list[Conflict] = [
+    Conflict(
+        rx(r"\b(?:within|in) the agreed budget\b|\bagreed (?:budget|price)\b|\bsame budget\b"),
+        rx(r"\badditional features?\b|\bextra (?:features?|work|time)\b"),
+        "Extra work inside the agreed budget",
+        "You mentioned extra features or time but the same agreed budget. Are the additions included in that budget, or priced separately?",
+    ),
     Conflict(
         rx(r"\b(?:simple|basic|just a|small|minimal)\b"),
         rx(r"\b(?:upi(?: payments?)?|payments?|online store|e-?commerce|checkout|cart|booking|log ?in|sign ?up|accounts|admin panel|dashboard|crm|tracking|like uber|similar to uber|like zara|marketplace)\b"),

@@ -277,6 +277,28 @@ body.client nav.tabs,body.client .tag{display:none}
   #printBrief .tbc{color:#C8241C;font-weight:700}
   #printBrief .small{font-size:9pt;color:#555;margin-top:6mm}
 }
+/* Round 3 */
+.typesel{font:700 12px/1 var(--type);text-transform:uppercase;letter-spacing:1px;border:1.5px dashed #B7AE9F;background:transparent;border-radius:4px;padding:3px 6px;color:var(--ink);min-height:28px;cursor:pointer}
+.selbar{position:absolute;z-index:20;display:flex;gap:6px;background:var(--ink);padding:6px;border-radius:8px;box-shadow:0 8px 20px #0006}
+.selbar button{border:0;border-radius:6px;font:600 13px/1 var(--ui);padding:9px 10px;background:#fff;color:var(--ink);min-height:36px}
+.selbar button.u{background:var(--amber)}.selbar button.c{background:#CDEBD8}
+#letter{position:relative}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:50;background:var(--ink);color:#fff;border-radius:10px;padding:12px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;max-width:min(640px,94vw);box-shadow:0 12px 30px #0008;font:500 14px/1.4 var(--ui);animation:rise .3s ease-out both}
+.toast button{border:0;border-radius:6px;font:700 13px/1 var(--ui);padding:9px 12px;min-height:36px;background:#fff;color:var(--ink)}
+.toast button.no{background:transparent;color:#C9D5DB;text-decoration:underline}
+.approval{margin:12px 0 4px;padding:10px 14px;border:2.5px solid var(--green);color:var(--green);border-radius:6px;font:700 14px/1.4 var(--ui);background:#EAF6EE}
+.approval.no{border-color:var(--redpen);color:var(--redpen);background:#FDF1EF}
+.approval small{display:block;font-weight:500;color:var(--muted)}
+.signbox{display:grid;gap:8px;margin-top:12px;padding-top:12px;border-top:2px dashed #E5DFD3}
+.signbox input{border:1.5px dashed #B9AE6A;background:#FFFBE0;border-radius:4px;padding:10px;font:400 13px/1.3 var(--type);width:100%}
+.apv table{width:100%;border-collapse:collapse;margin-top:var(--line)}
+.apv td{padding:8px 10px;border-bottom:1px solid #E5DFD3;vertical-align:top;font:400 15px/1.5 var(--ui)}
+.apv td:first-child{font:600 12px/1.5 var(--ui);text-transform:uppercase;letter-spacing:.6px;color:var(--muted);width:34%}
+.apv .tbc{color:var(--redpen);font-weight:700}
+.apv label{font:600 14px/1 var(--ui);display:block;margin:var(--line) 0 6px}
+.apv input,.apv textarea{width:100%;max-width:520px;border:1.5px solid #D9D3C7;border-radius:6px;padding:10px 12px;background:#fff;font:400 16px/1.4 var(--ui)}
+.runbar{height:10px;background:#EDE8DE;border-radius:99px;overflow:hidden;margin-top:8px}.runbar i{display:block;height:100%;width:0;background:#5B3FA6;transition:width .3s}
+.cmp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:10px}
 .foot{margin-top:46px;color:#9FB0B8;font-size:13px;text-align:center}
 .foot b{color:#C9D5DB}
 #after{display:none}
@@ -301,11 +323,16 @@ body.client nav.tabs,body.client .tag{display:none}
     <div class="layout">
       <main>
         <article class="sheet" id="sheet" aria-labelledby="sheetTitle">
-          <div class="sheet-head"><span>From: the client</span><span id="ptype"></span></div>
+          <div class="sheet-head"><span>From: the client</span><span id="ptype"></span>
+            <label for="typeSel" class="sr">Project type</label>
+            <select id="typeSel" class="typesel" hidden title="Wrong type? Change it and the checklist updates.">
+              <option value="website">Website</option><option value="app">App or software</option><option value="design">Graphic design</option>
+              <option value="video">Video</option><option value="content">Writing or social media</option><option value="approval">Client feedback or approval</option><option value="general">General project</option>
+            </select></div>
 
           <div id="before">
             <h1 id="sheetTitle">Paste the client's message.<br>I'll mark it up.</h1>
-            <p class="sub">Every mark quotes their exact words. Nothing gets guessed.</p>
+            <p class="sub">Paste text, import a WhatsApp chat, or add a voice note or screenshot. Every mark quotes their exact words.</p>
             <label for="req" class="sr">Client request</label>
             <textarea id="req" maxlength="6000" placeholder="e.g. Hi! We need a modern website for our bakery… need it ASAP."></textarea>
             <div class="actions">
@@ -315,9 +342,14 @@ body.client nav.tabs,body.client .tag{display:none}
               </button>
               <label class="filebtn" for="chatFile">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2E7D4F" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8.5 8.5 0 0 1-12.6 7.4L3 21l1.6-5.2A8.5 8.5 0 1 1 21 12z"/></svg>
-                Import a WhatsApp chat (.txt)
+                Import a WhatsApp chat
               </label>
-              <input type="file" id="chatFile" accept=".txt,text/plain" class="sr">
+              <input type="file" id="chatFile" accept=".txt,.zip,text/plain,application/zip" class="sr">
+              <label class="filebtn" for="mediaFile">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5B3FA6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+                Voice note or screenshot
+              </label>
+              <input type="file" id="mediaFile" accept="audio/*,image/*,.opus,.ogg,.m4a,.mp3,.wav" class="sr">
             </div>
             <div class="status" id="status" role="status" aria-live="polite"></div>
             <div id="senderBox" hidden>
@@ -338,6 +370,7 @@ body.client nav.tabs,body.client .tag{display:none}
             <div class="redo">
               <button class="linkbtn" id="again">Mark up another message</button>
               <span class="hint" id="meta"></span>
+              <span class="hint">Tip: select any words in the message to mark them yourself.</span>
             </div>
           </div>
         </article>
@@ -349,8 +382,9 @@ body.client nav.tabs,body.client .tag{display:none}
           <ol>
             <li>Open a sample request.</li>
             <li>Click a marked phrase to see its note.</li>
-            <li>Change a label you disagree with.</li>
+            <li>Change a label, or select words to mark them yourself.</li>
             <li>Use a sample reply under “Client reply”.</li>
+            <li>At grade A+, send the brief for client sign-off.</li>
           </ol>
         </div>
         <h2 id="marginTitle">Sample requests</h2>
@@ -370,9 +404,16 @@ body.client nav.tabs,body.client .tag{display:none}
           <h2 class="obj-title">Brief</h2>
           <div class="card">
             <h3>Project brief <small>DRAFT · EDIT ANY LINE</small></h3>
+            <div id="approvalStamp"></div>
             <div id="briefRows"></div>
             <div class="row" style="align-items:start"><label style="padding-top:14px">Deliverables</label><ul class="deliv" id="deliv"></ul></div>
-            <div class="btnrow"><button class="btn" id="copyBrief">Copy brief</button><button class="btn ghost" id="pdfBrief">Download PDF</button><span class="done" id="briefMsg" role="status"></span></div>
+            <div class="btnrow"><button class="btn" id="copyBrief">Copy brief</button><button class="btn ghost" id="pdfBrief">Download PDF</button><button class="btn ghost" id="askSign">Ask client to approve</button><span class="done" id="briefMsg" role="status"></span></div>
+            <div class="signbox" id="signBox" hidden>
+              <span class="hint" id="signHint">The client reviews this brief and approves it or asks for changes. Their answer link stamps the brief.</span>
+              <label for="signOut" class="sr">Approval link</label>
+              <input id="signOut" readonly>
+              <div class="btnrow" style="margin-top:0"><button class="btn" id="copySign">Copy link</button><a class="btn wa" id="waSign" target="_blank" rel="noopener">Send on WhatsApp</a></div>
+            </div>
             <div class="versions"><h4>Brief history</h4><ol id="versions"></ol></div>
           </div>
         </div>
@@ -435,6 +476,9 @@ body.client nav.tabs,body.client .tag{display:none}
         <label class="sr" for="cvQ">Question</label><input id="cvQ" maxlength="200" placeholder="Question, e.g. Which film or video should it look like?">
         <div><button class="btn">Add vague word</button></div>
       </form>
+      <h2>Words I never want flagged</h2>
+      <p>Learned from your corrections: when you remove a vague-word note, RedPen offers to stop flagging it.</p>
+      <ul class="rulelist" id="igList"></ul>
       <div class="btnrow"><button class="btn ghost" id="preset">Load an example: wedding photographer</button><span class="done" id="rulesMsg" role="status"></span></div>
     </article>
   </section>
@@ -457,6 +501,29 @@ body.client nav.tabs,body.client .tag{display:none}
     </article>
   </section>
 
+  <!-- ===================== CLIENT APPROVAL PAGE ===================== -->
+  <section class="view report" id="v-approve" hidden>
+    <article class="sheet apv">
+      <div class="sheet-head"><span id="apvHead">Project brief for your approval</span></div>
+      <h1>Please check this brief, then approve it or ask for changes</h1>
+      <p class="sub">Approving means we both agree this is the work to be done.</p>
+      <div id="apvBody"></div>
+      <form id="apvForm" novalidate>
+        <label for="apvName">Your name</label>
+        <input id="apvName" maxlength="60" required autocomplete="name">
+        <label for="apvNote">Anything to change? (needed if you ask for changes)</label>
+        <textarea id="apvNote" maxlength="500" rows="3"></textarea>
+        <div class="actions"><button class="pen" type="submit" data-ok="1">Approve this brief</button><button class="btn ghost" type="submit" data-ok="0">Ask for changes</button></div>
+        <div class="status" id="apvMsg" role="status"></div>
+      </form>
+      <div id="apvDone" hidden>
+        <h2 id="apvDoneTitle">Thanks! Now send this back</h2>
+        <div class="msgbox" id="apvText" style="margin-top:12px"></div>
+        <div class="btnrow"><a class="btn wa" id="apvWa" target="_blank" rel="noopener">Send on WhatsApp</a><button class="btn ghost" id="apvCopy">Copy</button><span class="done" id="apvCopyMsg" role="status"></span></div>
+      </div>
+    </article>
+  </section>
+
   <!-- ===================== HOW IT WORKS ===================== -->
   <section class="view report" id="v-how" hidden>
     <article class="sheet">
@@ -464,14 +531,15 @@ body.client nav.tabs,body.client .tag{display:none}
       <h1>The AI can suggest. Only code can mark.</h1>
       <p class="sub">The AI can only suggest. Code checks every suggestion word for word.</p>
       <ol class="pipe">
-        <li><span class="k">0</span><div><h3>Get the text in</h3><p>Paste it, or import an exported WhatsApp chat (read by code) and pick whose messages are the client's.</p></div></li>
+        <li><span class="k">0</span><div><h3>Get the text in</h3><p>Paste it, import an exported WhatsApp chat (.txt from Android, .zip from iPhone; read by code), or add a voice note or screenshot. Voice notes and screenshots are turned into text by Gemini <em>USES AI</em>, and you check and fix that text before anything is marked.</p></div></li>
         <li><span class="k">1</span><div><h3>Hide contact details</h3><p>Phone numbers and email addresses are replaced in code before anything else happens, so no AI service ever sees them.</p></div></li>
-        <li><span class="k">2</span><div><h3>Work out the project type</h3><p>Website, app, graphic design, video or writing. Each type has its own fixed checklist of decisions a brief needs, such as pages, platform, format, word count, deadline, budget and who provides content.</p></div></li>
+        <li><span class="k">2</span><div><h3>Work out the project type</h3><p>Website, app, graphic design, video, writing, or client feedback on work in progress. If the guess is wrong, switch it from the top of the sheet. Each type has its own fixed checklist of decisions a brief needs, such as pages, platform, format, word count, deadline, budget and who provides content.</p></div></li>
         <li><span class="k">3</span><div><h3>Rule checks</h3><p>Code looks for each decision, every named feature, vague words (<i>modern</i>, <i>simple</i>, <i>viral</i>, <i>like Zara</i>, plus Hinglish like <i>jaldi</i> and <i>budget kam hai</i>) and contradictions (<i>simple</i> next to <i>UPI payments</i>; <i>send details later</i> next to <i>just start</i>). Ranges such as “4-5 pages” and conditions such as “if possible” are marked Unclear, never Confirmed.</p></div></li>
-        <li><span class="k ai">4</span><div><h3>AI suggestions <em>USES AI</em></h3><p>If a Gemini key is set, the AI proposes extra points. Each one must quote the client. If the first model fails, a second model is tried; if both fail, RedPen carries on with rules only.</p></div></li>
+        <li><span class="k ai">4</span><div><h3>AI suggestions <em>USES AI</em></h3><p>If a Gemini key is set, the AI proposes extra points and can fill a checklist item the rules missed. Each one must quote the client. If the first model fails, a second model is tried; if both fail, RedPen carries on with rules only.</p></div></li>
         <li><span class="k">5</span><div><h3>Quote verifier</h3><p>Plain code. Every AI suggestion is dropped unless its quote is found word for word in the message (ignoring only capital letters and extra spaces). The screen shows how many were kept and dropped.</p></div></li>
         <li><span class="k">6</span><div><h3>Mark up, brief and questions</h3><p>Confirmed words get a green underline, unclear words a red circle, clashes a wavy line. The brief is filled from Confirmed points only; everything else says To be confirmed. Questions are ordered: clashes first, then blocking decisions, then style.</p></div></li>
-        <li><span class="k">7</span><div><h3>You decide, then the client answers</h3><p>Change or remove any label and edit any line of the brief. Send the questions as an answer link: the client taps answers, sends a link back, and opening it fills the brief. Or paste their reply. Each round is saved as a new version of the brief, showing what changed.</p></div></li>
+        <li><span class="k">7</span><div><h3>You decide, then the client answers</h3><p>Change or remove any label, select words to mark them yourself, and edit any line of the brief. When you remove a vague-word note or mark new words as unclear, RedPen offers to remember that for every future review (see My rules). Send the questions as an answer link: the client taps answers, sends a link back, and opening it fills the brief. Or paste their reply. Each round is saved as a new version of the brief, showing what changed.</p></div></li>
+        <li><span class="k">8</span><div><h3>Client sign-off</h3><p>When the brief is ready, send an approval link. The client sees the brief, types their name and taps Approve or asks for changes. The link they send back stamps the brief “Approved by NAME” with the date, adds it to the brief history and shows it on the PDF. If the brief is edited afterwards, RedPen warns that the approval was for an earlier version.</p></div></li>
       </ol>
 
       <h2>What it does not do</h2>
@@ -479,16 +547,18 @@ body.client nav.tabs,body.client .tag{display:none}
         <li>It doesn't price the work, write contracts or send anything to the client for you.</li>
         <li>A quote proves the client wrote those words, not that the label is right. That's why every label can be changed.</li>
         <li>Rules only cover the vague words and features we've listed. On new requests they miss some (see test results).</li>
-        <li>WhatsApp import reads exported .txt chats only, not screenshots or voice notes.</li>
+        <li>Voice notes and screenshots need the AI. Its text can be wrong, so you check it first; anything it couldn't hear is marked [unclear].</li>
+        <li>Approval is a record, not a legal e-signature: it shows who tapped Approve and when, but doesn't verify their identity.</li>
         <li>Saved reviews and your own rules stay in this browser only. Nothing is stored on a server.</li>
-        <li>Answer links carry the questions and answers inside the link itself, so anyone with the link can read them.</li>
+        <li>Answer and approval links carry their content inside the link itself, so anyone with the link can read them.</li>
+        <li>An approval link that comes back must be opened in the same browser that made the brief.</li>
       </ul>
 
       <h2>Services and data</h2>
       <ul>
         <li>Backend: Python, FastAPI and Pydantic, hosted on Vercel. No database.</li>
         <li>AI: Google Gemini (<span id="howModels">checking…</span>), optional.</li>
-        <li>Test set: 12 real requests shared by four freelancers during our research, plus team-written examples.</li>
+        <li>Test set: 12 real requests shared by four freelancers during our research, 10 tester messages collected by Akshay, and team-written examples (see Test results).</li>
         <li>Fonts: Fraunces, IBM Plex Sans and IBM Plex Mono from Google Fonts.</li>
         <li>Built by Team Pixel (Akshay Singh), with help from Claude (Anthropic) for parts of the code.</li>
       </ul>
@@ -502,13 +572,23 @@ body.client nav.tabs,body.client .tag{display:none}
       <h1>How often RedPen gets it right</h1>
       <p class="sub" id="resAbout">loading…</p>
 
-      <h2>On requests it has never seen</h2>
-      <p class="setnote">These were labelled before RedPen ran on them, and the rules weren't changed afterwards.</p>
-      <div class="bigs" id="bigHeld"></div>
-      <div class="bars" id="barsHeld"></div>
+      <h2>On brand-new requests</h2>
+      <p class="setnote">15 requests written and labelled after Round 2, before RedPen ever ran on them. The rules were not changed after seeing these results.</p>
+      <div class="bigs" id="bigFresh"></div>
+      <div class="bars" id="barsFresh"></div>
+      <div class="aiRun">
+        <p class="setnote" id="aiRunNote">Run the same 15 requests with the AI on, to compare. Takes about a minute; uses this server's Gemini key.</p>
+        <div class="btnrow" style="margin-top:0"><button class="btn" id="aiRunBtn">Run with AI on</button><span class="done" id="aiRunMsg" role="status"></span></div>
+        <div class="runbar" id="aiRunBar" hidden><i></i></div>
+        <div class="cmp" id="aiCmp" hidden></div>
+      </div>
 
-      <h2>On the requests used to build it</h2>
-      <p class="setnote">Includes your interview requests. A high score here shows consistency, not accuracy on new requests.</p>
+      <h2>Tester messages</h2>
+      <p class="setnote">10 messages from people Akshay asked to try RedPen, mostly mid-project feedback and approvals. They were used to build the new “client feedback” checklist, so this shows fit, not accuracy on new requests.</p>
+      <div class="bigs" id="bigTesters"></div>
+
+      <h2>Requests used while building</h2>
+      <p class="setnote">Interview requests and the older test set (held out at Round 2, used to improve the rules after it). A high score here shows consistency, not accuracy on new requests.</p>
       <div class="bigs" id="bigBuilt"></div>
 
       <h2>Client replies</h2>
@@ -524,6 +604,7 @@ body.client nav.tabs,body.client .tag{display:none}
 </div>
 
 <section id="printBrief" aria-hidden="true"></section>
+<div id="toastHost" aria-live="polite"></div>
 
 <script>
 {
@@ -546,23 +627,27 @@ const store = {
   get(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
 };
-const myRules = () => store.get("redpen.rules", {fields:[], vague:[]});
+const myRules = () => { const r = store.get("redpen.rules", {}); return {fields:r.fields || [], vague:r.vague || [], ignore:r.ignore || []}; };
 const enc = o => btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 const dec = t => JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0))));
 const here = () => location.origin + location.pathname;
-let data = null, items = [], edits = {}, skipQ = new Set(), tone = "whatsapp", nums = {}, sampleIdx = -1, chat = null, results = null, aiOn = false, runId = 0, aiPending = false, rid = null, versions = [], ansData = null, saveTimer = null;
+let data = null, items = [], edits = {}, skipQ = new Set(), tone = "whatsapp", nums = {}, sampleIdx = -1, chat = null, results = null, aiOn = false, runId = 0, aiPending = false, rid = null, versions = [], ansData = null, saveTimer = null, forcedType = null, apvData = null, busy = false;
+const TYPE_LABEL = {website:"Website", app:"App or software", design:"Graphic design", video:"Video", content:"Writing or social media", approval:"Client feedback or approval", general:"General project"};
 
 /* ---------- routing ---------- */
 function route() {
   const h = location.hash;
   let v = {"#how":"how", "#results":"results", "#rules":"rules"}[h] || "desk";
   if (h.startsWith("#answer=")) v = "answer";
-  for (const id of ["desk", "how", "results", "rules", "answer"]) $("v-" + id).hidden = id !== v;
-  document.body.classList.toggle("client", v === "answer");
+  if (h.startsWith("#approve=")) v = "approve";
+  for (const id of ["desk", "how", "results", "rules", "answer", "approve"]) $("v-" + id).hidden = id !== v;
+  document.body.classList.toggle("client", v === "answer" || v === "approve");
   document.querySelectorAll("nav.tabs a").forEach(a => { if (a.dataset.view === v) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
   if (v === "results") loadResults();
   if (v === "rules") renderRules();
   if (v === "answer") showAnswer(h.slice(8));
+  if (v === "approve") showApprove(h.slice(9));
+  if (h.startsWith("#signed=")) { const p = h.slice(8); history.replaceState(null, "", here()); applySigned(p); }
   if (h.startsWith("#reply=")) { const p = h.slice(7); history.replaceState(null, "", here()); applyLink(p); }
   window.scrollTo(0, 0);
 }
@@ -585,21 +670,37 @@ checkHealth();
 /* ---------- desk ---------- */
 $("pile").innerHTML = PILE.map((p, i) => `<button class="env" style="--r:${[-2, 1.6, 1.1, -1.4][i]}deg;--i:${i}" data-i="${i}">
   <div class="from">From: ${esc(p.from)}</div><div class="line">${esc(p.text)}</div></button>`).join("");
-$("pile").addEventListener("click", e => { const b = e.target.closest(".env"); if (b) { sampleIdx = +b.dataset.i; $("req").value = PILE[sampleIdx].text; run(); } });
+$("pile").addEventListener("click", e => { const b = e.target.closest(".env"); if (b && !busy) { sampleIdx = +b.dataset.i; $("req").value = PILE[sampleIdx].text; run(); } });
 $("go").addEventListener("click", () => { sampleIdx = PILE.findIndex(p => p.text === $("req").value.trim()); run(); });
 $("req").addEventListener("keydown", e => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) $("go").click(); });
 $("again").addEventListener("click", () => {
   $("after").style.display = "none"; $("before").style.display = "block"; $("outputs").hidden = true;
   $("notes").hidden = true; $("pile").hidden = false; $("guide").hidden = false; $("marginTitle").textContent = "Sample requests";
   $("grade").hidden = true; $("sheet").classList.remove("has-grade"); $("ptype").textContent = ""; $("replyText").value = "";
-  rid = null; runId++; $("drawer").hidden = false; renderDrawer();
+  rid = null; runId++; $("drawer").hidden = false; renderDrawer(); $("typeSel").hidden = true; $("signBox").hidden = true;
+  try { localStorage.removeItem("redpen.current"); } catch {}
   $("req").focus();
 });
 
-async function post(url, body) {
-  const r = await fetch(url, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)});
-  if (!r.ok) throw new Error(r.status === 422 ? "That's too short or too long to read." : "Something went wrong (" + r.status + ").");
+async function post(url, body, timeoutMs = 30000) {
+  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), timeoutMs);
+  let r;
+  try { r = await fetch(url, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body), signal:ctl.signal}); }
+  catch (e) { throw new Error(e.name === "AbortError" ? "That took too long. Please try again." : navigator.onLine === false ? "You're offline. Check your connection and try again." : "Couldn't reach the server. Please try again in a moment."); }
+  finally { clearTimeout(t); }
+  if (!r.ok) {
+    let msg = r.status === 413 ? "That file is too big." : "Something went wrong (" + r.status + "). Please try again.";
+    try { const j = await r.json(); if (typeof j.detail === "string") msg = j.detail; } catch {}
+    throw new Error(msg);
+  }
   return r.json();
+}
+const fileB64 = f => new Promise((ok, no) => { const fr = new FileReader(); fr.onload = () => ok(String(fr.result).split(",")[1] || ""); fr.onerror = () => no(new Error("Couldn't read that file.")); fr.readAsDataURL(f); });
+function toast(html, actions = []) {
+  const host = $("toastHost"); host.innerHTML = "";
+  const el = document.createElement("div"); el.className = "toast"; el.innerHTML = `<span>${html}</span>`;
+  for (const [label, fn, cls] of actions) { const b = document.createElement("button"); b.textContent = label; if (cls) b.className = cls; b.onclick = () => { host.innerHTML = ""; fn && fn(); }; el.appendChild(b); }
+  host.appendChild(el); clearTimeout(toast.t); toast.t = setTimeout(() => { if (host.contains(el)) host.innerHTML = ""; }, 9000);
 }
 
 /* WhatsApp import: "whose messages are the client's?" */
@@ -614,55 +715,98 @@ function pickSender(name) {
   let text = chat.messages[name].join("\n");
   if (text.length > 6000) text = text.slice(-6000);  // keep the most recent part
   $("req").value = text; $("senderBox").hidden = true;
-  $("status").textContent = `Loaded ${chat.messages[name].length} messages from ${name}. Tap “Mark it up”.`;
+  $("status").textContent = chatFrom === "chat" ? `Loaded ${chat.messages[name].length} messages from ${name}. Tap “Mark it up”.`
+    : `This is what the AI ${chatFrom === "voice" ? "heard" : "read"}. Check it against the ${chatFrom === "voice" ? "voice note" : "screenshot"}, fix anything wrong, then tap “Mark it up”.`;
+  chatFrom = "chat"; $("req").focus();
 }
 $("chatFile").addEventListener("change", async () => {
   const f = $("chatFile").files[0]; $("chatFile").value = "";
   if (!f) return;
-  if (f.size > 300000) { $("status").innerHTML = '<span class="err">That chat is too big. Export a shorter chat (without media).</span>'; return; }
+  const isZip = /\.zip$/i.test(f.name) || /zip/.test(f.type);
+  if (f.size > (isZip ? 4000000 : 300000)) { $("status").innerHTML = '<span class="err">That chat is too big. Export it again “Without media”.</span>'; return; }
+  if (busy) return; busy = true;
   $("status").textContent = "Reading the chat…";
-  try { chat = await post("/api/whatsapp", {text: await f.text()}); showSenders("in this chat"); }
+  try { chat = await post("/api/whatsapp", isZip ? {zip: await fileB64(f)} : {text: await f.text()}); showSenders("in this chat"); }
   catch (e) { $("status").innerHTML = '<span class="err">' + esc(e.message) + "</span>"; }
+  finally { busy = false; }
 });
+const AUDIO_EXT = {opus:"audio/ogg", ogg:"audio/ogg", m4a:"audio/mp4", mp3:"audio/mpeg", wav:"audio/wav", aac:"audio/aac", flac:"audio/flac", webm:"audio/webm"};
+$("mediaFile").addEventListener("change", async () => {
+  const f = $("mediaFile").files[0]; $("mediaFile").value = "";
+  if (!f || busy) return;
+  const ext = (f.name.split(".").pop() || "").toLowerCase(), isImg = /^image\//.test(f.type), mime = isImg ? "image/jpeg" : (AUDIO_EXT[ext] || f.type);
+  if (!isImg && !/^audio\//.test(mime)) { $("status").innerHTML = '<span class="err">Use a screenshot (JPG, PNG) or a voice note (OPUS, M4A, MP3, WAV).</span>'; return; }
+  if (!aiOn) { $("status").innerHTML = '<span class="err">Reading voice notes and screenshots needs the AI, which is off right now. Paste the text instead.</span>'; return; }
+  if (!isImg && f.size > 4000000) { $("status").innerHTML = '<span class="err">That voice note is over 4 MB. Try a shorter one.</span>'; return; }
+  busy = true; chatFrom = isImg ? "shot" : "voice";
+  $("status").textContent = isImg ? "Reading the screenshot… (a few seconds)" : "Listening to the voice note… (a few seconds)";
+  try {
+    let b64;
+    if (isImg) {
+      const bmp = await createImageBitmap(f), sc = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+      const c = document.createElement("canvas"); c.width = Math.round(bmp.width * sc); c.height = Math.round(bmp.height * sc);
+      c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height); b64 = c.toDataURL("image/jpeg", .85).split(",")[1];
+    } else b64 = await fileB64(f);
+    chat = await post("/api/transcribe", {data:b64, mime}, 60000);
+    showSenders(isImg ? "in this screenshot" : "in this voice note");
+  } catch (e) { $("status").innerHTML = '<span class="err">' + esc(e.message) + "</span>"; }
+  finally { busy = false; }
+});
+let chatFrom = "chat";
 $("senders").addEventListener("click", e => {
   const b = e.target.closest("button[data-s]"); if (b) pickSender(chat.senders[+b.dataset.s].name);
 });
 
-async function run() {
-  const text = $("req").value.trim();
-  if (text.length < 3) { $("status").innerHTML = '<span class="err">Paste the client\'s message first.</span>'; return; }
+async function run(opts = {}) {
+  const text = opts.text || $("req").value.trim();
+  if (text.length < 3) { $("status").innerHTML = '<span class="err">Paste the client\'s message first (at least a few words).</span>'; $("req").focus(); return; }
+  if (text.length > 6000) { $("status").innerHTML = '<span class="err">That message is over 6,000 characters. Paste the part with the request.</span>'; return; }
+  if (busy) return; busy = true;
   $("go").disabled = true; $("status").textContent = "Reading the request…";
   const myRun = ++runId;
   try {
-    data = await post("/api/review", {text, use_ai:false, custom: myRules()});   // rules answer instantly
+    data = await post("/api/review", {text, use_ai:false, custom: myRules(), project_type: opts.forceType || null});   // rules answer instantly
     aiPending = aiOn;
     items = data.items.map(i => ({...i, removed:false}));
-    edits = {}; skipQ = new Set(); versions = []; rid = "r" + Date.now().toString(36);
+    forcedType = opts.forceType || null; data.forced = forcedType;
+    if (!opts.keep) { edits = {}; skipQ = new Set(); versions = []; rid = "r" + Date.now().toString(36); data.approval = null; }
+    else { data.approval = opts.keep.approval || null; }
     showAfter();
     renderAll(true);
-    addVersion("from the request");
+    addVersion(opts.keep ? `project type changed to ${TYPE_LABEL[forcedType] || forcedType}` : "from the request");
     $("status").textContent = ""; $("senderBox").hidden = true;
-    $("sheet").scrollIntoView({behavior:"smooth", block:"start"});
+    if (!opts.keep) $("sheet").scrollIntoView({behavior:"smooth", block:"start"});
     if (aiOn) addAi(text, myRun);
-  } catch (e) { $("status").innerHTML = '<span class="err">' + esc(e.message) + "</span>"; }
-  finally { $("go").disabled = false; }
+  } catch (e) { $("status").innerHTML = '<span class="err">' + esc(e.message) + "</span>"; if (opts.keep) toast(esc(e.message)); }
+  finally { $("go").disabled = false; busy = false; }
 }
 
 /* The AI takes several seconds, so its suggestions are added after the rules' mark-up is already on screen. */
 async function addAi(text, myRun) {
   try {
-    const r = await post("/api/review", {text, custom: myRules()});
+    const r = await post("/api/review", {text, custom: myRules(), project_type: forcedType}, 45000);
     if (myRun !== runId) return;               // a newer review started meanwhile
-    const have = new Set(items.map(i => i.id));
-    const added = r.items.filter(i => i.source === "ai" && !have.has(i.id)).map(i => ({...i, removed:false}));
-    items.push(...added);
-    data.ai = r.ai; data.segments = r.segments;
+    const have = new Map(items.map(i => [i.id, i]));
+    for (const i of r.items.filter(i => i.source === "ai")) {
+      const mine = have.get(i.id);
+      if (!mine) items.push({...i, removed:false});
+      else if (mine.kind === "field" && mine.status === "missing" && mine.source === "rules") Object.assign(mine, {status:i.status, quotes:i.quotes, source:"ai", note:i.note, question:i.question});
+    }
+    data.ai = r.ai; data.segments = computeSegments();
   } catch { if (myRun !== runId) return; data.ai = {used:false, error:"failed"}; }
   aiPending = false;
   renderAll(false);
   if (versions.length) { versions[versions.length - 1] = snapshot(versions[versions.length - 1].label); renderVersions(); }
 }
 
+function showType() {
+  $("typeSel").value = data.project_type.key; $("typeSel").hidden = false; $("ptype").textContent = "·";
+}
+$("typeSel").addEventListener("change", () => {
+  const t = $("typeSel").value; if (!data || t === data.project_type.key) return;
+  run({text:data.text, forceType:t, keep:{approval:data.approval}});
+  toast(`Checklist switched to <b>${esc(TYPE_LABEL[t])}</b>. Your earlier labels were re-checked.`);
+});
 function showAfter() {
   $("before").style.display = "none"; $("after").style.display = "block"; $("outputs").hidden = false; $("linkBox").hidden = true;
   $("pile").hidden = true; $("drawer").hidden = true; $("guide").hidden = true; $("notes").hidden = false; $("marginTitle").textContent = "Notes";
@@ -674,11 +818,12 @@ function save() {
   const list = store.get("redpen.reviews", []).filter(r => r.id !== rid);
   list.unshift({id:rid, at:Date.now(), title:data.text.slice(0, 70), data, items, edits, versions, skip:[...skipQ]});
   store.set("redpen.reviews", list.slice(0, 20));
+  store.set("redpen.current", rid);
 }
 function scheduleSave() { clearTimeout(saveTimer); saveTimer = setTimeout(save, 300); }
 function openReview(rec) {
   data = rec.data; items = rec.items; edits = rec.edits || {}; versions = rec.versions || []; skipQ = new Set(rec.skip || []); rid = rec.id;
-  aiPending = false; runId++; showAfter(); renderAll(false);
+  aiPending = false; runId++; forcedType = data.forced || null; showAfter(); renderAll(false);
 }
 function renderDrawer() {
   const list = store.get("redpen.reviews", []);
@@ -730,7 +875,25 @@ const settled = i => i.status === "confirmed" || edited(i);
 const kindOf = i => i.kind === "conflict" && i.status === "unclear" ? "conflict" : i.status;
 const reqQuotes = i => i.quotes.filter(q => (q.source || "request") === "request");
 
-function renderAll(animate) { number(); renderGrade(); renderLetter(animate); renderNotes(); renderBrief(); renderQuestions(); renderVersions(); scheduleSave(); }
+function renderAll(animate) { data.segments = computeSegments(); number(); renderGrade(); showType(); renderLetter(animate); renderNotes(); renderBrief(); renderApproval(); renderQuestions(); renderVersions(); scheduleSave(); }
+
+/* Highlights are recomputed here so marks you add yourself show up too (same method as the server). */
+function computeSegments() {
+  const rank = {conflict:3, unclear:2, confirmed:1}, text = data.text, marks = [];
+  for (const it of items) {
+    if (it.removed) continue;
+    const cls = it.kind === "conflict" ? "conflict" : it.status;
+    for (const q of it.quotes) if ((q.source || "request") === "request" && rank[cls] && q.end > q.start) marks.push([q.start, q.end, cls, it.id]);
+  }
+  const cuts = [...new Set([0, text.length, ...marks.flatMap(m => [m[0], m[1]])])].sort((a, b) => a - b), out = [];
+  for (let k = 0; k < cuts.length - 1; k++) {
+    const a = cuts[k], b = cuts[k + 1], cover = marks.filter(m => m[0] <= a && m[1] >= b);
+    const cls = cover.length ? cover.reduce((x, m) => rank[m[2]] > rank[x] ? m[2] : x, cover[0][2]) : null;
+    if (!cls && out.length && !out[out.length - 1].cls) out[out.length - 1].text += text.slice(a, b);
+    else out.push({text:text.slice(a, b), cls, ids:cover.map(m => m[3])});
+  }
+  return out;
+}
 
 function number() {
   const shown = live().filter(i => !(i.id === "field-features" && i.status === "confirmed") && !edited(i));
@@ -749,7 +912,7 @@ function renderGrade() {
   $("gradeSay").textContent = say + (clashes ? ` · ${clashes} clash${clashes > 1 ? "es" : ""}` : "");
   $("grade").hidden = false; $("sheet").classList.add("has-grade");
   $("grade").setAttribute("aria-label", `Brief readiness grade ${g}: ${ok} of ${f.length} key decisions confirmed`);
-  $("ptype").textContent = "· " + data.project_type.label;
+
 }
 
 function segClass(ids) {
@@ -777,6 +940,7 @@ function renderLetter(animate) {
     pos = end;
   }
   $("letter").innerHTML = html;
+  if (typeof selbar !== "undefined") { selbar.hidden = true; $("letter").appendChild(selbar); }
   $("letter").querySelectorAll(".m").forEach(el => {
     const go = () => { const id = el.dataset.ids.split(" ").find(x => nums[x]); if (id) flashNote(id); };
     el.addEventListener("click", go);
@@ -827,7 +991,8 @@ function renderNotes() {
     const b = e.target.closest("button[data-set]"), it = items.find(x => x.id === n.dataset.id);
     if (b) {
       if (b.dataset.set === "remove") it.removed = true; else { it.status = b.dataset.set; it.source = "user"; }
-      renderAll(false); addVersion("edited by you"); return;
+      renderAll(false); addVersion("edited by you");
+      learnFrom(it, b.dataset.set); return;
     }
     flashMarks(it.id);
   }));
@@ -910,6 +1075,7 @@ $("sampleReply").addEventListener("click", () => { $("replyText").value = sample
 $("goReply").addEventListener("click", async () => {
   const text = $("replyText").value.trim();
   if (!data || text.length < 2) { $("replyMsg").innerHTML = '<span class="err">paste their reply first</span>'; return; }
+  if ($("goReply").disabled) return;
   $("goReply").disabled = true; $("replyMsg").textContent = "Reading…";
   try {
     const r = await post("/api/reply", {text, project_type: data.project_type.key, custom: myRules()});
@@ -930,6 +1096,102 @@ $("goReply").addEventListener("click", async () => {
   } catch (e) { $("replyMsg").innerHTML = '<span class="err">' + esc(e.message) + "</span>"; }
   finally { $("goReply").disabled = false; }
 });
+
+/* ---------- learning from your corrections ---------- */
+function learnFrom(it, action) {
+  const word = (it.quotes[0] || {}).text || "", r = myRules();
+  if (it.kind === "vague" && (action === "remove" || action === "confirmed") && word && word.length <= 40 && !r.ignore.includes(word.toLowerCase())) {
+    toast(`Stop flagging <b>“${esc(word)}”</b> in future reviews?`, [["Yes, remember", () => { r.ignore.push(word.toLowerCase()); store.set("redpen.rules", r); toast("Remembered. You can undo this under My rules."); }], ["No", null, "no"]]);
+  }
+}
+const selbar = document.createElement("div"); selbar.className = "selbar"; selbar.hidden = true;
+selbar.innerHTML = '<button class="u" data-m="unclear">? Mark unclear</button><button class="c" data-m="confirmed">✓ Mark confirmed</button>';
+$("letter").appendChild(selbar);
+function textOffset(node, off) {
+  // character offset inside the message, ignoring the little note numbers
+  const w = document.createTreeWalker($("letter"), NodeFilter.SHOW_TEXT, {acceptNode:n => n.parentElement.closest("sup,.selbar") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT});
+  let pos = 0, n;
+  while ((n = w.nextNode())) { if (n === node) return pos + off; pos += n.length; }
+  return -1;
+}
+let selRange = null;
+document.addEventListener("selectionchange", () => {
+  const sel = getSelection();
+  if (!data || !sel.rangeCount || sel.isCollapsed || !$("letter").contains(sel.anchorNode) || !$("letter").contains(sel.focusNode)) { if (!selbar.matches(":hover")) selbar.hidden = true; return; }
+  const r = sel.getRangeAt(0); let a = textOffset(r.startContainer, r.startOffset), b = textOffset(r.endContainer, r.endOffset);
+  if (a < 0 || b < 0) return;
+  if (a > b) [a, b] = [b, a];
+  while (a < b && /\s/.test(data.text[a])) a++; while (b > a && /\s/.test(data.text[b - 1])) b--;
+  if (b - a < 2) { selbar.hidden = true; return; }
+  selRange = [a, b];
+  const rect = r.getBoundingClientRect(), box = $("letter").getBoundingClientRect();
+  selbar.style.left = Math.max(0, rect.left - box.left) + "px"; selbar.style.top = (rect.bottom - box.top + 6) + "px"; selbar.hidden = false;
+});
+selbar.addEventListener("mousedown", e => e.preventDefault());
+selbar.addEventListener("click", e => {
+  const b = e.target.closest("button[data-m]"); if (!b || !selRange) return;
+  const [s0, s1] = selRange, words = data.text.slice(s0, s1), unclear = b.dataset.m === "unclear";
+  items.push({id:"u-" + Date.now().toString(36), kind:"user", field:null, status:b.dataset.m, label:`“${words.length > 40 ? words.slice(0, 40) + "…" : words}” (marked by you)`,
+    quotes:[{text:words, start:s0, end:s1, source:"request"}], note:"", question:unclear ? `What exactly do you mean by “${words}”?` : null, options:[], priority:2, source:"user", removed:false});
+  selbar.hidden = true; getSelection().removeAllRanges(); renderAll(false); addVersion("edited by you");
+  const r = myRules();
+  if (unclear && words.length <= 40 && !r.vague.some(v => v.word.toLowerCase() === words.toLowerCase()))
+    toast(`Always flag <b>“${esc(words)}”</b> in future reviews?`, [["Yes, remember", () => { r.vague.push({word:words, question:`What exactly do you mean by “${words}”?`}); store.set("redpen.rules", r); toast("Added to My rules."); }], ["No", null, "no"]]);
+});
+
+/* ---------- client sign-off ---------- */
+function briefSnapshot() {
+  return {f:fields().map(i => [i.label, fieldValue(i) || ""]), d:live().filter(f => f.kind === "feature" && f.status === "confirmed").map(f => f.label)};
+}
+function hashOf(o) { let h = 2166136261; for (const c of JSON.stringify(o)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); }
+$("askSign").addEventListener("click", () => {
+  const g = gradeOf(), b = $("askSign");
+  if (g.ok < g.total && !b.dataset.sure) { b.dataset.sure = "1"; b.textContent = `${g.total - g.ok} decisions still open. Send anyway?`; setTimeout(() => { b.textContent = "Ask client to approve"; delete b.dataset.sure; }, 6000); return; }
+  b.textContent = "Ask client to approve"; delete b.dataset.sure;
+  const snap = briefSnapshot(), url = here() + "#approve=" + enc({v:1, rid, p:data.project_type.label, ...snap, h:hashOf(snap)});
+  $("signOut").value = url; $("waSign").href = "https://wa.me/?text=" + encodeURIComponent("Hi! Here is the project brief. Please check it and approve it, or ask for changes: " + url);
+  $("signHint").textContent = g.ok < g.total ? `Sent with ${g.total - g.ok} decision(s) still “To be confirmed”; the client will see them marked.` : "The client reviews this brief and approves it or asks for changes. Their answer link stamps the brief.";
+  $("signBox").hidden = false; save();
+});
+$("copySign").addEventListener("click", () => copy($("signOut").value, "briefMsg"));
+function renderApproval() {
+  const a = data && data.approval, el = $("approvalStamp");
+  if (!a) { el.innerHTML = ""; return; }
+  const when = new Date(a.at).toLocaleString([], {day:"numeric", month:"short", year:"numeric", hour:"numeric", minute:"2-digit"});
+  const stale = a.h !== hashOf(briefSnapshot());
+  el.innerHTML = a.ok
+    ? `<div class="approval">✓ APPROVED by ${esc(a.name)} on ${esc(when)}${stale ? "<small>The brief has changed since it was approved. Ask again if the change matters.</small>" : ""}</div>`
+    : `<div class="approval no">✗ CHANGES REQUESTED by ${esc(a.name)} on ${esc(when)}<small>${esc(a.note || "")}</small></div>`;
+}
+function showApprove(p) {
+  $("apvDone").hidden = true; $("apvForm").hidden = false; $("apvMsg").textContent = "";
+  try { apvData = dec(p); if (!Array.isArray(apvData.f)) throw 0; }
+  catch { $("apvBody").innerHTML = '<p class="err">This link looks broken. Please ask for a new one.</p>'; $("apvForm").hidden = true; return; }
+  $("apvHead").textContent = "Project brief: " + String(apvData.p || "project").toLowerCase();
+  $("apvBody").innerHTML = `<table>${apvData.f.map(([l, v]) => `<tr><td>${esc(l)}</td><td>${v ? esc(v) : '<span class="tbc">To be confirmed</span>'}</td></tr>`).join("")}
+    <tr><td>Deliverables</td><td>${apvData.d.length ? apvData.d.map(esc).join(", ") : '<span class="tbc">To be confirmed</span>'}</td></tr></table>`;
+}
+$("apvForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const ok = (e.submitter || {}).dataset?.ok !== "0", name = $("apvName").value.trim(), note = $("apvNote").value.trim();
+  if (!name) { $("apvMsg").innerHTML = '<span class="err">Please add your name.</span>'; $("apvName").focus(); return; }
+  if (!ok && !note) { $("apvMsg").innerHTML = '<span class="err">Please write what should change.</span>'; $("apvNote").focus(); return; }
+  const back = here() + "#signed=" + enc({v:1, rid:apvData.rid, h:apvData.h, name:name.slice(0, 60), note:note.slice(0, 500), ok, at:new Date().toISOString()});
+  const text = (ok ? `I approve the project brief (${apvData.p}).` : `I'd like some changes to the project brief (${apvData.p}): ${note}`) + `\n— ${name}\n\nOpen to record this: ${back}`;
+  $("apvDoneTitle").textContent = ok ? "Approved. Now send this back" : "Thanks. Now send this back";
+  $("apvText").textContent = text; $("apvWa").href = "https://wa.me/?text=" + encodeURIComponent(text);
+  $("apvForm").hidden = true; $("apvDone").hidden = false;
+});
+$("apvCopy").addEventListener("click", () => copy($("apvText").textContent, "apvCopyMsg"));
+function applySigned(p) {
+  let r; try { r = dec(p); } catch { toast("That approval link looks broken."); return; }
+  const rec = store.get("redpen.reviews", []).find(x => x.id === r.rid);
+  if (!rec) { toast(`${esc(r.name || "The client")} ${r.ok ? "approved" : "asked for changes to"} a brief saved on another device or browser. Open the link there to record it.`); return; }
+  openReview(rec);
+  data.approval = {name:r.name, at:r.at, ok:!!r.ok, note:r.note || "", h:r.h};
+  renderAll(false); addVersion(r.ok ? `approved by ${r.name}` : `changes requested by ${r.name}`);
+  setTimeout(() => $("approvalStamp").scrollIntoView({behavior:"smooth", block:"center"}), 60);
+}
 
 /* ---------- answer links ---------- */
 $("makeLink").addEventListener("click", () => {
@@ -989,10 +1251,12 @@ function applyLink(p) {
 
 /* ---------- PDF ---------- */
 $("pdfBrief").addEventListener("click", () => {
+  toast("Your browser's print window opens: choose “Save as PDF”.");
   const g = gradeOf(), del = live().filter(f => f.kind === "feature" && f.status === "confirmed"), qs = openQuestions();
   $("printBrief").innerHTML = `<div style="font:700 20pt Georgia"><span class="pl">Red</span>Pen</div>
     <h1>Project brief: ${esc(data.project_type.label)}</h1>
     <div>Prepared ${new Date().toLocaleDateString()} · readiness ${esc(g.g)} (${g.ok} of ${g.total} key decisions confirmed)</div>
+    ${data.approval ? `<p style="font-weight:700;color:${data.approval.ok ? "#2E7D4F" : "#C8241C"}">${data.approval.ok ? "APPROVED" : "CHANGES REQUESTED"} by ${esc(data.approval.name)} on ${esc(new Date(data.approval.at).toLocaleDateString())}${data.approval.note ? ": " + esc(data.approval.note) : ""}</p>` : ""}
     <table>${fields().map(i => `<tr><td>${esc(i.label)}</td><td>${fieldValue(i) ? esc(fieldValue(i)) : '<span class="tbc">TO BE CONFIRMED</span>'}</td></tr>`).join("")}</table>
     <h2>Deliverables</h2>${del.length ? `<ul>${del.map(f => `<li>☐ ${esc(f.label)}</li>`).join("")}</ul>` : '<p class="tbc">TO BE CONFIRMED</p>'}
     ${qs.length ? `<h2>Still to confirm</h2><ol>${qs.map(q => `<li>${esc(q.text)}</li>`).join("")}</ol>` : ""}
@@ -1004,6 +1268,7 @@ $("pdfBrief").addEventListener("click", () => {
 function renderRules() {
   const c = myRules();
   $("cfList").innerHTML = c.fields.map((f, i) => `<li><div><b>${esc(f.label)}</b><small>Ask: ${esc(f.question || "—")} · settled by: ${esc(f.keywords.join(", "))}</small></div><button data-del-f="${i}" aria-label="Remove ${esc(f.label)}">Remove</button></li>`).join("") || "<li><small>None yet.</small></li>";
+  $("igList").innerHTML = c.ignore.map((w, i) => `<li><div><b>${esc(w)}</b><small>Never flagged as vague</small></div><button data-del-i="${i}" aria-label="Stop ignoring ${esc(w)}">Undo</button></li>`).join("") || "<li><small>None yet. When you remove a vague-word note, RedPen offers to remember it here.</small></li>";
   $("cvList").innerHTML = c.vague.map((v, i) => `<li><div><b>${esc(v.word)}</b><small>Ask: ${esc(v.question || "—")}</small></div><button data-del-v="${i}" aria-label="Remove ${esc(v.word)}">Remove</button></li>`).join("") || "<li><small>None yet.</small></li>";
 }
 function saveRules(c, msg) { store.set("redpen.rules", c); renderRules(); $("rulesMsg").textContent = msg; setTimeout(() => { $("rulesMsg").textContent = ""; }, 2500); }
@@ -1024,6 +1289,7 @@ $("v-rules").addEventListener("click", e => {
   const f = e.target.closest("[data-del-f]"), v = e.target.closest("[data-del-v]"), c = myRules();
   if (f) { c.fields.splice(+f.dataset.delF, 1); saveRules(c, "Removed."); }
   if (v) { c.vague.splice(+v.dataset.delV, 1); saveRules(c, "Removed."); }
+  const ig = e.target.closest("[data-del-i]"); if (ig) { c.ignore.splice(+ig.dataset.delI, 1); saveRules(c, "Removed."); }
 });
 $("preset").addEventListener("click", () => {
   const c = myRules();
@@ -1046,26 +1312,61 @@ function bigs(s) {
 }
 async function loadResults() {
   if (results) return;
-  try { results = await (await fetch("/api/results")).json(); }
-  catch { $("resAbout").textContent = "Couldn't load the results."; return; }
-  $("resAbout").textContent = "Every number here is computed by code each time the server starts. Rules only, no AI, so it's repeatable.";
-  $("bigHeld").innerHTML = bigs(results.held_out);
-  $("bigBuilt").innerHTML = bigs(results.built);
+  $("resAbout").textContent = "loading…";
+  try { const r = await fetch("/api/results"); if (!r.ok) throw 0; results = await r.json(); }
+  catch { $("resAbout").innerHTML = 'Couldn\'t load the results. <button class="linkbtn" id="resRetry">Try again</button>'; $("resRetry").onclick = loadResults; return; }
+  $("resAbout").textContent = "Every number here is computed by code from labelled test messages. Rules only unless you run the AI below.";
+  const sum = (x, y) => ({requests:x.requests + y.requests, checks_passed:x.checks_passed + y.checks_passed, checks_total:x.checks_total + y.checks_total,
+    quotes_exact:x.quotes_exact + y.quotes_exact, quotes_total:x.quotes_total + y.quotes_total, false_alarms:x.false_alarms + y.false_alarms, clean_requests:x.clean_requests + y.clean_requests});
+  $("bigFresh").innerHTML = bigs(results.fresh);
+  $("bigTesters").innerHTML = bigs(results.testers);
+  $("bigBuilt").innerHTML = bigs(sum(results.built, results.held_out));
   const rp = results.replies;
   if (rp) $("bigReply").innerHTML = `<div class="big"><b>${pc(rp.passed, rp.total)}%</b><span>${rp.passed} of ${rp.total} decisions settled correctly</span></div><div class="big"><b>${rp.conversations}</b><span>client replies</span></div>`;
-  $("barsHeld").innerHTML = Object.entries(results.held_out.by_kind).map(([k, v]) =>
+  $("barsFresh").innerHTML = Object.entries(results.fresh.by_kind).map(([k, v]) =>
     `<div class="bar"><span>${KIND[k] || k}</span><span class="track" role="img" aria-label="${v.passed} of ${v.total}"><i style="width:${pc(v.passed, v.total)}%"></i></span><span class="v">${v.passed}/${v.total}</span></div>`).join("");
+  const SET = {fresh:"New", testers:"Tester", held_out:"Building", built:"Building"};
   $("cases").innerHTML = results.cases.map(c => `<details class="case">
-    <summary><span class="cid">${esc(c.id)}</span><span class="ctext" title="${esc(c.text)}">${esc(c.source)} · ${esc(c.text)}</span>
+    <summary><span class="cid">${esc(c.id)}</span><span class="ctext" title="${esc(c.text)}">${esc(SET[c.set] || "")} · ${esc(c.text)}</span>
       <span class="cscore ${c.passed === c.total ? "all" : "some"}">${c.passed}/${c.total}</span></summary>
-    <div class="full">${esc(c.text)}</div>
+    <div class="full">${esc(c.source)}<br>${esc(c.text)}</div>
     <table><thead><tr><th>Check</th><th>Expected</th><th>RedPen</th><th class="r">Result</th></tr></thead><tbody>
     ${c.checks.map(x => `<tr><td>${esc(x.label)}</td><td>${esc(x.expected)}</td><td>${esc(x.got)}</td><td class="r">${x.ok ? '<span class="okx">✓ right</span>' : '<span class="nox">✗ miss</span>'}</td></tr>`).join("")}
     </tbody></table></details>`).join("");
+  const last = store.get("redpen.airun", null); if (last) showAiRun(last);
 }
+function showAiRun(r) {
+  const off = results.fresh;
+  $("aiCmp").innerHTML = `<div class="big"><b>${pc(off.checks_passed, off.checks_total)}%</b><span>AI off: ${off.checks_passed} of ${off.checks_total} checks · ${off.false_alarms} false alarms</span></div>
+    <div class="big"><b>${pc(r.passed, r.total)}%</b><span>AI on: ${r.passed} of ${r.total} checks · ${r.flags} false alarms · ${r.exact} of ${r.quotes} quotes exact${r.failed ? ` · ${r.failed} requests fell back to rules` : ""}</span></div>`;
+  $("aiCmp").hidden = false;
+  $("aiRunNote").textContent = `Last AI run: ${new Date(r.at).toLocaleString()}. AI suggestions only count if their quote is really in the message.`;
+}
+$("aiRunBtn").addEventListener("click", async () => {
+  if (!results || $("aiRunBtn").disabled) return;
+  if (!aiOn) { $("aiRunMsg").textContent = "The AI is off on this server."; return; }
+  const ids = results.cases.filter(c => c.set === "fresh").map(c => c.id), tot = {passed:0, total:0, flags:0, quotes:0, exact:0, failed:0};
+  $("aiRunBtn").disabled = true; $("aiRunBar").hidden = false; let done = 0;
+  const one = async id => {
+    for (let t = 0; t < 2; t++) { try { return await post("/api/score", {id, use_ai:true}, 60000); } catch {} }
+    return null;
+  };
+  const queue = [...ids];
+  await Promise.all([0, 1, 2].map(async () => { while (queue.length) {
+    const id = queue.shift(), r = await one(id);
+    if (r) { tot.passed += r.passed; tot.total += r.total; tot.flags += r.flags; tot.quotes += r.quotes; tot.exact += r.exact_quotes; if (!r.ai.used) tot.failed++; }
+    else tot.failed++;
+    done++; $("aiRunBar").firstElementChild.style.width = (100 * done / ids.length) + "%"; $("aiRunMsg").textContent = `${done} of ${ids.length}`;
+  } }));
+  $("aiRunBtn").disabled = false; $("aiRunMsg").textContent = "Done.";
+  if (tot.total) { tot.at = Date.now(); store.set("redpen.airun", tot); showAiRun(tot); }
+  else $("aiRunMsg").textContent = "Couldn't reach the AI. Try again in a minute.";
+});
 
 renderDrawer();
 route();
+// after a refresh, reopen the review you were working on
+if (!location.hash && !data) { const cur = store.get("redpen.current", null), rec = cur && store.get("redpen.reviews", []).find(r => r.id === cur); if (rec) openReview(rec); }
 }
 </script>
 </body>
