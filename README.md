@@ -177,6 +177,15 @@ On the earlier version of the AI prompt, the same 35 new requests scored 223/253
 
 **Screenshot reading** was tested live on 6 WhatsApp-style chat screenshots made from the new requests (one in Hinglish): 132 of 132 words were read exactly, the client was named correctly in all 6, and each took about 3 seconds.
 
+## Feedback from people who tried it
+
+Two people tried the live site on 14 December, on their own (spelling tidied, words unchanged):
+
+- **Abhisek:** "The site looks pretty user friendly and interesting, also the 2 min demo thing helps a lot knowing and understanding the features of it."
+- **Nishat Sharma:** "I tried to find a crack on the site. I tried posting images, I used voice comms and even checked out almost everything. It actually surprised me on how good and user friendly it is. The design and everything pretty good."
+
+Two people is a small sample, and neither reported a problem to fix. Sessions with freelancers on their own client messages are next.
+
 ## Roadmap
 
 - **Next:** save reviews to an account so they sync across devices, and approvals arrive automatically without the client sending a link back.
